@@ -27,6 +27,7 @@ semantic versioning.
   - hard file/class/function/composable/complexity budgets and a no-god-class
     rule,
   - code review, static analysis, architecture tests, and coverage gates,
+  - a pull request template and contributing guide with DCO sign-off,
   - ADR 0008 recording the policy.
 - CI/CD:
   - GitHub Actions CI for docs, versioning, and Android checks,

@@ -113,7 +113,8 @@ architecture are adapted from the mnote project, also GPL-3.0-or-later. See
 
 ## Contributing
 
-Contributions are welcome. Read the product plan, architecture, engineering
-baselines, testing strategy, and ADRs before opening a pull request. Tests are
-written first, and the size/decomposition budgets are merge gates. Komix uses the
-Developer Certificate of Origin (DCO), not a CLA.
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), the product
+plan, architecture, engineering baselines, testing strategy, and ADRs before
+opening a pull request. Tests are written first, and the size/decomposition
+budgets are merge gates. Komix uses the Developer Certificate of Origin (DCO),
+not a CLA.
