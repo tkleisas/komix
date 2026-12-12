@@ -99,32 +99,70 @@ and trigger the release workflow; the first tag is `v0.1.0`. See
 distinctive feature — construction scaffolding — early, but not before the
 panel-scene and ink foundations exist.
 
-### 0.1.0 — foundation and drawing core
+### 0.1.0 — walking skeleton
 
-Target: 3–4 weeks.
+Target: delivered incrementally, not one large milestone. The first demo is a
+two-panel drawing surface that survives app restart, not the full foundation.
 
-- [ ] New Gradle project with `:app`, `:core:model`, `:core:data`, `:ink`,
-  `:render`, and the first editor feature module.
-- [ ] TDD and quality gates wired into CI: detekt, ktlint, Android lint,
-  architecture tests, Kover coverage, and file/class size checks.
-- [ ] Semantic versioning script, tag-triggered release workflow, and first
-  signed `v0.1.0` GitHub Release.
-- [ ] Project/page/panel/scene/layer model with commands and page-scoped undo.
-- [ ] Ink port from mnote: wet ink, dry ink, encoded stroke storage, stroke
-  transforms, page cache.
-- [ ] Panel scenes: frame, viewport, clipping, per-scene layers.
-- [ ] Page composition: panel creation, grid presets, gutters, margins, border
-  styles, reading order.
-- [ ] Pen, eraser, lasso, undo/redo, zoom/pan, fit-page.
-- [ ] Minimal construction layer: 2D Loomis head and proportion grid, hidden and
-  excluded from export by default.
-- [ ] PNG and PDF export through the shared renderer.
-- [ ] Project archive format v1 and autosave.
+Walking skeleton:
+
+- [x] Minimal Gradle modules for the app, pure domain model, data codec,
+  renderer, and scaffolding.
+- [x] One fixed A4 page with two panels and an in-memory document state.
+- [x] Panel scene mapping, clipping, active-panel focus, and panel isolation.
+- [x] Pressure pen, whole-stroke eraser, wet/dry ink handoff, and undo/redo.
+- [x] Focal-point page zoom and two-finger pan.
+- [x] Minimal Loomis construction guides with an editor visibility toggle and
+  non-exporting layer flag.
+- [x] Project-level document history; page content commands are nested edits.
+- [x] Versioned local project store with atomic autosave and close/reopen.
+- [x] PNG and PDF export through the shared renderer, with on-device tests.
+- [x] Detekt, ktlint, Android lint, unit tests, and on-device UI/export tests.
+- [x] Documentation-vs-version checks, semantic-version script, and tag-driven
+  release workflow.
+- [ ] Kover coverage floors, Konsist architecture tests, and a CI file/class size
+  check.
 - [ ] Real-tablet ink latency and page-cache benchmark.
+- [ ] First signed `v0.1.0` GitHub Release (tag after the walking skeleton is
+  accepted).
 
-Acceptance: draw in two independent panels, compose them on one page, hide the
-construction layer, export a PNG and a PDF, reopen the project, and continue
-drawing.
+Acceptance: open the app, draw independently in two panels, zoom and pan, erase,
+undo, close and reopen, and continue without losing alignment; export the same
+page to PNG and PDF. **This acceptance is now met on the target tablet.**
+
+### 0.1.1 — persistence, backups, and export hardening
+
+Target: 1–2 weeks.
+
+- [ ] SQLDelight as the source of truth; replace the walking-skeleton JSON file
+  store with transactional page/scene persistence.
+- [ ] Versioned `.komix` archive v1 with streaming import/export.
+- [ ] Rotating automatic local backups to a user-selected SAF directory.
+- [ ] Explicit "export backup now" and recovery from a corrupt latest save.
+- [ ] Save-state UI and crash-recovery tests.
+- [ ] Golden/export-parity tests for PNG, PDF, and project round-trips.
+- [ ] PDF page size, margins, and bleed controls.
+- [ ] Archive hostile-input/fuzz and migration fixtures.
+
+Acceptance: draw, autosave, force-stop, reopen the latest state, restore a backup,
+export a `.komix` archive, re-import it on the tablet, and continue drawing.
+
+### 0.1.2 — page composition and ink editing
+
+Target: 2–3 weeks.
+
+- [ ] Panel creation, deletion, duplication, reordering, and grid presets.
+- [ ] Gutters, margins, border styles, and reading-order editing.
+- [ ] Lasso selection with move/rotate/delete and composite undo.
+- [ ] Fit-page control and per-panel scene reframing.
+- [ ] Layer creation/reorder/visibility/lock for scene and page layers.
+- [ ] Encoded stroke transforms and a page-scene cache for larger drawings.
+- [ ] Additional 2D construction templates exposed in the UI: face grid, body
+  chart, hand/foot.
+- [ ] Real-tablet latency/page-cache benchmark and a 1,000-stroke fixture.
+
+Acceptance: compose four panels, reframe one scene, lasso a drawing into another
+panel, hide construction, and export the page.
 
 ### 0.2.0 — figure scaffolding
 
@@ -233,8 +271,9 @@ These are time-boxed and may change the design:
    through page viewport → panel frame → scene view, and when the page cache
    contains multiple clipped scenes.
 2. **3D mannequin as vector display list.** Build a prototype rig with preset
-   poses, orbit, and occlusion by painter's algorithm; measure redraw time at
-   2× page scale on the target tablet.
+   poses, orbit, and occlusion by painter's algorithm; test crossed limbs,
+   self-overlap, and extreme foreshortening; measure redraw time at 2× page
+   scale on the target tablet.
 3. **Halftone performance and memory.** Generate dot/line screens at 300 dpi
    over an A4 page; measure mask generation, memory, and export time.
 4. **Video encoding.** Render a 30-second page tour to 1080p30 and encode with
@@ -254,6 +293,16 @@ These are time-boxed and may change the design:
 - **Nested coordinate spaces invite bugs.** Mitigation: one transform type,
   property-based round-trip tests, golden images, and a single pointer-mapping
   helper used everywhere.
+- **Undo scope can drift into project-only or page-only operations.** Mitigation:
+  one project-level history with nested page edits; project-scoped page/tour
+  commands share the same timeline; tests cover both.
+- **Painter's-algorithm mannequin occlusion can fail on crossed limbs.** Test
+  crossed limbs, self-overlap, and extreme foreshortening in the vector-renderer
+  spike; constrain intersections or add back-face culling if the artifact is
+  visible.
+- **Local-only data can be lost with the device.** Mitigation: atomic autosave,
+  rotating backups, explicit export, archive round-trip tests, and recovery from
+  a corrupt latest save.
 - **Halftone masks are raster and can exhaust memory.** Mitigation: content
   budgets, 300 dpi default, lazy assets, panel-scoped masks, eviction, and
   streaming export.
@@ -289,6 +338,39 @@ These are time-boxed and may change the design:
   and Greek is planned before 1.0.
 - Target tablet: Lenovo Tab Plus 12.1 with Lenovo Tab Pen Plus. The app must
   remain portable to another active-stylus tablet without architectural change.
+- Project-level document history is authoritative. Page content commands are
+  page-scoped edits nested in the project timeline, so page creation/deletion,
+  camera tours, and shared project data can be undone.
+- Project data (palette, fonts, custom poses, default page setup) lives in the
+  project database and `.komix` archive. App preferences (last tool, guide
+  visibility, editor chrome) live in DataStore and are not document data.
+- Local backups are a core feature, not an optional extra. Autosave protects
+  against crashes; rotating backups protect against corruption, deletion, and
+  device loss.
+- Bounds and normalized ordering are derived caches. The authoritative order is
+  the explicit z-order; decoded stroke bounds are validated against the payload
+  rather than treated as an independent source of truth.
+- Stroke payloads are immutable value objects with content equality, never raw
+  mutable `ByteArray` references.
+
+## Differentiation candidates
+
+These are evaluated after the walking skeleton is stable, not committed to 1.0:
+
+- **Reusable character and scene library.** Save proportions, head construction,
+  named poses, backgrounds, props, palettes, and lettering styles. Offer linked
+  reuse (edit the source, update instances) and duplicate-as-independent.
+- **Script-aware comic workflow.** A lightweight per-page/panel script area;
+  place selected dialogue into a bubble; reading-order editing; warnings for
+  missing lettering or unclear sequence.
+- **Excellent panel-focus mode.** Dim other panels, draw beyond the visible frame
+  while the scene stays unbounded, toggle clipping to inspect cropped content,
+  and use a clear scene-camera/reframe mode.
+- **Curated comic toolset.** A small set of excellent presets rather than a large
+  brush engine: blue pencil, G-pen, firm mapping pen, marker/fill pen, pressure
+  curve, stabilization, barrel-button erase, and two-finger undo.
+- **Better motion-comic pacing.** Configurable words-per-minute holds,
+  bubble-by-bubble shots, and automatic 9:16 reframing for social output.
 
 ## Engineering commitments
 
@@ -325,3 +407,11 @@ These are time-boxed and may change the design:
 - Should video export continue in the background via a foreground service, or
   require the app to stay open in 0.5?
 - Do we need page spread view (two pages side by side) for print?
+- Should the eraser stay whole-stroke in v1, or add a segment/pixel eraser later?
+  The walking skeleton uses whole-stroke erase because it is predictable and
+  cheap to undo.
+- What is the default backup destination and retention policy (for example, the
+  last 5 daily backups in a user-chosen SAF folder)?
+- Should page-layout and panel-focus modes be explicit modes, or inferred from
+  the selected tool and panel? The UX flow document proposes explicit modes with
+  a fast toggle.

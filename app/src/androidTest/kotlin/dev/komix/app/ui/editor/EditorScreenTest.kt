@@ -1,0 +1,100 @@
+package dev.komix.app.ui.editor
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import dev.komix.app.data.SampleDocument
+import dev.komix.app.editor.EditorStateHolder
+import dev.komix.app.ui.theme.KomixTheme
+import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.ComicPage
+import dev.komix.core.model.InkStroke
+import dev.komix.core.model.ItemId
+import dev.komix.core.model.LayerKind
+import dev.komix.core.model.RectPt
+import dev.komix.core.model.StrokePayload
+import java.time.Instant
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class EditorScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun eraseGestureRemovesStrokeAndUndoRestoresIt() {
+        val editor = EditorStateHolder(pageWithStroke())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(editor)
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.ERASER_TOOL).performClick()
+        compose.onNodeWithTag(EditorTestTags.ERASER_SURFACE).assertIsDisplayed()
+
+        compose.onNodeWithTag(EditorTestTags.ERASER_SURFACE).performTouchInput {
+            val scale = requireNotNull(editor.viewport).scale * editor.activePanel!!.scene.view.scale
+            down(Offset(15f * scale, 15f * scale))
+            up()
+        }
+        compose.runOnIdle {
+            assertTrue(inkItems(editor.page).isEmpty())
+        }
+
+        compose.onNodeWithTag(EditorTestTags.UNDO).performClick()
+        compose.runOnIdle {
+            assertEquals(1, inkItems(editor.page).size)
+        }
+    }
+
+    @Test
+    fun twoPointerPinchZoomsPage() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(editor)
+            }
+        }
+        compose.waitForIdle()
+        val initialScale = requireNotNull(editor.viewport).scale
+
+        compose.onNodeWithTag(EditorTestTags.PAGE_CANVAS).performTouchInput {
+            down(0, Offset(40f, 40f))
+            down(1, Offset(100f, 40f))
+            moveTo(0, Offset(10f, 40f))
+            moveTo(1, Offset(130f, 40f))
+            up(0)
+            up(1)
+        }
+
+        compose.runOnIdle {
+            assertTrue(requireNotNull(editor.viewport).scale > initialScale)
+        }
+    }
+
+    private fun pageWithStroke(): ComicPage {
+        val page = SampleDocument.create()
+        val panel = page.panels.first()
+        val layer = requireNotNull(panel.scene.layerOfKind(LayerKind.INK))
+        val stroke = InkStroke(
+            id = ItemId("stroke-to-erase"),
+            z = 0,
+            bounds = RectPt(10f, 10f, 20f, 20f),
+            input = StrokePayload.of(byteArrayOf(1, 2, 3)),
+            brush = BrushSpec(),
+            createdAt = Instant.parse("2026-12-12T00:00:00Z")
+        )
+        return page.mapPanel(panel.id) { it.withLayerItems(layer.id, listOf(stroke)) }
+    }
+
+    private fun inkItems(page: ComicPage): List<InkStroke> {
+        val panel = page.panels.first()
+        val layer = requireNotNull(panel.scene.layerOfKind(LayerKind.INK))
+        return layer.items.filterIsInstance<InkStroke>()
+    }
+}

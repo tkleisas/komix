@@ -80,12 +80,13 @@ class Version:
     def version_code(self) -> int:
         base = self.base_code
         if self.pre is None:
-            return base + STABLE_SUFFIX
-        low, high, offset = PRE_RELEASES[self.pre]
-        number = self.pre_n if self.pre_n is not None else low
-        if not low <= number <= high:
-            raise ValueError(f"{self.pre} number must be between {low} and {high}")
-        code = base + offset + number
+            code = base + STABLE_SUFFIX
+        else:
+            low, high, offset = PRE_RELEASES[self.pre]
+            number = self.pre_n if self.pre_n is not None else low
+            if not low <= number <= high:
+                raise ValueError(f"{self.pre} number must be between {low} and {high}")
+            code = base + offset + number
         if code > MAX_VERSION_CODE:
             raise ValueError("versionCode would exceed the Android maximum")
         return code

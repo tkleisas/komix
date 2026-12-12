@@ -73,13 +73,8 @@ dispatch:
 
 - documentation link/required-file/ADR-index check,
 - versioning unit tests,
-- Gradle `check`, lint, detekt, ktlint, architecture tests, coverage, and size
-  checks once `./gradlew` exists,
-- debug APK and test APK builds once the Android project exists.
-
-Until the Gradle project is added, the Android job reports that it is waiting for
-`./gradlew` and passes. The cues are explicit so a missing wrapper never looks
-like a green Android build.
+- Gradle `check`, lint, detekt, ktlint, unit tests, and debug/test APK builds,
+- instrumentation tests on an API 35 Android emulator, with failure reports.
 
 ### Release pipeline
 
@@ -89,11 +84,11 @@ existing tag):
 1. Checkout the tagged commit with full history.
 2. Validate the tag with `scripts/version.py --validate-tag`.
 3. Resolve `versionName`, `versionCode`, and pre-release status.
-4. Run documentation and versioning checks.
-5. If `./gradlew` exists, require the release signing secrets, build
-   `:app:assembleRelease` and `:app:bundleRelease`, and collect artifacts.
-6. Generate `SHA256SUMS`.
-7. Create or update the GitHub Release with generated notes. Pre-release tags are
+4. Require the release signing secrets and run documentation, versioning, and
+   Gradle checks.
+5. Build `:app:assembleRelease` and `:app:bundleRelease`, collect artifacts, and
+   generate `SHA256SUMS`.
+6. Create or update the GitHub Release with generated notes. Pre-release tags are
    marked as pre-releases.
 
 Artifacts, once the app exists:
@@ -101,10 +96,6 @@ Artifacts, once the app exists:
 - `komix-<versionName>.apk`
 - `komix-<versionName>.aab`
 - `SHA256SUMS`
-
-If no Gradle project exists yet, a tag creates a source-only release and the log
-states that no Android artifact was produced. This is a safety net for the design
-phase, not the long-term path.
 
 ## Release procedure
 
@@ -175,13 +166,27 @@ built:
 
 | Secret | Meaning |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | Base64 of the release keystore `.jks` |
+| `ANDROID_KEYSTORE_BASE64` | Base64 of the release keystore (`.p12` or `.jks`) |
 | `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
 | `ANDROID_KEY_ALIAS` | Key alias |
 | `ANDROID_KEY_PASSWORD` | Key password |
 
-The workflow decodes the keystore to `$RUNNER_TEMP/komix-release.jks` and passes
-Gradle properties. The app build script should read:
+The workflow decodes the keystore to `$RUNNER_TEMP/komix-release.p12` and passes
+Gradle properties. For a local signed build, an external properties file can be
+supplied without putting signing material in the repository:
+
+```bash
+./gradlew :app:assembleRelease :app:bundleRelease \
+  -Pkomix.signingProperties="$HOME/.comix/gradle.properties" \
+  -Pkomix.versionName=0.1.0 \
+  -Pkomix.versionCode=10099
+```
+
+The properties file contains `komix.keystoreFile`, `komix.keystorePassword`,
+`komix.keyAlias`, and `komix.keyPassword`. Back up the keystore and its
+credentials securely; Android requires the same signing identity for updates.
+
+The app build script also reads the release fields directly:
 
 ```kotlin
 val komixVersionName = providers.gradleProperty("komix.versionName")
@@ -238,7 +243,7 @@ Recommended repository settings:
 
 ## Current status
 
-The design baseline is on `main` and the repository is published. No `v0.1.0`
-tag has been created yet: `0.1.0` is the first implementation milestone, not the
-design baseline. The first release tag will be cut with
-`scripts/release.sh 0.1.0` when that milestone is complete.
+The `v0.1.0` release contains the two-panel walking skeleton, project-level
+undo, atomic autosave with close/reopen recovery, PNG/PDF export, and the
+versioned project codec. Transactional SQLDelight persistence, portable archives,
+and rotating backups are planned for 0.1.1.

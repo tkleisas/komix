@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Komix</string>
+    <string name="editor_title">Komix</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="show_guides">Show guides</string>
+    <string name="hide_guides">Hide guides</string>
+    <string name="panel_label">Panel %1$d</string>
+    <string name="panel_selector">Active panel</string>
+    <string name="pen_tool">Pen</string>
+    <string name="eraser_tool">Eraser</string>
+    <string name="editor_canvas">Comic page canvas</string>
+    <string name="draw_in_panel">Draw in the selected panel</string>
+    <string name="export">Export</string>
+    <string name="export_png">PNG</string>
+    <string name="export_pdf">PDF</string>
+    <string name="export_png_done">PNG exported</string>
+    <string name="export_pdf_done">PDF exported</string>
+    <string name="export_failed">Export failed</string>
+</resources>

@@ -6,8 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-13
+
 ### Added
 
+- Initial two-panel walking skeleton:
+  - minimal Gradle modules for the app, domain model, data codec, rendering, and
+    scaffolding,
+  - a fixed A4 page with independent panel scenes and clipping,
+  - AndroidX Ink wet/dry handoff and immutable encoded stroke payloads,
+  - pressure pen, whole-stroke eraser, and project-level undo/redo,
+  - focal-point page zoom and two-finger pan,
+  - PNG and PDF export through the shared renderer,
+  - a versioned JSON project codec with atomic autosave and close/reopen
+    recovery,
+  - Loomis construction guides with an editor-only visibility toggle,
+  - domain, viewport, editor-state, and scaffold tests.
 - Initial design baseline:
   - product plan and phased roadmap,
   - architecture and module map,
@@ -38,6 +52,6 @@ semantic versioning.
 
 ### Notes
 
-- No application code yet. The Android project skeleton and ink port begin with
-  the 0.1.0 foundation milestone. The first `v0.1.0` tag is intentionally not
-  created until that milestone exists.
+- The walking skeleton uses a single versioned JSON project file. Transactional
+  SQLDelight persistence, portable `.komix` archives, rotating backups, and
+  export hardening are planned for 0.1.1.

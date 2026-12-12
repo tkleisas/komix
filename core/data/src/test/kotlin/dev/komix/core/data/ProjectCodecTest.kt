@@ -1,0 +1,169 @@
+package dev.komix.core.data
+
+import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.ComicPage
+import dev.komix.core.model.ComicProject
+import dev.komix.core.model.InkStroke
+import dev.komix.core.model.ItemId
+import dev.komix.core.model.LayerId
+import dev.komix.core.model.LayerKind
+import dev.komix.core.model.LoomisView
+import dev.komix.core.model.PageId
+import dev.komix.core.model.PageSpec
+import dev.komix.core.model.Panel
+import dev.komix.core.model.PanelBorder
+import dev.komix.core.model.PanelId
+import dev.komix.core.model.PanelScene
+import dev.komix.core.model.ProjectId
+import dev.komix.core.model.ProjectSettings
+import dev.komix.core.model.RectPt
+import dev.komix.core.model.ScaffoldBlock
+import dev.komix.core.model.ScaffoldSpec
+import dev.komix.core.model.ScaffoldTransform
+import dev.komix.core.model.SceneBackground
+import dev.komix.core.model.SceneLayer
+import dev.komix.core.model.SceneView
+import dev.komix.core.model.StrokePayload
+import java.time.Instant
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class ProjectCodecTest {
+    @Test
+    fun `project round-trips with panels, scaffolds, and ink`() {
+        val project = sampleProject()
+
+        val encoded = ProjectCodec.encode(project)
+        val decoded = ProjectCodec.decode(encoded)
+
+        assertEquals(project, decoded)
+        assertTrue(encoded.contains("\"schemaVersion\": 1"))
+        assertTrue(encoded.contains("\"type\": \"ink\""))
+        assertTrue(encoded.contains("\"type\": \"scaffold\""))
+    }
+
+    @Test
+    fun `all scaffold variants round-trip`() {
+        val project = sampleProject(
+            firstScaffold = ScaffoldSpec.LoomisHead(view = LoomisView.PROFILE),
+            secondScaffold = ScaffoldSpec.FaceGrid(showEyeColumns = false),
+            thirdScaffold = ScaffoldSpec.BodyProportions(headUnits = 6)
+        )
+
+        assertEquals(project, ProjectCodec.decode(ProjectCodec.encode(project)))
+    }
+
+    @Test
+    fun `unsupported schema is rejected`() {
+        val encoded = ProjectCodec.encode(sampleProject())
+            .replace("\"schemaVersion\": 1", "\"schemaVersion\": 2")
+
+        assertFailsWith<IllegalArgumentException> { ProjectCodec.decode(encoded) }
+    }
+
+    @Test
+    fun `unknown item type is rejected`() {
+        val encoded = ProjectCodec.encode(sampleProject())
+            .replaceFirst("\"type\": \"ink\"", "\"type\": \"mystery\"")
+
+        assertFailsWith<IllegalArgumentException> { ProjectCodec.decode(encoded) }
+    }
+
+    @Test
+    fun `malformed json is rejected`() {
+        assertFailsWith<IllegalArgumentException> {
+            ProjectCodec.decode("{ not-json")
+        }
+    }
+
+    private fun sampleProject(
+        firstScaffold: ScaffoldSpec = ScaffoldSpec.LoomisHead(),
+        secondScaffold: ScaffoldSpec = ScaffoldSpec.LoomisHead(view = LoomisView.THREE_QUARTER),
+        thirdScaffold: ScaffoldSpec = ScaffoldSpec.FaceGrid()
+    ): ComicProject {
+        val projectId = ProjectId("project")
+        val pageId = PageId("page")
+        val firstPanel = panel(
+            id = PanelId("panel-1"),
+            position = 0,
+            scaffold = firstScaffold
+        )
+        val secondPanel = panel(
+            id = PanelId("panel-2"),
+            position = 1,
+            scaffold = secondScaffold
+        )
+        val thirdPanel = panel(
+            id = PanelId("panel-3"),
+            position = 2,
+            scaffold = thirdScaffold
+        )
+        return ComicProject(
+            id = projectId,
+            title = "Codec fixture",
+            pages = listOf(
+                ComicPage(
+                    id = pageId,
+                    projectId = projectId,
+                    position = 0,
+                    spec = PageSpec.A4Portrait,
+                    panels = listOf(firstPanel, secondPanel, thirdPanel)
+                )
+            ),
+            settings = ProjectSettings(
+                defaultPageSpec = PageSpec.USComicTrim,
+                paletteArgb = listOf(0xFF112233.toInt(), 0xFFAABBCC.toInt()),
+                fontIds = listOf("lettering-main"),
+                customPoseIds = listOf("hero")
+            )
+        )
+    }
+
+    private fun panel(id: PanelId, position: Int, scaffold: ScaffoldSpec): Panel {
+        val frame = RectPt(10f, 10f + position * 100f, 200f, 90f)
+        val scaffoldBlock = ScaffoldBlock(
+            id = ItemId("scaffold-${id.value}"),
+            z = 0,
+            bounds = RectPt(20f, 20f, 100f, 120f),
+            spec = scaffold,
+            transform = ScaffoldTransform(60f, 50f, 1.5f, 10f)
+        )
+        val stroke = InkStroke(
+            id = ItemId("stroke-${id.value}"),
+            z = 0,
+            bounds = RectPt(30f, 30f, 40f, 8f),
+            input = StrokePayload.of(byteArrayOf(1, 2, 3, 4)),
+            brush = BrushSpec(),
+            createdAt = Instant.parse("2026-12-12T00:00:00Z")
+        )
+        val guides = SceneLayer(
+            id = LayerId("guides-${id.value}"),
+            name = "Construction",
+            kind = LayerKind.GUIDES,
+            z = 0,
+            exportable = false,
+            items = listOf(scaffoldBlock)
+        )
+        val ink = SceneLayer(
+            id = LayerId("ink-${id.value}"),
+            name = "Ink",
+            kind = LayerKind.INK,
+            z = 1,
+            items = listOf(stroke)
+        )
+        return Panel(
+            id = id,
+            frame = frame,
+            z = position,
+            readingOrder = position,
+            border = PanelBorder(),
+            scene = PanelScene(
+                background = SceneBackground.White,
+                view = SceneView(originXpt = 2f, originYpt = 3f, scale = 1.25f),
+                layers = listOf(guides, ink)
+            )
+        )
+    }
+}

@@ -96,6 +96,10 @@ class InvalidTagTest(unittest.TestCase):
         self.assert_invalid("v0.100.0")
         self.assert_invalid("v0.1.100")
 
+    def test_version_code_upper_bound(self) -> None:
+        self.assert_invalid("v2100.0.0")
+        self.assert_invalid("v2100.0.0-alpha.1")
+
     def test_build_metadata_not_accepted(self) -> None:
         self.assert_invalid("v0.1.0+build.1")
 

@@ -1,0 +1,13 @@
+package dev.komix.scaffold
+
+import dev.komix.core.model.ScaffoldBlock
+import dev.komix.core.model.ScaffoldSpec
+
+/** Resolves a parametric scaffold block into scene-space construction geometry. */
+object ScaffoldEngine {
+    fun build(block: ScaffoldBlock): ScaffoldDisplayList = when (val spec = block.spec) {
+        is ScaffoldSpec.LoomisHead -> LoomisHeadScaffold.build(spec)
+        is ScaffoldSpec.FaceGrid -> FaceGridScaffold.build(spec)
+        is ScaffoldSpec.BodyProportions -> BodyProportionsScaffold.build(spec)
+    }.transformed(block.transform)
+}

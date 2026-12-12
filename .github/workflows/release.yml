@@ -52,17 +52,7 @@ jobs:
           python3 scripts/check_docs.py
           python3 -m unittest scripts.test_version -v
 
-      - name: Detect Gradle project
-        id: gradle
-        run: |
-          if [ -x ./gradlew ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Require release signing secrets
-        if: steps.gradle.outputs.present == 'true'
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -79,34 +69,30 @@ jobs:
           exit "$missing"
 
       - name: Set up JDK
-        if: steps.gradle.outputs.present == 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Android SDK
-        if: steps.gradle.outputs.present == 'true'
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
       - name: Install platform and build tools
-        if: steps.gradle.outputs.present == 'true'
         run: |
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Set up Gradle
-        if: steps.gradle.outputs.present == 'true'
         uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
 
       - name: Run release checks
-        if: steps.gradle.outputs.present == 'true'
         run: ./gradlew check --no-daemon
 
       - name: Build signed release
-        if: steps.gradle.outputs.present == 'true'
         env:
           VERSION_NAME: ${{ steps.version.outputs.name }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
@@ -116,7 +102,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         shell: bash
         run: |
-          KEYSTORE="$RUNNER_TEMP/komix-release.jks"
+          KEYSTORE="$RUNNER_TEMP/komix-release.p12"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
           ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon \
             -Pkomix.versionName="$VERSION_NAME" \
@@ -126,22 +112,14 @@ jobs:
             -Pkomix.keyAlias="$KEY_ALIAS" \
             -Pkomix.keyPassword="$KEY_PASSWORD"
           mkdir -p artifacts
-          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
-            cp app/build/outputs/apk/release/app-release.apk "artifacts/komix-${VERSION_NAME}.apk"
-          else
-            cp app/build/outputs/apk/release/*.apk artifacts/
-          fi
-          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
-            cp app/build/outputs/bundle/release/app-release.aab "artifacts/komix-${VERSION_NAME}.aab"
-          else
-            cp app/build/outputs/bundle/release/*.aab artifacts/
-          fi
-          rm -f artifacts/SHA256SUMS
+          test -s app/build/outputs/apk/release/app-release.apk
+          test -s app/build/outputs/bundle/release/app-release.aab
+          cp app/build/outputs/apk/release/app-release.apk "artifacts/komix-${VERSION_NAME}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "artifacts/komix-${VERSION_NAME}.aab"
           (cd artifacts && sha256sum * > SHA256SUMS)
           ls -lh artifacts
 
       - name: Upload release artifacts
-        if: steps.gradle.outputs.present == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: komix-${{ steps.version.outputs.name }}
@@ -156,23 +134,14 @@ jobs:
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
         shell: bash
         run: |
-          has_artifacts=false
-          if [ -d artifacts ] && [ -n "$(ls -A artifacts)" ]; then
-            has_artifacts=true
-          fi
-
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists."
-            if [ "$has_artifacts" = true ]; then
-              gh release upload "$TAG" artifacts/* --clobber
-            fi
+            echo "Release $TAG already exists; replacing its artifacts."
+            gh release upload "$TAG" artifacts/* --clobber
           else
             args=(release create "$TAG" --title "Komix $VERSION_NAME" --generate-notes)
             if [ "$PRERELEASE" = "true" ]; then
               args+=(--prerelease)
             fi
-            if [ "$has_artifacts" = true ]; then
-              args+=(artifacts/*)
-            fi
+            args+=(artifacts/*)
             gh "${args[@]}"
           fi

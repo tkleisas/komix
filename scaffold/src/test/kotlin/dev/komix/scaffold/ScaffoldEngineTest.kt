@@ -1,0 +1,144 @@
+package dev.komix.scaffold
+
+import dev.komix.core.model.ItemId
+import dev.komix.core.model.LoomisView
+import dev.komix.core.model.Point
+import dev.komix.core.model.RectPt
+import dev.komix.core.model.ScaffoldBlock
+import dev.komix.core.model.ScaffoldSpec
+import dev.komix.core.model.ScaffoldTransform
+import kotlin.math.abs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class ScaffoldEngineTest {
+    private fun block(spec: ScaffoldSpec, transform: ScaffoldTransform = ScaffoldTransform()) = ScaffoldBlock(
+        id = ItemId("scaffold"),
+        z = 0,
+        bounds = RectPt(0f, 0f, 100f, 120f),
+        spec = spec,
+        transform = transform
+    )
+
+    @Test
+    fun `front loomis head has silhouette and landmark construction`() {
+        val display = ScaffoldEngine.build(block(ScaffoldSpec.LoomisHead(LoomisView.FRONT)))
+
+        assertTrue(display.primitives.size >= 12)
+        assertTrue(display.primitives.any { it.role == GuideRole.SILHOUETTE })
+        assertTrue(display.primitives.any { it.role == GuideRole.MEASUREMENT })
+        assertTrue(display.bounds.width > 80f)
+        assertTrue(display.bounds.height > 100f)
+    }
+
+    @Test
+    fun `three-quarter and profile heads produce distinct construction`() {
+        val front = ScaffoldEngine.build(block(ScaffoldSpec.LoomisHead(LoomisView.FRONT)))
+        val threeQuarter = ScaffoldEngine.build(
+            block(ScaffoldSpec.LoomisHead(LoomisView.THREE_QUARTER))
+        )
+        val profile = ScaffoldEngine.build(block(ScaffoldSpec.LoomisHead(LoomisView.PROFILE)))
+
+        assertTrue(threeQuarter.primitives.isNotEmpty())
+        assertTrue(profile.primitives.isNotEmpty())
+        assertTrue(front != threeQuarter)
+        assertTrue(front != profile)
+        assertTrue(profile.bounds.width > 80f)
+    }
+
+    @Test
+    fun `feature lines can be disabled without losing the silhouette`() {
+        val display = ScaffoldEngine.build(
+            block(ScaffoldSpec.LoomisHead(showFeatureLines = false))
+        )
+
+        assertTrue(display.primitives.any { it.role == GuideRole.SILHOUETTE })
+        assertTrue(display.primitives.none { it.role == GuideRole.LANDMARK })
+    }
+
+    @Test
+    fun `face grid eye columns toggle independently`() {
+        val withColumns = ScaffoldEngine.build(
+            block(ScaffoldSpec.FaceGrid(showEyeColumns = true, showEarLines = false))
+        )
+        val withoutColumns = ScaffoldEngine.build(
+            block(ScaffoldSpec.FaceGrid(showEyeColumns = false, showEarLines = false))
+        )
+
+        val measurementLines = withColumns.primitives.count { it.role == GuideRole.MEASUREMENT }
+        assertTrue(measurementLines >= 6)
+        assertTrue(withoutColumns.primitives.none { it.role == GuideRole.MEASUREMENT })
+    }
+
+    @Test
+    fun `body chart scales with head units`() {
+        val eightHeads = ScaffoldEngine.build(
+            block(ScaffoldSpec.BodyProportions(headUnits = 8))
+        )
+        val sixHeads = ScaffoldEngine.build(
+            block(ScaffoldSpec.BodyProportions(headUnits = 6))
+        )
+
+        assertTrue(eightHeads.bounds.height > sixHeads.bounds.height)
+        assertTrue(eightHeads.primitives.any { it.role == GuideRole.MEASUREMENT })
+    }
+
+    @Test
+    fun `transform uses the canonical centre as the scene pivot`() {
+        val display = ScaffoldEngine.build(
+            block(
+                ScaffoldSpec.LoomisHead(),
+                ScaffoldTransform(xPt = 200f, yPt = 100f, scale = 2f)
+            )
+        )
+
+        assertTrue(abs(display.bounds.center.x - 200f) < 1f)
+        assertTrue(abs(display.bounds.center.y - 100f) < 1f)
+        assertTrue(display.bounds.width > 150f)
+    }
+
+    @Test
+    fun `flip and rotation are deterministic`() {
+        val transform = ScaffoldTransform(
+            xPt = 50f,
+            yPt = 60f,
+            scale = 1.5f,
+            rotationDegrees = 15f,
+            flipX = true
+        )
+        val first = ScaffoldEngine.build(block(ScaffoldSpec.LoomisHead(), transform))
+        val second = ScaffoldEngine.build(block(ScaffoldSpec.LoomisHead(), transform))
+
+        assertEquals(first, second)
+    }
+
+    @Test
+    fun `line transforms map endpoints and preserve role`() {
+        val source = ScaffoldDisplayList(
+            listOf(
+                GuidePrimitive.Line(
+                    start = Point(0f, 0f),
+                    end = Point(10f, 0f),
+                    role = GuideRole.LANDMARK
+                )
+            )
+        )
+
+        val transformed = source.transformed(
+            ScaffoldTransform(xPt = 100f, yPt = 50f, scale = 2f)
+        )
+        val line = transformed.primitives.single() as GuidePrimitive.Line
+
+        assertEquals(GuideRole.LANDMARK, line.role)
+        assertTrue(abs(line.start.x - 90f) < 0.01f)
+        assertTrue(abs(line.end.x - 110f) < 0.01f)
+        assertTrue(abs(line.start.y - 50f) < 0.01f)
+    }
+
+    @Test
+    fun `empty scaffold lists are rejected`() {
+        assertFailsWith<IllegalArgumentException> { ScaffoldDisplayList(emptyList()) }
+    }
+}

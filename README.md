@@ -8,10 +8,11 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** design baseline. The product plan, architecture, domain model,
-scaffolding design, architecture decision records, TDD/maintainability policy,
-and tag-driven CI/CD pipeline are in place. The Android project skeleton and the
-ink port are the next implementation milestone.
+**Status:** the two-panel walking skeleton is complete. The app has a fixed A4
+page with independent panel scenes, pressure ink with wet/dry handoff,
+whole-stroke erasing, project-level undo/redo, guide visibility, two-finger page
+zoom/pan, atomic autosave with close/reopen recovery, and PNG/PDF export through
+the shared renderer.
 
 ## Product pillars
 
@@ -60,11 +61,16 @@ ink port are the next implementation milestone.
 
 ## Build
 
-The Gradle project is introduced with the 0.1.0 foundation milestone. Build and
-test instructions will be added then. The project is expected to build with
-JDK 17+; Android Studio's JBR 21 is fine.
+The Android project builds with JDK 17+; Android Studio's JBR 21 is fine. Set
+`JAVA_HOME` if a JDK is not already on `PATH`, then run:
 
-The documentation and versioning checks run without Gradle:
+```bash
+./gradlew test
+./gradlew :app:assembleDebug
+./gradlew check
+```
+
+The documentation and versioning checks also run without Gradle:
 
 ```bash
 python3 scripts/check_docs.py
@@ -73,8 +79,8 @@ python3 -m unittest scripts.test_version -v
 
 ## CI, versioning, and releases
 
-- GitHub Actions runs documentation, versioning, and (once the Gradle project
-  exists) Android checks on every push and pull request.
+- GitHub Actions runs documentation, versioning, Android checks, and emulator
+  instrumentation tests on every push and pull request.
 - Releases are cut from immutable git tags using Semantic Versioning, starting
   with `v0.1.0`.
 - A tag push triggers a signed Android build and a GitHub Release with the APK,
@@ -86,8 +92,8 @@ python3 -m unittest scripts.test_version -v
   scripts/release.sh 0.1.0
   ```
 
-The first `v0.1.0` tag is intentionally not created yet; it belongs to the 0.1.0
-foundation milestone, not the design baseline.
+The `v0.1.0` release contains this walking skeleton. Later milestones are listed
+in the [product plan](PLAN.md).
 
 ## Licence
 

@@ -1,0 +1,134 @@
+package dev.komix.core.data
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+internal data class ProjectDto(
+    val schemaVersion: Int = ProjectCodec.SCHEMA_VERSION,
+    val id: String,
+    val title: String,
+    val settings: ProjectSettingsDto,
+    val pages: List<PageDto>
+)
+
+@Serializable
+internal data class ProjectSettingsDto(
+    val defaultPageWidthPt: Float,
+    val defaultPageHeightPt: Float,
+    val paletteArgb: List<Int> = emptyList(),
+    val fontIds: List<String> = emptyList(),
+    val customPoseIds: List<String> = emptyList()
+)
+
+@Serializable
+internal data class PageDto(
+    val id: String,
+    val projectId: String,
+    val position: Int,
+    val widthPt: Float,
+    val heightPt: Float,
+    val background: PageBackgroundDto,
+    val notes: String = "",
+    val panels: List<PanelDto> = emptyList()
+)
+
+@Serializable
+internal data class PageBackgroundDto(val type: String, val colorArgb: Int? = null)
+
+@Serializable
+internal data class PanelDto(
+    val id: String,
+    val x: Float,
+    val y: Float,
+    val width: Float,
+    val height: Float,
+    val z: Int,
+    val readingOrder: Int,
+    val border: BorderDto,
+    val scene: SceneDto,
+    val locked: Boolean = false
+)
+
+@Serializable
+internal data class BorderDto(
+    val style: String = "LINE",
+    val widthPt: Float = 2.5f,
+    val colorArgb: Int = 0xFF111111.toInt(),
+    val insetPt: Float = 0f
+)
+
+@Serializable
+internal data class SceneDto(
+    val background: SceneBackgroundDto = SceneBackgroundDto(type = "WHITE"),
+    val view: SceneViewDto = SceneViewDto(0f, 0f, 1f),
+    val layers: List<LayerDto> = emptyList()
+)
+
+@Serializable
+internal data class SceneBackgroundDto(val type: String, val colorArgb: Int? = null)
+
+@Serializable
+internal data class SceneViewDto(val originXpt: Float = 0f, val originYpt: Float = 0f, val scale: Float = 1f)
+
+@Serializable
+internal data class LayerDto(
+    val id: String,
+    val name: String,
+    val kind: String,
+    val z: Int,
+    val visible: Boolean = true,
+    val locked: Boolean = false,
+    val opacity: Float = 1f,
+    val blendMode: String = "NORMAL",
+    val exportable: Boolean = true,
+    val items: List<ItemDto> = emptyList()
+)
+
+@Serializable
+internal data class ItemDto(
+    val type: String,
+    val id: String,
+    val z: Int,
+    val locked: Boolean = false,
+    val bounds: RectDto,
+    val brush: BrushDto? = null,
+    val createdAtEpochMs: Long? = null,
+    val inputBase64: String? = null,
+    val scaffold: ScaffoldDto? = null
+)
+
+@Serializable
+internal data class RectDto(val x: Float, val y: Float, val width: Float, val height: Float)
+
+@Serializable
+internal data class BrushDto(val colorArgb: Int, val sizePt: Float, val epsilonPt: Float, val family: String)
+
+@Serializable
+internal data class ScaffoldDto(
+    val kind: String,
+    val view: String? = null,
+    val showFeatureLines: Boolean? = null,
+    val showEyeColumns: Boolean? = null,
+    val showEarLines: Boolean? = null,
+    val headUnits: Int? = null,
+    val transform: ScaffoldTransformDto,
+    val style: ScaffoldStyleDto
+)
+
+@Serializable
+internal data class ScaffoldTransformDto(
+    val xPt: Float,
+    val yPt: Float,
+    val scale: Float,
+    val rotationDegrees: Float,
+    val flipX: Boolean,
+    val flipY: Boolean
+)
+
+@Serializable
+internal data class ScaffoldStyleDto(
+    val colorArgb: Int,
+    val opacity: Float,
+    val lineWidthPt: Float,
+    val showLabels: Boolean
+)

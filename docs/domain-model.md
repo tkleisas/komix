@@ -8,6 +8,12 @@ The model is pure Kotlin. Android types, SQL rows, and archive JSON are adapters
 around it. All coordinates are floats in points (pt). A point is one physical
 PDF point (1/72 inch) unless a scene view says otherwise.
 
+**Implementation status.** The walking skeleton implements `ComicProject`,
+`ProjectSettings`, `ComicPage`, `Panel`, `PanelScene`, `SceneLayer`,
+`InkStroke`, and `ScaffoldBlock`, with project-level undo. Fields and types
+marked *planned* below are the target model for later milestones; they are not
+in the current schema until the corresponding feature lands.
+
 ## Identity
 
 Typed IDs prevent mixing pages, panels, layers, items, and assets:
@@ -29,19 +35,31 @@ IDs.
 ## Project
 
 ```kotlin
-data class Project(
+data class ProjectSettings(
+    val defaultPageSpec: PageSpec = PageSpec.A4Portrait,
+    val paletteArgb: List<Int> = emptyList(),
+    val fontIds: List<String> = emptyList(),
+    val customPoseIds: List<String> = emptyList()
+)
+
+data class ComicProject(
     val id: ProjectId,
     val title: String,
-    val createdAt: Instant,
-    val updatedAt: Instant,
-    val defaultPageSpec: PageSpec,
-    val pageIds: List<PageId>
+    val pages: List<ComicPage>,
+    val settings: ProjectSettings = ProjectSettings()
 )
 ```
 
-A project owns pages in order. Project settings (default page size, colour
-palette, font list, last-used tool) are separate from document data and live in
-DataStore, not in the undo history.
+A project owns pages in order. **Project data** — page setup defaults, palette,
+imported fonts, shared pose presets, and anything needed to reproduce the comic
+on another device — lives in the project database and `.komix` archive.
+
+**App preferences** — last-used tool, guide visibility, editor chrome, and
+default settings for new projects — live in DataStore and are not document
+data. The last-used tool must not be serialized into a project.
+
+Created/updated timestamps are database/archive metadata; they are not undoable
+document fields.
 
 ## Page
 
@@ -51,47 +69,41 @@ data class ComicPage(
     val projectId: ProjectId,
     val position: Int,
     val spec: PageSpec,
-    val background: PageBackground,
-    val margins: PageMargins,
-    val bleedPt: Float,
-    val panels: List<Panel>,          // ordered by z, then reading order
-    val layers: List<PageLayer>,      // page-level overlays
-    val notes: String                 // creator notes, not printed
+    val background: PageBackground = PageBackground.Paper(),
+    val panels: List<Panel> = emptyList(),
+    val notes: String = ""
+    // planned: margins, bleedPt, page-level Layer list
 )
 ```
 
 ```kotlin
-data class PageSpec(
-    val widthPt: Float,
-    val heightPt: Float,
-    val orientation: Orientation
-)
-
-data class PageMargins(
-    val topPt: Float,
-    val rightPt: Float,
-    val bottomPt: Float,
-    val leftPt: Float
-)
+data class PageSpec(val widthPt: Float, val heightPt: Float)
 
 sealed interface PageBackground {
-    data class Paper(val colorArgb: Int, val textureAsset: AssetId? = null) : PageBackground
-    data class Image(val assetId: AssetId) : PageBackground
+    data class Paper(val colorArgb: Int = 0xFFFFFFFF.toInt()) : PageBackground
+    data object Transparent : PageBackground
+    // planned: image/paper texture assets
 }
 ```
 
-Presets: A4 (595 × 842 pt), B4 (709 × 1001 pt), US comic (612 × 792 pt),
-16:10, 16:9, and custom. A page may have a bleed area for print; content is
-clipped to the trim size for video and screen output.
+Presets: A4 portrait (595 × 842 pt), A4 landscape (842 × 595 pt), US Letter
+(612 × 792 pt), **US comic trim** (477 × 733 pt, approximately 6.625 × 10.187
+in), 16:10, 16:9, and custom. US Letter is not a comic trim size; the preset
+name says what it is.
+
+A page may have margins and a bleed area for print; content is clipped to the
+trim size for video and screen output. These fields are planned for the print
+milestone.
 
 Page invariants:
 
 - `widthPt > 0`, `heightPt > 0`.
+- Panel ids, z-indices, and reading-order values are unique within a page.
 - Panels are inside the page plus bleed; content may extend beyond the trim but
   is clipped on export.
-- Page layer order is stable; z values are unique within the page layer stack.
-- At least zero panels is allowed (a text/illustration page); a page with no
-  panels simply has no scene content.
+- Page-level layer ordering (planned) is stable; z values are unique within the
+  page layer stack.
+- Zero panels is allowed (a text/illustration page).
 
 ## Panel
 
@@ -103,8 +115,8 @@ data class Panel(
     val readingOrder: Int,
     val border: PanelBorder,
     val scene: PanelScene,
-    val title: String? = null,
     val locked: Boolean = false
+    // planned: title, clip shape, and panel timing metadata
 )
 ```
 
@@ -130,12 +142,13 @@ data class PanelBorder(
     val style: BorderStyle = BorderStyle.LINE,
     val widthPt: Float = 2.5f,
     val colorArgb: Int = 0xFF111111.toInt(),
-    val insetPt: Float = 0f,
-    val roughness: Float = 0f          // 0 = clean; >0 for a hand-inked look later
+    val insetPt: Float = 0f
 )
 
-enum class BorderStyle { NONE, LINE, DOUBLE, ROUGH }
+enum class BorderStyle { NONE, LINE, DOUBLE }
 ```
+
+`ROUGH` and a hand-inked border are planned; they are not in the current schema.
 
 Border invariants:
 
@@ -158,8 +171,8 @@ data class PanelScene(
 sealed interface SceneBackground {
     data object White : SceneBackground
     data class Solid(val colorArgb: Int) : SceneBackground
-    data class Image(val assetId: AssetId) : SceneBackground
     data object Transparent : SceneBackground
+    // planned: image/paper texture backgrounds
 }
 
 data class SceneView(
@@ -204,10 +217,10 @@ data class SceneLayer(
     val items: List<SceneItem>
 )
 
+// planned: page-level layers for cross-panel lettering, textures, and stamps
 data class PageLayer(
     val id: LayerId,
     val name: String,
-    val kind: LayerKind = LayerKind.OVERLAY,
     val z: Int,
     val visible: Boolean = true,
     val locked: Boolean = false,
@@ -223,8 +236,7 @@ enum class LayerKind {
     COLOUR,
     TONE,
     INK,
-    LETTERING,
-    OVERLAY
+    LETTERING
 }
 
 enum class LayerBlendMode { NORMAL, MULTIPLY, SCREEN }
@@ -239,9 +251,9 @@ Default scene layer stack, bottom to top:
 5. `INK` — final line art.
 6. `LETTERING` — panel dialogue and captions.
 
-Default page layer stack:
+Planned page layer stack (0.1.x):
 
-1. `OVERLAY` — page textures, stamps.
+1. `OVERLAY` — page textures and stamps.
 2. `LETTERING` — captions and SFX that cross panel borders.
 
 Layer invariants:
@@ -267,6 +279,7 @@ sealed interface SceneItem {
     val locked: Boolean
 }
 
+// planned for page-level lettering/overlays
 sealed interface PageItem {
     val id: ItemId
     val z: Int
@@ -274,6 +287,17 @@ sealed interface PageItem {
     val locked: Boolean
 }
 ```
+
+**Ordering is authoritative; bounds are a validated cache.** A layer's items
+are stored in explicit `z` order; the list order is not a second source of
+truth. `bounds` is derived from the item's payload (stroke points + brush
+radius, scaffold display list) when the item is created and after transforms.
+Hit tests may use the cached bounds, but export and hit-test correctness must
+not depend on a stale cache.
+
+**Stroke payloads are immutable.** `StrokePayload` defensively copies the
+`StrokeInputBatch` bytes, compares/hashes by content, and returns copies. An
+immutable model must not contain a mutable `ByteArray`.
 
 ### Ink stroke
 

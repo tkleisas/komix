@@ -1,0 +1,39 @@
+package dev.komix.core.model
+
+sealed interface PageBackground {
+    data class Paper(val colorArgb: Int = 0xFFFFFFFF.toInt()) : PageBackground
+    data object Transparent : PageBackground
+}
+
+data class ComicPage(
+    val id: PageId,
+    val projectId: ProjectId,
+    val position: Int,
+    val spec: PageSpec,
+    val background: PageBackground = PageBackground.Paper(),
+    val panels: List<Panel> = emptyList(),
+    val notes: String = ""
+) {
+    init {
+        require(position >= 0) { "Page position must not be negative" }
+        require(panels.map { it.id }.toSet().size == panels.size) {
+            "Panel ids must be unique within a page"
+        }
+        require(panels.map { it.z }.toSet().size == panels.size) {
+            "Panel z-indices must be unique within a page"
+        }
+        require(panels.map { it.readingOrder }.toSet().size == panels.size) {
+            "Panel reading order must be unique within a page"
+        }
+    }
+
+    fun panel(panelId: PanelId): Panel? = panels.firstOrNull { it.id == panelId }
+
+    fun mapPanel(panelId: PanelId, transform: (Panel) -> Panel): ComicPage {
+        val index = panels.indexOfFirst { it.id == panelId }
+        require(index >= 0) { "Unknown panel $panelId on page $id" }
+        val updated = panels.toMutableList()
+        updated[index] = transform(updated[index])
+        return copy(panels = updated)
+    }
+}

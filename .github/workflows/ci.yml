@@ -34,44 +34,95 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Detect Gradle project
-        id: gradle
-        run: |
-          if [ -x ./gradlew ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Set up JDK
-        if: steps.gradle.outputs.present == 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Android SDK
-        if: steps.gradle.outputs.present == 'true'
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools
 
       - name: Install platform and build tools
-        if: steps.gradle.outputs.present == 'true'
         run: |
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Set up Gradle
-        if: steps.gradle.outputs.present == 'true'
         uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
 
       - name: Check
-        if: steps.gradle.outputs.present == 'true'
         run: ./gradlew check :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
 
-      - name: Waiting for the Gradle project
-        if: steps.gradle.outputs.present != 'true'
+      - name: Upload Android check reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-check-reports
+          path: |
+            app/build/reports/
+            core/data/build/reports/
+            core/model/build/reports/
+            render/build/reports/
+            scaffold/build/reports/
+          if-no-files-found: ignore
+
+  instrumented:
+    name: Android instrumentation tests
+    runs-on: ubuntu-latest
+    needs: android
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install platform and build tools
         run: |
-          echo "No ./gradlew yet. The docs and versioning checks ran above."
-          echo "Android checks activate automatically when the Gradle project lands."
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run instrumentation tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          avd-name: komix-ci
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: ./gradlew :app:connectedDebugAndroidTest --no-daemon
+
+      - name: Upload instrumentation reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-instrumentation-reports
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+          if-no-files-found: ignore

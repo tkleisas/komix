@@ -1,0 +1,116 @@
+package dev.komix.app.editor
+
+import dev.komix.app.data.SampleDocument
+import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.ComicPage
+import dev.komix.core.model.InkStroke
+import dev.komix.core.model.ItemId
+import dev.komix.core.model.LayerKind
+import dev.komix.core.model.PageSpec
+import dev.komix.core.model.Point
+import dev.komix.core.model.RectPt
+import dev.komix.core.model.StrokePayload
+import java.time.Instant
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
+
+class EditorStateHolderTest {
+    @Test
+    fun `tool selection switches between pen and eraser`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+
+        assertEquals(EditorTool.PEN, editor.selectedTool)
+        editor.selectTool(EditorTool.ERASER)
+        assertEquals(EditorTool.ERASER, editor.selectedTool)
+        editor.selectTool(EditorTool.PEN)
+        assertEquals(EditorTool.PEN, editor.selectedTool)
+    }
+
+    @Test
+    fun `viewport transform keeps focus aligned and applies pan`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.fitViewport(PageSpec(100f, 100f), widthPx = 200f, heightPx = 200f, paddingPx = 0f)
+        val focus = Point(80f, 60f)
+
+        editor.transformViewport(focus, zoomFactor = 2f, pan = Point(5f, -3f))
+
+        val transformed = assertNotNull(editor.viewport)
+        assertEquals(4f, transformed.scale)
+        val focusedPagePoint = transformed.screenToPage(focus)
+        assertEquals(38.75f, focusedPagePoint.x, 0.0001f)
+        assertEquals(30.75f, focusedPagePoint.y, 0.0001f)
+        val originPagePoint = transformed.screenToPage(Point.Zero)
+        assertEquals(18.75f, originPagePoint.x, 0.0001f)
+        assertEquals(15.75f, originPagePoint.y, 0.0001f)
+    }
+
+    @Test
+    fun `erase gesture removes every intersected stroke as one undo step`() {
+        val first = stroke("first", 0, RectPt(10f, 10f, 20f, 20f))
+        val second = stroke("second", 1, RectPt(100f, 100f, 20f, 20f))
+        val editor = EditorStateHolder(pageWithStrokes(first, second))
+        val panelId = editor.page.panels.first().id
+
+        editor.eraseInk(
+            panelId = panelId,
+            points = listOf(Point(15f, 15f), Point(105f, 105f)),
+            radiusPt = 2f
+        )
+
+        assertTrue(inkItems(editor.page).isEmpty())
+        assertTrue(editor.canUndo)
+        editor.undo()
+        assertEquals(setOf("first", "second"), inkItems(editor.page).map { it.id.value }.toSet())
+        editor.redo()
+        assertTrue(inkItems(editor.page).isEmpty())
+    }
+
+    @Test
+    fun `eraser radius and locked strokes are respected`() {
+        val locked = stroke("locked", 0, RectPt(10f, 10f, 20f, 20f), locked = true)
+        val distant = stroke("distant", 1, RectPt(100f, 100f, 20f, 20f))
+        val editor = EditorStateHolder(pageWithStrokes(locked, distant))
+        val panelId = editor.page.panels.first().id
+
+        editor.eraseInk(panelId, points = listOf(Point(15f, 15f), Point(50f, 50f)), radiusPt = 2f)
+
+        assertEquals(setOf("locked", "distant"), inkItems(editor.page).map { it.id.value }.toSet())
+        assertFalse(editor.canUndo)
+    }
+
+    @Test
+    fun `empty erase gesture does not change history`() {
+        val editor = EditorStateHolder(pageWithStrokes(stroke("first", 0, RectPt(10f, 10f, 20f, 20f))))
+
+        editor.eraseInk(editor.page.panels.first().id, points = emptyList())
+
+        assertFalse(editor.canUndo)
+        assertEquals(1, inkItems(editor.page).size)
+    }
+
+    private fun pageWithStrokes(vararg strokes: InkStroke): ComicPage {
+        val page = SampleDocument.create()
+        val panel = page.panels.first()
+        val layer = requireNotNull(panel.scene.layerOfKind(LayerKind.INK))
+        return page.mapPanel(panel.id) { it.withLayerItems(layer.id, strokes.toList()) }
+    }
+
+    private fun inkItems(page: ComicPage): List<InkStroke> {
+        val panel = page.panels.first()
+        val layer = requireNotNull(panel.scene.layerOfKind(LayerKind.INK))
+        return layer.items.filterIsInstance<InkStroke>()
+    }
+
+    private fun stroke(id: String, z: Int, bounds: RectPt, locked: Boolean = false): InkStroke = InkStroke(
+        id = ItemId(id),
+        z = z,
+        bounds = bounds,
+        locked = locked,
+        input = StrokePayload.of(byteArrayOf(1, 2, 3)),
+        brush = BrushSpec(),
+        createdAt = Instant.parse("2026-12-12T00:00:00Z")
+    )
+}
