@@ -1,0 +1,178 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to publish (for example v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out tagged commit
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+
+      - name: Resolve and validate version
+        id: version
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          python3 scripts/version.py --validate-tag "$TAG"
+          NAME="$(python3 scripts/version.py --tag "$TAG" --name)"
+          CODE="$(python3 scripts/version.py --tag "$TAG" --code)"
+          PRERELEASE="$(python3 scripts/version.py --tag "$TAG" --prerelease)"
+          {
+            echo "tag=$TAG"
+            echo "name=$NAME"
+            echo "code=$CODE"
+            echo "prerelease=$PRERELEASE"
+          } >> "$GITHUB_OUTPUT"
+          echo "Version: $NAME ($CODE), pre-release: $PRERELEASE"
+
+      - name: Check documentation and versioning
+        run: |
+          python3 scripts/check_docs.py
+          python3 -m unittest scripts.test_version -v
+
+      - name: Detect Gradle project
+        id: gradle
+        run: |
+          if [ -x ./gradlew ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require release signing secrets
+        if: steps.gradle.outputs.present == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing repository secret $name"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Set up JDK
+        if: steps.gradle.outputs.present == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        if: steps.gradle.outputs.present == 'true'
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install platform and build tools
+        if: steps.gradle.outputs.present == 'true'
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: Set up Gradle
+        if: steps.gradle.outputs.present == 'true'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Run release checks
+        if: steps.gradle.outputs.present == 'true'
+        run: ./gradlew check --no-daemon
+
+      - name: Build signed release
+        if: steps.gradle.outputs.present == 'true'
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          KEYSTORE="$RUNNER_TEMP/komix-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon \
+            -Pkomix.versionName="$VERSION_NAME" \
+            -Pkomix.versionCode="$VERSION_CODE" \
+            -Pkomix.keystoreFile="$KEYSTORE" \
+            -Pkomix.keystorePassword="$KEYSTORE_PASSWORD" \
+            -Pkomix.keyAlias="$KEY_ALIAS" \
+            -Pkomix.keyPassword="$KEY_PASSWORD"
+          mkdir -p artifacts
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk "artifacts/komix-${VERSION_NAME}.apk"
+          else
+            cp app/build/outputs/apk/release/*.apk artifacts/
+          fi
+          if [ -f app/build/outputs/bundle/release/app-release.aab ]; then
+            cp app/build/outputs/bundle/release/app-release.aab "artifacts/komix-${VERSION_NAME}.aab"
+          else
+            cp app/build/outputs/bundle/release/*.aab artifacts/
+          fi
+          rm -f artifacts/SHA256SUMS
+          (cd artifacts && sha256sum * > SHA256SUMS)
+          ls -lh artifacts
+
+      - name: Upload release artifacts
+        if: steps.gradle.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: komix-${{ steps.version.outputs.name }}
+          path: artifacts/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        shell: bash
+        run: |
+          has_artifacts=false
+          if [ -d artifacts ] && [ -n "$(ls -A artifacts)" ]; then
+            has_artifacts=true
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            if [ "$has_artifacts" = true ]; then
+              gh release upload "$TAG" artifacts/* --clobber
+            fi
+          else
+            args=(release create "$TAG" --title "Komix $VERSION_NAME" --generate-notes)
+            if [ "$PRERELEASE" = "true" ]; then
+              args+=(--prerelease)
+            fi
+            if [ "$has_artifacts" = true ]; then
+              args+=(artifacts/*)
+            fi
+            gh "${args[@]}"
+          fi

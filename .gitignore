@@ -30,6 +30,12 @@ signing.properties
 *.mp4
 *.webm
 *.komix
+artifacts/
+
+# Python tooling
+__pycache__/
+*.pyc
+.venv/
 
 # Local test output
 test-results/

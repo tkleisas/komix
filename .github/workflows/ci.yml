@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    name: Docs and versioning
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check documentation links and required files
+        run: python3 scripts/check_docs.py
+
+      - name: Test the versioning rules
+        run: python3 -m unittest scripts.test_version -v
+
+  android:
+    name: Android checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Detect Gradle project
+        id: gradle
+        run: |
+          if [ -x ./gradlew ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK
+        if: steps.gradle.outputs.present == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        if: steps.gradle.outputs.present == 'true'
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install platform and build tools
+        if: steps.gradle.outputs.present == 'true'
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: Set up Gradle
+        if: steps.gradle.outputs.present == 'true'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Check
+        if: steps.gradle.outputs.present == 'true'
+        run: ./gradlew check :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+
+      - name: Waiting for the Gradle project
+        if: steps.gradle.outputs.present != 'true'
+        run: |
+          echo "No ./gradlew yet. The docs and versioning checks ran above."
+          echo "Android checks activate automatically when the Gradle project lands."

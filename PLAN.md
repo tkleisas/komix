@@ -103,6 +103,10 @@ Target: 3–4 weeks.
 
 - [ ] New Gradle project with `:app`, `:core:model`, `:core:data`, `:ink`,
   `:render`, and the first editor feature module.
+- [ ] TDD and quality gates wired into CI: detekt, ktlint, Android lint,
+  architecture tests, Kover coverage, and file/class size checks.
+- [ ] Semantic versioning script, tag-triggered release workflow, and first
+  signed `v0.1.0` GitHub Release.
 - [ ] Project/page/panel/scene/layer model with commands and page-scoped undo.
 - [ ] Ink port from mnote: wet ink, dry ink, encoded stroke storage, stroke
   transforms, page cache.
@@ -283,6 +287,29 @@ These are time-boxed and may change the design:
   and Greek is planned before 1.0.
 - Target tablet: Lenovo Tab Plus 12.1 with Lenovo Tab Pen Plus. The app must
   remain portable to another active-stylus tablet without architectural change.
+
+## Engineering commitments
+
+- **TDD is the default.** Every production behaviour starts with a failing test;
+  tests and production code land together. Bug fixes start with a regression
+  test. See [testing.md](docs/testing.md).
+- **Extensive tests are a deliverable.** Unit, property, contract, golden,
+  instrumented, export-parity, fuzz, concurrency, performance, and migration
+  tests are part of the feature, not an afterthought.
+- **No god classes.** Production files target 300 lines (hard limit 500), classes
+  target 200 (hard limit 300), functions target 30 (hard limit 50), and
+  composables target 80 (hard limit 120). Responsibilities are split into focused
+  collaborators before those limits are reached.
+- **Quality gates are merge gates.** Detekt, ktlint, Android lint, Konsist
+  architecture tests, Kover coverage floors, and size checks run in CI.
+- **Small, reviewed changes.** Structural changes get an ADR; refactors are kept
+  separate from feature changes; public APIs are minimal.
+- **CI/CD is automated.** GitHub Actions runs docs/versioning checks now and the
+  full Android suite when the Gradle project lands. Semantic version tags drive
+  signed Android builds and GitHub Releases, starting with `v0.1.0`.
+- **The rules are enforceable.** [engineering-baselines.md](docs/engineering-baselines.md)
+  defines the budgets, review checklist, and definition of done; ADR 0008 records
+  the decision.
 
 ## Open questions
 

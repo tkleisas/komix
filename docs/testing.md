@@ -1,19 +1,112 @@
 # Testing strategy
 
 Komix is a drawing app, so correctness is both geometric and perceptual. The test
-strategy combines fast unit tests for math and transforms, golden images for
-rendering, instrumented tests for gestures, and real-device performance checks.
+strategy combines fast unit tests for math and transforms, property-based tests
+for invariants, golden images for rendering, instrumented tests for gestures, and
+real-device performance checks.
 
-## Principles
+## Test-driven development is the default
 
-- Test the document and the renderer, not just the UI.
-- Every new object kind gets a golden image and an export parity test.
-- Every coordinate transform gets a round-trip test.
-- Every persisted payload gets a serialization and migration test.
-- Wet ink latency is measured on the target tablet, not inferred from unit
-  tests.
-- Tests must be deterministic; no wall-clock or random data without a seed.
-- Exports must be compared with the screen renderer, not reviewed by eye alone.
+Every production behaviour starts with a failing test. The loop is:
+
+1. **Red** — write the smallest test that describes the next behaviour.
+2. **Verify red** — run it and confirm it fails for the expected reason, not
+   because of a compile error or a broken fixture.
+3. **Green** — write the simplest implementation that passes.
+4. **Refactor** — improve names, structure, and duplication with the suite green.
+5. **Commit** — production code and its tests land together.
+
+A feature is not "done" with tests to follow. Tests are part of the change.
+
+### What test-first means in practice
+
+- **Domain model and commands:** write the invariant, transform, apply/inverse,
+  or serialization test first, then the model code.
+- **State holders and view models:** write the state-transition and event tests
+  first; the composable is added after the state contract exists.
+- **Rendering:** write display-list/geometry tests first. Golden images are
+  regression tests added with the renderer; a golden that only records the
+  current output is not a substitute for asserting geometry and state.
+- **Persistence:** write the repository contract test first, run it against an
+  in-memory database, then against SQLDelight.
+- **Archive/import:** write round-trip, bounds, malformed-input, and
+  cancellation tests before the codec.
+- **Performance:** write the benchmark harness and baseline first, then measure
+  and optimize.
+- **Bug fixes:** write a regression test that fails on the current code before
+  fixing the bug.
+- **UI flows:** test the state holder first, then the Compose semantics and
+  gesture test; use screenshots/goldens for visual layout.
+
+### Exceptions
+
+TDD applies to every change except:
+
+- generated code,
+- pure theme/resources/typography with no logic (still covered by screenshot or
+  semantics tests where practical),
+- throwaway spikes on a branch that are not merged.
+
+Exploratory spikes must be time-boxed. If any spike code is kept, it is rewritten
+test-first before merge. "I'll add tests later" is not an accepted exception.
+
+### Test list
+
+Before implementation, write a short test list from the acceptance criteria:
+
+```text
+panel move:
+- moves frame and scene content on the page
+- does not change scene coordinates
+- is one undoable command
+- clamps to page bounds if requested
+```
+
+The list becomes test names. If a behaviour cannot be expressed as a test,
+clarify the requirement before coding.
+
+## Test organization and naming
+
+- Test packages mirror production packages.
+- JVM unit tests live in `src/test`; Android/instrumented tests in
+  `src/androidTest`; shared fakes/fixtures in `src/testFixtures` where possible.
+- Class under test: `PanelTransformTest`, `BubbleLayoutTest`,
+  `ArchiveImportTest`.
+- Test names describe behaviour:
+  - `moving a panel keeps its scene content aligned`
+  - `resizing a frame reveals content without stretching`
+  - `undo after a bucket fill restores the previous mask`
+- Use backticked names for readability; avoid `test1`, `works`, or names that
+  repeat the method name.
+- One behaviour per test. Multiple assertions are fine when they verify the same
+  behaviour.
+- Arrange–Act–Assert with blank lines; use named fixture builders rather than
+  long setup blocks.
+- Keep tests independent and order-free. No shared mutable state between tests.
+- Test edge cases explicitly: empty, zero, negative, max, NaN/infinity, missing,
+  duplicate, stale, cancelled, concurrent.
+
+## Determinism, fakes, and fixtures
+
+- Inject `Clock`, `IdGenerator`, and coroutine dispatchers. Never call
+  `System.currentTimeMillis()` or `UUID.randomUUID()` directly in production
+  code that is tested.
+- No `Thread.sleep` or arbitrary delays. Use virtual time (`runTest`) and
+  deterministic schedulers.
+- Random tests use an explicit seed and report it on failure.
+- No real network, real file system, or real device clock in unit tests.
+- Prefer hand-written **fakes** over mocking frameworks:
+  - `FakeProjectRepository`
+  - `InMemoryPageStore`
+  - `FakeAssetStore`
+  - `FakeInkDecoder`
+  - `FixedClock`, `SequentialIdGenerator`
+- Use mocks only for interaction verification at a boundary where the
+  interaction itself is the behaviour.
+- Golden images are fixtures: pinned size, density, font set, and renderer
+  version.
+- Archive fixtures are checked in for every released schema version.
+- Do not commit large user artwork; synthesise fixtures.
 
 ## Test layers
 
@@ -25,7 +118,7 @@ rendering, instrumented tests for gestures, and real-device performance checks.
 - Ink stroke transforms (translate, rotate, scale, flip) preserve point count and
   metadata.
 - `StrokeInputBatch` encode/decode round-trip.
-- Geometry and bounds validation.
+- Geometry and bounds validation, including zero/negative/NaN.
 - Scaffold:
   - vector/matrix/quaternion identities,
   - forward kinematics for a known pose,
@@ -38,26 +131,68 @@ rendering, instrumented tests for gestures, and real-device performance checks.
   - dot/line screen geometry,
   - coverage-to-radius math,
   - page-space to output-pixel mapping,
-  - gradient tone interpolation.
+  - gradient tone interpolation,
+  - mask bounds and DPI mapping.
 - Lettering:
   - bubble path generation,
   - tail base placement,
   - auto-fit measurement,
-  - scope conversion.
+  - scope conversion,
+  - missing-font fallback.
 - Camera:
   - keyframe interpolation and easing,
   - aspect fit,
-  - auto-tour timing.
+  - auto-tour timing,
+  - invalid/negative durations.
 - Commands:
   - apply/inverse round-trips,
   - composite undo,
-  - page-scoped history.
+  - page-scoped history,
+  - failed command leaves state unchanged.
 - Serialization:
   - CBOR payload round-trips,
   - unknown/missing fields,
-  - schema migrations.
+  - schema migrations,
+  - invalid IDs/bounds/quaternions.
 
-### 2. Golden-image tests (Android instrumentation)
+### 2. Property-based tests
+
+Use property tests for invariants that should hold for all inputs:
+
+- screen ↔ page ↔ scene transform round-trips for finite values,
+- rotation composition and inverse,
+- stroke transform preserves point count and metadata,
+- command apply + inverse is identity,
+- encode/decode is identity for valid payloads,
+- archive import/export round-trip,
+- halftone coverage remains within bounds,
+- camera interpolation stays inside the keyframe rectangle hull (for linear
+  easing).
+
+Property tests complement examples; they do not replace a concrete regression
+test for a reported bug.
+
+### 3. Fuzz and hostile-input tests
+
+- Archive import: truncated ZIPs, oversized entries, zip bombs, path traversal,
+  duplicate IDs, missing assets, invalid JSON/CBOR, extreme z-order.
+- Payload decode: random byte arrays must fail safely, never crash or hang.
+- Font/shape parameters: extreme/negative values are rejected or clamped
+  explicitly.
+- Camera tour: NaN/zero durations, duplicate keyframes, inverted rectangles.
+- Fuzz targets run in CI with a fixed time budget and seed reporting.
+
+### 4. Contract tests
+
+- Repository and asset-store interfaces have a shared contract suite.
+- The suite runs against:
+  - in-memory fakes,
+  - SQLDelight with an in-memory SQLite driver,
+  - the real filesystem asset store in an instrumented test.
+- Contract tests cover create/read/update/delete, ordering, transactions,
+  rollback, asset deduplication, and orphan cleanup.
+
+### 5. Golden-image tests (Android instrumentation)
 
 Render a fixture page to a bitmap and compare it with a checked-in golden image.
 Keep a small tolerance for antialiasing/font differences where appropriate.
@@ -80,9 +215,10 @@ Coverage:
 
 Golden filenames include the device density-independent size and renderer
 version. A renderer change that intentionally alters output updates the goldens
-in the same commit with a note.
+in the same commit with a note. Golden tests are regression tests, not a licence
+to skip asserting the underlying display list or geometry.
 
-### 3. Instrumented UI tests
+### 6. Instrumented UI tests
 
 - Draw a stroke in a panel; verify it persists in scene coordinates and appears
   after reopen.
@@ -96,12 +232,14 @@ in the same commit with a note.
 - Place a bubble, drag its tail, edit text, switch scope.
 - Create a camera tour, edit keyframes, preview, export a short clip.
 - Page navigation and autosave/reopen.
+- Cancellation and process-death recovery.
+- Accessibility semantics for tools, layers, and canvas actions.
 
 Use Compose test tags for stable selectors. Avoid pixel-coordinate taps where a
 semantic selector is available; use pixel taps for canvas gestures with a
 helper that maps page/scene coordinates.
 
-### 4. Export parity
+### 7. Export parity
 
 For a mixed fixture page:
 
@@ -115,7 +253,18 @@ Guides, selection, and UI must be absent from every export. Halftone patterns
 may differ by antialiasing; compare with a tolerance that still catches wrong
 angles, frequencies, and clipping.
 
-### 5. Performance and memory
+### 8. Concurrency and lifecycle tests
+
+- Page switch while a stroke is saving: the completion belongs to the old page
+  and cannot mutate the current page's UI or history.
+- Cancelled export leaves no partial file and releases encoder resources.
+- Autosave during a pose drag does not observe half-applied state.
+- Archive import cancelled mid-stream rolls back.
+- App background/foreground during drawing, export, and import.
+- Process death after a command: the last committed document is recoverable.
+- Coroutine failure in a child cancels the right scope and surfaces an error.
+
+### 9. Performance and memory
 
 Measure on the Lenovo Tab Plus 12.1 with the Lenovo Tab Pen Plus:
 
@@ -128,10 +277,21 @@ Measure on the Lenovo Tab Plus 12.1 with the Lenovo Tab Pen Plus:
 - long-session memory after 30 minutes of drawing,
 - project archive import/export of a 100-page project.
 
-Budgets are in [engineering-baselines.md](engineering-baselines.md). A regression
-above budget blocks a release unless documented and accepted.
+Write the benchmark harness before optimizing. Budgets are in
+[engineering-baselines.md](engineering-baselines.md). A regression above budget
+blocks a release unless documented and accepted.
 
-### 6. Manual device checks
+### 10. Architecture tests
+
+- `:core:model`, scaffold math, and colour model have no Android imports.
+- Features do not depend on other features.
+- `:render` is the only module that paints all item kinds.
+- Naming and package conventions for adapters and stores.
+- No production file/class over the size budgets (a Gradle/CI check).
+- No direct `System.currentTimeMillis`, `UUID.randomUUID`, or `GlobalScope` in
+  production code (static analysis rule).
+
+### 11. Manual device checks
 
 - pressure and tilt response,
 - palm rejection while drawing near panel edges,
@@ -142,6 +302,63 @@ above budget blocks a release unless documented and accepted.
 - low-storage and cancelled-export behaviour,
 - dark mode UI over a white page,
 - Greek text rendering and UI localization.
+
+## Coverage and quality gates
+
+Coverage is a floor, not a target. Do not write trivial tests to raise a number,
+and do not skip a meaningful edge case because a line is already covered.
+
+| Scope | Requirement |
+|---|---|
+| `:core:model` | ≥ 90% line and branch coverage |
+| `:scaffold` math/display list | ≥ 90% line and branch coverage |
+| `:color` model/halftone math | ≥ 90% line and branch coverage |
+| `:core:data` | ≥ 80% line coverage, contract tests |
+| `:render` | Golden/parity coverage for every item kind plus unit tests for geometry |
+| Features | Critical flows and state transitions covered; new/changed code ≥ 90% |
+| Overall | ≥ 80% line coverage; no falling trend |
+
+Additional gates:
+
+- New/changed production lines should be covered by tests in the same change;
+  justified exceptions are called out in the PR.
+- All tests must fail for the right reason when the production change is
+  reverted (the "test the test" check for critical fixes).
+- Mutation testing is optional for pure modules when practical tooling exists;
+  property tests and review are required in the meantime.
+- Coverage reports are published by CI (Kover) per module.
+
+## CI
+
+- `./gradlew check` on every push: unit tests, detekt, ktlint/spotless, lint.
+- Architecture tests (dependency direction, pure-Kotlin boundaries, naming).
+- File/class size check.
+- Kover coverage thresholds.
+- Instrumented tests on an emulator for PRs where feasible; golden tests may be
+  device-specific and run on a dedicated emulator profile.
+- A release build and APK artifact on tags.
+- Archive round-trip and fuzz tests against checked-in fixtures.
+- Licence/dependency check (no proprietary core dependency).
+
+Golden tests are skipped if the emulator's renderer/font set is not the pinned
+one; they must run in the release verification job.
+
+## Release verification
+
+- A `v*` tag triggers the release workflow, which re-runs documentation and
+  versioning checks and then the Android build/check suite once the Gradle
+  project exists.
+- The release must contain the signed APK, AAB, and `SHA256SUMS`.
+- Install the APK from the GitHub Release on the target tablet and run the smoke
+  checks before announcing the release.
+- Never publish an artifact from a local dirty build; releases come from the
+  tagged commit through CI.
+
+Target suite times:
+
+- JVM unit + property tests: under 60 seconds.
+- Full `check` without device tests: under 10 minutes.
+- Instrumented/golden suite: under 20 minutes on the release machine.
 
 ## Test data and fixtures
 
@@ -156,22 +373,10 @@ above budget blocks a release unless documented and accepted.
 - A stroke corpus with pressure/tilt variation.
 - Font fixtures covering Latin and Greek.
 - A long project fixture (100 pages) for archive and memory tests.
+- Malformed archive/payload fixtures for fuzz and error-path tests.
 
 Fixtures live in `app/src/androidTest/assets` or a test-only module. Do not
 commit large user artwork.
-
-## CI
-
-- `./gradlew check` on every push: unit tests, detekt, ktlint/spotless, lint.
-- Architecture tests (dependency direction, pure-Kotlin boundaries).
-- Instrumented tests on an emulator for PRs where feasible; golden tests may be
-  device-specific and run on a dedicated emulator profile.
-- A release build and APK artifact on tags.
-- Archive round-trip tests against checked-in fixtures.
-- Licence/dependency check (no proprietary core dependency).
-
-Golden tests are skipped if the emulator's renderer/font set is not the pinned
-one; they must run in the release verification job.
 
 ## Accessibility and localization
 
@@ -185,11 +390,16 @@ one; they must run in the release verification job.
 
 ## Definition of done for a feature
 
-- Unit tests for new math/transforms and payloads.
+- A test list exists and every acceptance criterion is covered.
+- Tests were written before or with the implementation; no "tests later".
+- Unit/property tests for new math, transforms, commands, and payloads.
+- Contract tests if a repository/asset interface changed.
 - At least one golden image and one export parity case for new rendering.
 - Instrumented coverage for the primary gesture(s).
 - Undo/redo covered.
 - Archive round-trip covered if persisted.
+- Error, cancellation, and edge cases covered.
 - Performance measured if it touches ink, page loading, export, or video.
 - Accessibility labels for new controls.
+- Coverage gates pass; no suppression without a reason and a linked issue.
 - ADR updated if a decision changed.

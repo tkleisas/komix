@@ -1,5 +1,7 @@
 # Komix
 
+[![CI](https://github.com/tkleisas/komix/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tkleisas/komix/actions/workflows/ci.yml)
+
 Komix is a local-first Android tablet studio for making comics. It is
 stylus-first: draw with the pen, construct faces and figures over adjustable
 geometric scaffolding, turn scenes into page panels, colour them with flat tones
@@ -7,8 +9,9 @@ and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
 **Status:** design baseline. The product plan, architecture, domain model,
-scaffolding design, and architecture decision records are written. The Android
-project skeleton and the ink port are the next implementation milestone.
+scaffolding design, architecture decision records, TDD/maintainability policy,
+and tag-driven CI/CD pipeline are in place. The Android project skeleton and the
+ink port are the next implementation milestone.
 
 ## Product pillars
 
@@ -49,8 +52,9 @@ project skeleton and the ink port are the next implementation milestone.
 - [Colour and halftone](docs/color-and-halftone.md)
 - [Lettering](docs/lettering.md)
 - [Camera video](docs/camera-video.md)
-- [Testing strategy](docs/testing.md)
+- [Testing strategy (TDD)](docs/testing.md)
 - [Engineering baselines](docs/engineering-baselines.md)
+- [Versioning and releases](docs/releasing.md)
 - [Changelog](CHANGELOG.md)
 - [Architecture decision records](docs/adr)
 
@@ -59,6 +63,31 @@ project skeleton and the ink port are the next implementation milestone.
 The Gradle project is introduced with the 0.1.0 foundation milestone. Build and
 test instructions will be added then. The project is expected to build with
 JDK 17+; Android Studio's JBR 21 is fine.
+
+The documentation and versioning checks run without Gradle:
+
+```bash
+python3 scripts/check_docs.py
+python3 -m unittest scripts.test_version -v
+```
+
+## CI, versioning, and releases
+
+- GitHub Actions runs documentation, versioning, and (once the Gradle project
+  exists) Android checks on every push and pull request.
+- Releases are cut from immutable git tags using Semantic Versioning, starting
+  with `v0.1.0`.
+- A tag push triggers a signed Android build and a GitHub Release with the APK,
+  AAB, and checksums.
+- The release process is documented in [docs/releasing.md](docs/releasing.md).
+  Cut a release with:
+
+  ```bash
+  scripts/release.sh 0.1.0
+  ```
+
+The first `v0.1.0` tag is intentionally not created yet; it belongs to the 0.1.0
+foundation milestone, not the design baseline.
 
 ## Licence
 
@@ -84,6 +113,7 @@ architecture are adapted from the mnote project, also GPL-3.0-or-later. See
 
 ## Contributing
 
-Contributions are welcome once the repository is public. Read the product plan,
-architecture, engineering baselines, and ADRs before opening a pull request.
-Komix uses the Developer Certificate of Origin (DCO), not a CLA.
+Contributions are welcome. Read the product plan, architecture, engineering
+baselines, testing strategy, and ADRs before opening a pull request. Tests are
+written first, and the size/decomposition budgets are merge gates. Komix uses the
+Developer Certificate of Origin (DCO), not a CLA.

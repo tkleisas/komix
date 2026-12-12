@@ -403,6 +403,10 @@ See [testing.md](testing.md). The baseline is:
 - performance benchmarks on the target tablet;
 - archive/migration round-trip tests.
 
+TDD is the default workflow, and size/complexity budgets are merge gates; see
+[engineering-baselines.md](engineering-baselines.md) and
+[ADR 0008](adr/0008-tdd-and-maintainability.md).
+
 ## ADR index
 
 | ADR | Decision |
@@ -414,3 +418,4 @@ See [testing.md](testing.md). The baseline is:
 | [0005](adr/0005-lettering.md) | Lettering as structured bubbles |
 | [0006](adr/0006-camera-video.md) | Camera tour and MP4 export |
 | [0007](adr/0007-local-data-and-format.md) | SQLite, assets, and `.komix` archive |
+| [0008](adr/0008-tdd-and-maintainability.md) | TDD, coverage floors, and size/decomposition budgets |
