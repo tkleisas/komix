@@ -93,7 +93,9 @@ The detailed model is in [domain-model.md](docs/domain-model.md).
 ## Roadmap
 
 Releases are tagged at the end of each phase. A version is only cut when its
-acceptance tests and device checks pass. The order puts the riskiest and most
+acceptance tests and device checks pass. Version tags follow semantic versioning
+and trigger the release workflow; the first tag is `v0.1.0`. See
+[releasing.md](docs/releasing.md). The order puts the riskiest and most
 distinctive feature — construction scaffolding — early, but not before the
 panel-scene and ink foundations exist.
 
