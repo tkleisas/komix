@@ -307,10 +307,10 @@ data class InkStroke(
     override val z: Int,
     override val bounds: RectPt,
     override val locked: Boolean = false,
-    val input: ByteArray,       // androidx.ink StrokeInputBatch, scene/page coords
+    val input: StrokePayload,   // immutable androidx.ink StrokeInputBatch bytes
     val brush: BrushSpec,
     val createdAt: Instant
-) : SceneItem, PageItem
+) : SceneItem
 
 data class BrushSpec(
     val colorArgb: Int = 0xFF1A1A1A.toInt(),
@@ -320,9 +320,19 @@ data class BrushSpec(
 )
 ```
 
+```kotlin
+class StrokePayload private constructor(private val bytes: ByteArray) {
+    val size: Int
+    fun toByteArray(): ByteArray = bytes.copyOf()
+    override fun equals(other: Any?): Boolean
+    override fun hashCode(): Int
+    companion object { fun of(bytes: ByteArray): StrokePayload }
+}
+```
+
 Ink is renderer-agnostic: the model does not interpret the stroke input. The
 Android ink adapter decodes it into `androidx.ink.strokes.Stroke`. Scene ink is
-in scene points; page ink is in page points.
+in scene points; page ink is planned for page-level layers.
 
 Ink invariants:
 
