@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Kotlin
+.kotlin/
+
+# macOS / Linux
+.DS_Store
+*~
+
+# Signing and secrets
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+
+# App output
+*.apk
+*.aab
+*.mp4
+*.webm
+*.komix
+
+# Local test output
+test-results/
+reports/
