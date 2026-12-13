@@ -246,8 +246,11 @@ Recommended repository settings:
 The `v1.13.0` release adds the compact icon-only drawing palette, PDF text
 outline fallback, long-session memory coverage, and the documented hardware
 TalkBack traversal. It was published by the tag workflow and installed on the
-connected Lenovo tablet as an in-place upgrade from 1.12.0. The planned
-milestone list is implemented; future work is polish and device coverage.
+connected Lenovo tablet as an in-place upgrade from 1.12.0. Remaining backlog:
+SQLDelight persistence, layer reorder UI, grid/layout presets, lasso rotation,
+hand/foot templates, scaffold lock/cache, coverage/architecture gates, a
+real-device ink latency benchmark, SAF backup directory, crash-recovery matrix,
+PDF margin controls, and a wider device matrix.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

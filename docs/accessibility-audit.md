@@ -23,6 +23,9 @@
    layer switches already expose labels.
 6. After the audit, TalkBack and touch exploration were disabled again because
    the app's primary drawing workflow depends on visual feedback.
+7. The drawing palette was reworked into two horizontally scrollable icon rows
+   with labelled icon controls, an active-tool label, and no wrapping header
+   actions. This keeps the palette compact in Greek and at larger font scales.
 
 ## Dynamic type
 

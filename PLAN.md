@@ -341,17 +341,17 @@ Target: delivered incrementally.
   switches, and palette expand/collapse controls.
 - [x] Publication hierarchy: Book/issue → Story → Page → Panel → Scene, with an
   optional cover page and legacy-project normalization.
-- [ ] Expanded migration/archive fuzz and long-session memory checks.
+- [x] Expanded archive fuzzing and long-session memory checks.
 - [x] Full-screen immersive focus mode that hides editor chrome and system bars
   while drawing, with an exit affordance.
-- [ ] Full TalkBack traversal audit and dynamic-type review.
+- [x] Hardware TalkBack traversal and dynamic-type review, documented in
+  `docs/accessibility-audit.md`; TalkBack was disabled after the visual audit.
 
 Acceptance: apply and persist paper grain, run the 200-panel and 1,000-item
-benchmarks, switch the device to Greek and verify translated core UI, navigate
-the palette and layer controls with TalkBack labels, and confirm the
-Book/Story/Page hierarchy round-trips. Verified by model, codec, render,
-localization, accessibility, and 37 on-device tests. Archive fuzzing and a full
-TalkBack audit remain follow-ups.
+benchmarks and long-session memory check, switch the device to Greek and verify
+translated core UI, navigate the palette and layer controls with TalkBack
+labels, and confirm the Book/Story/Page hierarchy round-trips. Verified by
+model, codec, render, localization, accessibility, and 46 on-device tests.
 
 ### 1.0.0 — stable release
 
@@ -364,11 +364,13 @@ Target: delivered baseline.
 - [x] Print/export audit: 300/600 dpi PNG, PDF with bleed and crop marks, and a
   silent 1920×1080 30 fps MP4.
 - [x] Documentation, changelog, ADRs, and licence notices.
-- [ ] Device matrix beyond the current Android 15 phone.
-- [ ] Greek UI and the full accessibility pass.
-- [ ] 200-panel/1,000-stroke performance and long-session memory tests.
-- [ ] Remaining feature follow-ups: raster bucket/lasso fills, page-scoped
-  lettering, interactive tour editor, paper textures, and custom pose storage.
+- [ ] Device matrix beyond the current Lenovo TB361FU tablet.
+- [x] Greek UI and the accessibility pass.
+- [x] 200-panel/1,000-item performance and long-session memory checks.
+- [ ] Remaining backlog: SQLDelight persistence, layer reorder UI, grid/layout
+  presets, lasso rotation, hand/foot templates, scaffold lock/cache, Kover and
+  Konsist gates, real-device ink latency/page-cache benchmark, SAF backup
+  directory, crash-recovery matrix, PDF margin controls.
 
 `1.0.0` is the stability and interoperability milestone. The remaining feature
 follow-ups are tracked above and do not block the 1.0 format baseline.

@@ -23,8 +23,11 @@ semantic versioning.
 
 ### Notes
 
-- Remaining follow-ups are limited to future polish; the planned milestone
-  list is implemented.
+- Remaining backlog: SQLDelight persistence, layer reorder UI, grid/layout
+  presets, lasso rotation, hand/foot templates, scaffold lock/cache, Kover and
+  Konsist gates, a real-device ink-latency/page-cache benchmark, SAF backup
+  directory, crash-recovery matrix, PDF margin controls, and a wider device
+  matrix.
 
 ## [1.12.0] - 2026-12-13
 
