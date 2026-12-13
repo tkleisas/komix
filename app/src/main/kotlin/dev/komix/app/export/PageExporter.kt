@@ -89,7 +89,8 @@ object PageExporter {
                     offsetX = 0f,
                     offsetY = 0f,
                     showGuides = options.includeGuides,
-                    activePanelId = null
+                    activePanelId = null,
+                    outlineText = true
                 )
             )
             if (options.cropMarks && bleed >= CROP_MARK_LENGTH_PT + CROP_MARK_INSET_PT) {

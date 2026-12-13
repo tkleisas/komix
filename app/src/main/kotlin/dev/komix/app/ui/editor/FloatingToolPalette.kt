@@ -20,7 +20,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccessibilityNew
+import androidx.compose.material.icons.outlined.AddBox
+import androidx.compose.material.icons.outlined.Backspace
+import androidx.compose.material.icons.outlined.Brush
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Colorize
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.CropFree
+import androidx.compose.material.icons.outlined.CropSquare
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FormatColorFill
+import androidx.compose.material.icons.outlined.FormatPaint
+import androidx.compose.material.icons.outlined.Gesture
+import androidx.compose.material.icons.outlined.GridOn
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -66,6 +89,7 @@ fun FloatingToolPalette(
     onOpenFill: () -> Unit,
     onOpenBubble: () -> Unit,
     onEditBubble: () -> Unit,
+    onOpenLayers: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -114,6 +138,7 @@ fun FloatingToolPalette(
                     onOpenFill = onOpenFill,
                     onOpenBubble = onOpenBubble,
                     onEditBubble = onEditBubble,
+                    onOpenLayers = onOpenLayers,
                     maxHeight = maxHeightDp,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
@@ -193,12 +218,13 @@ private fun ExpandedPalette(
     onOpenFill: () -> Unit,
     onOpenBubble: () -> Unit,
     onEditBubble: () -> Unit,
+    onOpenLayers: () -> Unit,
     maxHeight: androidx.compose.ui.unit.Dp,
     dragModifier: Modifier
 ) {
     Column(
         modifier = Modifier
-            .width(336.dp)
+            .width(352.dp)
             .heightIn(max = maxHeight)
             .verticalScroll(rememberScrollState())
             .padding(12.dp),
@@ -206,27 +232,25 @@ private fun ExpandedPalette(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DragHandle(dragModifier)
-            Text(stringResource(R.string.palette_title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = stringResource(R.string.palette_title),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(editor.selectedTool.labelRes()),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1
+            )
             Spacer(Modifier.weight(1f))
-            TextButton(
-                onClick = editor::toggleTraceMode,
-                modifier = Modifier.testTag(EditorTestTags.TRACE_TOOL)
-            ) {
-                Text(
-                    text = stringResource(R.string.trace_mode),
-                    color = if (editor.traceMode) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-            }
-            TextButton(onClick = editor.panels::cloneActivePanel) {
-                Text(stringResource(R.string.clone_panel))
-            }
-            TextButton(
+            val collapseDescription = stringResource(R.string.palette_collapse)
+            IconButton(
                 onClick = onCollapse,
-                modifier = Modifier.testTag(EditorTestTags.PALETTE_COLLAPSE)
+                modifier = Modifier
+                    .semantics { contentDescription = collapseDescription }
+                    .testTag(EditorTestTags.PALETTE_COLLAPSE)
             ) {
                 Text("▴")
             }
@@ -234,133 +258,202 @@ private fun ExpandedPalette(
 
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            FilterChip(
-                selected = editor.selectedTool == EditorTool.PEN,
-                onClick = { editor.selectTool(EditorTool.PEN) },
-                label = { Text(stringResource(R.string.pen_tool)) },
-                modifier = Modifier.testTag(EditorTestTags.PEN_TOOL)
+            PaletteIcon(
+                Icons.Outlined.Edit,
+                R.string.pen_tool,
+                {
+                    editor.selectTool(EditorTool.PEN)
+                },
+                EditorTestTags.PEN_TOOL,
+                editor.selectedTool == EditorTool.PEN
             )
-            FilterChip(
-                selected = editor.selectedTool == EditorTool.ERASER,
-                onClick = { editor.selectTool(EditorTool.ERASER) },
-                label = { Text(stringResource(R.string.eraser_tool)) },
-                modifier = Modifier.testTag(EditorTestTags.ERASER_TOOL)
+            PaletteIcon(
+                Icons.Outlined.Backspace,
+                R.string.eraser_tool,
+                {
+                    editor.selectTool(EditorTool.ERASER)
+                },
+                EditorTestTags.ERASER_TOOL,
+                editor.selectedTool == EditorTool.ERASER
             )
-            FilterChip(
-                selected = editor.selectedTool == EditorTool.LASSO,
-                onClick = { editor.selectTool(EditorTool.LASSO) },
-                label = { Text(stringResource(R.string.lasso_tool)) },
-                modifier = Modifier.testTag(EditorTestTags.LASSO_TOOL)
+            PaletteIcon(
+                Icons.Outlined.Gesture,
+                R.string.lasso_tool,
+                {
+                    editor.selectTool(EditorTool.LASSO)
+                },
+                EditorTestTags.LASSO_TOOL,
+                editor.selectedTool == EditorTool.LASSO
             )
-            FilterChip(
-                selected = editor.selectedTool == EditorTool.BUCKET,
-                onClick = { editor.selectTool(EditorTool.BUCKET) },
-                label = { Text(stringResource(R.string.bucket_tool)) }
+            PaletteIcon(
+                Icons.Outlined.TouchApp,
+                R.string.select_tool,
+                {
+                    editor.selectTool(EditorTool.SELECT)
+                },
+                EditorTestTags.SELECT_TOOL,
+                editor.selectedTool == EditorTool.SELECT
             )
-            FilterChip(
-                selected = editor.selectedTool == EditorTool.LASSO_FILL,
-                onClick = { editor.selectTool(EditorTool.LASSO_FILL) },
-                label = { Text(stringResource(R.string.lasso_fill_tool)) }
+            PaletteIcon(
+                Icons.Outlined.FormatColorFill,
+                R.string.bucket_tool,
+                {
+                    editor.selectTool(EditorTool.BUCKET)
+                },
+                "bucket-tool",
+                editor.selectedTool == EditorTool.BUCKET
             )
-            FilterChip(
-                selected = editor.selectedTool == EditorTool.EYEDROPPER,
-                onClick = { editor.selectTool(EditorTool.EYEDROPPER) },
-                label = { Text(stringResource(R.string.eyedropper_tool)) }
+            PaletteIcon(
+                Icons.Outlined.Brush,
+                R.string.lasso_fill_tool,
+                {
+                    editor.selectTool(EditorTool.LASSO_FILL)
+                },
+                "lasso-fill-tool",
+                editor.selectedTool == EditorTool.LASSO_FILL
             )
-            FilterChip(
-                selected = editor.selectedTool == EditorTool.SELECT,
-                onClick = { editor.selectTool(EditorTool.SELECT) },
-                label = { Text(stringResource(R.string.select_tool)) },
-                modifier = Modifier.testTag(EditorTestTags.SELECT_TOOL)
+            PaletteIcon(
+                Icons.Outlined.Colorize,
+                R.string.eyedropper_tool,
+                {
+                    editor.selectTool(EditorTool.EYEDROPPER)
+                },
+                "eyedropper-tool",
+                editor.selectedTool == EditorTool.EYEDROPPER
             )
-            TextButton(
-                onClick = onOpenMannequin,
-                modifier = Modifier.testTag(EditorTestTags.MANNEQUIN_TOOL)
-            ) {
-                Text(stringResource(R.string.figure_tool))
-            }
-            TextButton(
-                onClick = onOpenFill,
-                modifier = Modifier.testTag(EditorTestTags.FILL_TOOL)
-            ) {
-                Text(stringResource(R.string.fill_tool))
-            }
-            TextButton(
-                onClick = onOpenBubble,
-                modifier = Modifier.testTag(EditorTestTags.BUBBLE_TOOL)
-            ) {
-                Text(stringResource(R.string.bubble_tool))
-            }
+            PaletteIcon(Icons.Outlined.FormatPaint, R.string.fill_tool, onOpenFill, EditorTestTags.FILL_TOOL)
+            PaletteIcon(
+                Icons.Outlined.ChatBubbleOutline,
+                R.string.bubble_tool,
+                onOpenBubble,
+                EditorTestTags.BUBBLE_TOOL
+            )
+            PaletteIcon(
+                Icons.Outlined.AccessibilityNew,
+                R.string.figure_tool,
+                onOpenMannequin,
+                EditorTestTags.MANNEQUIN_TOOL
+            )
         }
 
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            FilterChip(
-                selected = editor.mode == EditorMode.PAGE_LAYOUT,
-                onClick = { editor.selectMode(EditorMode.PAGE_LAYOUT) },
-                label = { Text(stringResource(R.string.page_layout)) },
-                modifier = Modifier.testTag(EditorTestTags.PAGE_MODE)
+            PaletteIcon(
+                Icons.Outlined.Description,
+                R.string.page_layout,
+                {
+                    editor.selectMode(EditorMode.PAGE_LAYOUT)
+                },
+                EditorTestTags.PAGE_MODE,
+                editor.mode == EditorMode.PAGE_LAYOUT
             )
-            FilterChip(
-                selected = editor.mode == EditorMode.PANEL_FOCUS,
-                onClick = { editor.selectMode(EditorMode.PANEL_FOCUS) },
-                label = { Text(stringResource(R.string.panel_focus)) },
-                modifier = Modifier.testTag(EditorTestTags.PANEL_MODE)
+            PaletteIcon(
+                Icons.Outlined.CropSquare,
+                R.string.panel_focus,
+                {
+                    editor.selectMode(EditorMode.PANEL_FOCUS)
+                },
+                EditorTestTags.PANEL_MODE,
+                editor.mode == EditorMode.PANEL_FOCUS
             )
-            if (editor.selectedBubble != null) {
-                TextButton(
-                    onClick = onEditBubble,
-                    modifier = Modifier.testTag(EditorTestTags.BUBBLE_TEXT_EDIT)
-                ) {
-                    Text(stringResource(R.string.edit_bubble_text))
-                }
-            }
             if (editor.mode == EditorMode.PAGE_LAYOUT) {
-                TextButton(
-                    onClick = editor.panels::addPanel,
-                    modifier = Modifier.testTag(EditorTestTags.ADD_PANEL)
-                ) {
-                    Text(stringResource(R.string.add_panel))
-                }
-                TextButton(
-                    onClick = editor.panels::deleteActivePanel,
-                    enabled = editor.page.panels.size > 1,
-                    modifier = Modifier.testTag(EditorTestTags.DELETE_PANEL)
-                ) {
-                    Text(stringResource(R.string.delete_panel))
-                }
-            } else if (editor.selectedStrokeIds.isNotEmpty()) {
-                TextButton(
-                    onClick = editor.lasso::deleteSelection,
-                    modifier = Modifier.testTag(EditorTestTags.DELETE_SELECTION)
-                ) {
-                    Text(stringResource(R.string.delete_selection))
-                }
-                FilterChip(
-                    selected = editor.showGuides,
-                    onClick = editor::toggleGuides,
-                    label = { Text(stringResource(R.string.guides)) },
-                    modifier = Modifier.testTag(EditorTestTags.GUIDES)
+                PaletteIcon(
+                    Icons.Outlined.AddBox,
+                    R.string.add_panel,
+                    editor.panels::addPanel,
+                    EditorTestTags.ADD_PANEL
+                )
+                PaletteIcon(
+                    Icons.Outlined.Delete,
+                    R.string.delete_panel,
+                    editor.panels::deleteActivePanel,
+                    EditorTestTags.DELETE_PANEL,
+                    enabled =
+                        editor.page.panels.size > 1
                 )
             } else {
-                FilterChip(
-                    selected = editor.framing,
-                    onClick = { editor.toggleFraming() },
-                    label = { Text(stringResource(R.string.frame_scene)) },
-                    modifier = Modifier.testTag(EditorTestTags.FRAME_TOOL)
-                )
-                FilterChip(
-                    selected = editor.showGuides,
-                    onClick = editor::toggleGuides,
-                    label = { Text(stringResource(R.string.guides)) },
-                    modifier = Modifier.testTag(EditorTestTags.GUIDES)
+                PaletteIcon(
+                    Icons.Outlined.CropFree,
+                    R.string.frame_scene,
+                    editor::toggleFraming,
+                    EditorTestTags.FRAME_TOOL,
+                    editor.framing
                 )
             }
+            PaletteIcon(
+                Icons.Outlined.GridOn,
+                R.string.guides,
+                editor::toggleGuides,
+                EditorTestTags.GUIDES,
+                editor.showGuides
+            )
+            if (editor.selectedStrokeIds.isNotEmpty()) {
+                PaletteIcon(
+                    Icons.Outlined.Delete,
+                    R.string.delete_selection,
+                    editor.lasso::deleteSelection,
+                    EditorTestTags.DELETE_SELECTION
+                )
+            }
+            if (editor.selectedBubble != null) {
+                PaletteIcon(
+                    Icons.Outlined.TextFields,
+                    R.string.edit_bubble_text,
+                    onEditBubble,
+                    EditorTestTags.BUBBLE_TEXT_EDIT
+                )
+            }
+            PaletteIcon(
+                Icons.Outlined.ContentCopy,
+                R.string.clone_panel,
+                editor.panels::cloneActivePanel,
+                EditorTestTags.CLONE_PANEL
+            )
+            PaletteIcon(
+                Icons.Outlined.Visibility,
+                R.string.trace_mode,
+                editor::toggleTraceMode,
+                EditorTestTags.TRACE_TOOL,
+                editor.traceMode
+            )
+            PaletteIcon(Icons.Outlined.Layers, R.string.layers, onOpenLayers, EditorTestTags.PALETTE_LAYERS)
         }
+    }
+}
+
+@Composable
+private fun PaletteIcon(
+    icon: ImageVector,
+    labelRes: Int,
+    onClick: () -> Unit,
+    tag: String,
+    selected: Boolean = false,
+    enabled: Boolean = true
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .size(44.dp)
+            .background(
+                if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                CircleShape
+            )
+            .testTag(tag)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = stringResource(labelRes),
+            tint = if (selected) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        )
     }
 }
 

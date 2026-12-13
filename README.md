@@ -14,7 +14,8 @@ paper grain/fibre/canvas textures, Greek UI resources, accessibility labels,
 200-panel/1,000-item performance benchmarks, thirteen mannequin poses, numeric IK joint dragging,
 anatomy and perspective construction aids, custom poses, planar heads, rich
 text bubbles with a bundled Comic Neue font, in-canvas bubble resizing and text
-editing, and an immersive full-screen focus mode for drawing, and drag-adjustable camera shots with
+editing, an icon-only compact drawing palette, outlined PDF text, and an
+immersive full-screen focus mode for drawing, and drag-adjustable camera shots with
 safe-area guides, 1080p/1440p 30/60 fps video options, PNG/PDF/MP4 sharing,
 archive fuzzing, Greek resources, accessibility labels, and large-font layout
 coverage. The app has independent panel scenes,
@@ -70,6 +71,7 @@ an interactive tour editor, Greek UI, and large-project performance benchmarks.
 - [Camera video](docs/camera-video.md)
 - [Testing strategy (TDD)](docs/testing.md)
 - [Engineering baselines](docs/engineering-baselines.md)
+- [Accessibility audit](docs/accessibility-audit.md)
 - [Versioning and releases](docs/releasing.md)
 - [Changelog](CHANGELOG.md)
 - [Architecture decision records](docs/adr)

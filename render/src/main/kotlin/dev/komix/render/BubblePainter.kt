@@ -34,12 +34,12 @@ object BubblePainter {
     private const val CLOUD_TAIL_CIRCLES = 3
     private const val CURVE_CONTROL_FRACTION = 0.35f
 
-    fun draw(canvas: Canvas, bubble: BubbleBlock) {
+    fun draw(canvas: Canvas, bubble: BubbleBlock, outlineText: Boolean = false) {
         canvas.save()
         bubble.tail?.let { drawTail(canvas, bubble.bounds, it, bubble.style) }
         val path = BubblePaths.path(bubble)
         drawShape(canvas, path, bubble.style, bubble.kind)
-        drawText(canvas, bubble)
+        drawText(canvas, bubble, outlineText)
         canvas.restore()
     }
 
@@ -135,7 +135,7 @@ object BubblePainter {
         }
     }
 
-    private fun drawText(canvas: Canvas, bubble: BubbleBlock) {
+    private fun drawText(canvas: Canvas, bubble: BubbleBlock, outlineText: Boolean) {
         val text = bubbleText(bubble)
         if (text.isEmpty()) return
         val padding = min(bubble.bounds.width, bubble.bounds.height) * TEXT_PADDING_FRACTION
@@ -146,7 +146,11 @@ object BubblePainter {
             bubble.bounds.centerX - layoutWidth / 2f,
             bubble.bounds.centerY - layout.height / 2f
         )
-        layout.draw(canvas)
+        if (outlineText) {
+            BubbleTextOutliner.draw(canvas, bubble, text, layout)
+        } else {
+            layout.draw(canvas)
+        }
         canvas.restore()
     }
 

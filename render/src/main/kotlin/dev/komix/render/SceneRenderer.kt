@@ -28,9 +28,11 @@ object SceneRenderer {
         ScenePainter.drawLayers(
             canvas = canvas,
             scene = scene,
-            inkScale = view.scale,
-            showGuides = view.showGuides,
-            inkAlpha = if (view.traceMode) TRACE_INK_ALPHA else 1f
+            options = ScenePainter.ScenePaintOptions(
+                inkScale = view.scale,
+                showGuides = view.showGuides,
+                inkAlpha = if (view.traceMode) TRACE_INK_ALPHA else 1f
+            )
         )
         canvas.restore()
     }

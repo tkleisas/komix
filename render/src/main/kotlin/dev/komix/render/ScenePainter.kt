@@ -19,23 +19,22 @@ import kotlin.math.roundToInt
 object ScenePainter {
     private const val ALPHA_MAX = 255f
 
-    fun drawLayers(
-        canvas: Canvas,
-        scene: PanelScene,
-        inkScale: Float,
-        showGuides: Boolean,
-        inkAlpha: Float = 1f,
-        tonePattern: TonePatternTransform = TonePatternTransform()
-    ) {
+    fun drawLayers(canvas: Canvas, scene: PanelScene, options: ScenePaintOptions) {
         val context = LayerContext(
-            inkScale = inkScale,
-            showGuides = showGuides,
-            inkAlpha = inkAlpha,
+            inkScale = options.inkScale,
+            showGuides = options.showGuides,
+            inkAlpha = options.inkAlpha,
             inkRenderer = CanvasStrokeRenderer.create(),
-            tonePattern = tonePattern
+            tonePattern = options.tonePattern,
+            outlineText = options.outlineText
         )
         scene.layers
-            .sortedWith(compareBy({ if (showGuides && it.kind == LayerKind.GUIDES) 1 else 0 }, { it.z }))
+            .sortedWith(
+                compareBy(
+                    { if (options.showGuides && it.kind == LayerKind.GUIDES) 1 else 0 },
+                    { it.z }
+                )
+            )
             .forEach { layer -> drawLayer(canvas, layer, context) }
     }
 
@@ -78,15 +77,24 @@ object ScenePainter {
 
             is ToneFill -> FillPainter.drawTone(canvas, item, context.tonePattern)
 
-            is BubbleBlock -> BubblePainter.draw(canvas, item)
+            is BubbleBlock -> BubblePainter.draw(canvas, item, context.outlineText)
         }
     }
+
+    data class ScenePaintOptions(
+        val inkScale: Float,
+        val showGuides: Boolean = false,
+        val inkAlpha: Float = 1f,
+        val tonePattern: TonePatternTransform = TonePatternTransform(),
+        val outlineText: Boolean = false
+    )
 
     private data class LayerContext(
         val inkScale: Float,
         val showGuides: Boolean,
         val inkAlpha: Float,
         val inkRenderer: CanvasStrokeRenderer,
-        val tonePattern: TonePatternTransform
+        val tonePattern: TonePatternTransform,
+        val outlineText: Boolean
     )
 }

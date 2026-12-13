@@ -2,9 +2,17 @@ package dev.komix.app.export
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.komix.app.data.SampleDocument
+import dev.komix.core.model.BubbleBlock
+import dev.komix.core.model.BubbleKind
+import dev.komix.core.model.ItemId
+import dev.komix.core.model.LayerId
+import dev.komix.core.model.LayerKind
+import dev.komix.core.model.RectPt
+import dev.komix.core.model.SceneLayer
 import java.io.ByteArrayOutputStream
 import kotlin.math.ceil
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,6 +71,37 @@ class PageExporterTest {
 
         assertTrue("Print PDF should be larger than the plain PDF", print.size > plain.size)
         assertEquals("%PDF", String(print, 0, 4, Charsets.US_ASCII))
+    }
+
+    @Test
+    fun pdfTextUsesOutlinesWithoutEmbeddedFontFiles() {
+        val page = SampleDocument.create()
+        val panel = page.panels.first()
+        val bubble = BubbleBlock(
+            id = ItemId("pdf-bubble"),
+            z = 0,
+            bounds = RectPt(80f, 80f, 180f, 90f),
+            kind = BubbleKind.SPEECH,
+            text = "OUTLINED"
+        )
+        val withBubble = page.copy(
+            pageLayers = listOf(
+                SceneLayer(
+                    id = LayerId("pdf-lettering"),
+                    name = "Lettering",
+                    kind = LayerKind.LETTERING,
+                    z = 0,
+                    items = listOf(bubble)
+                )
+            )
+        )
+
+        val bytes = PageExporter.renderPdf(withBubble)
+
+        assertTrue(bytes.size > 100)
+        assertFalse(String(bytes, Charsets.ISO_8859_1).contains("/FontFile"))
+        assertEquals("%PDF", String(bytes, 0, 4, Charsets.US_ASCII))
+        assertEquals(panel.id, page.panels.first().id)
     }
 
     @Test

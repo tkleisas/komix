@@ -250,13 +250,14 @@ Target: delivered incrementally.
 - [x] In-canvas bubble moving and tail-anchor dragging with the Select tool.
 - [x] Bubble resize handles on all four corners and post-placement text editing
   with bold/italic controls.
-- [ ] PDF text embedding/outline fallback.
+- [x] PDF text outline fallback: bubble glyphs are emitted as vector paths so
+  print PDFs do not depend on embedded fonts.
 
 Acceptance: add speech, thought, whisper, burst, and caption bubbles to a panel
 or the page, edit their text in the add dialog, see auto-fit rendering above ink
 and panel borders, move bubbles and drag tails on canvas, and export them.
-Verified by model, page-layer command, codec, controller, export-render, and 44
-on-device tests. PDF font embedding remains a follow-up.
+Verified by model, page-layer command, codec, controller, export-render, and 46
+on-device tests. PDF text is outlined for print fidelity.
 
 ### 0.5.0 — camera video
 
@@ -356,7 +357,7 @@ TalkBack audit remain follow-ups.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 44 on-device tests pass.
+- [x] Full `check`, JVM tests, and 46 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.

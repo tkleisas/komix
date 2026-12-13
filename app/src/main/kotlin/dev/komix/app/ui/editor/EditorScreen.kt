@@ -294,7 +294,8 @@ fun EditorScreen(
                     onOpenMannequin = { showMannequin = true },
                     onOpenFill = { showFill = true },
                     onOpenBubble = { showBubble = true },
-                    onEditBubble = { showBubbleText = true }
+                    onEditBubble = { showBubbleText = true },
+                    onOpenLayers = { showLayers = true }
                 )
             } else {
                 TextButton(

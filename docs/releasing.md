@@ -243,11 +243,11 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.12.0` release adds four-corner bubble resizing and post-placement text
-editing with bold/italic controls. It was published by the tag workflow and
-installed on the connected Lenovo tablet as an in-place upgrade from 1.11.0.
-PDF font embedding/outline fallback, long-session memory checks, and a manual
-hardware TalkBack traversal remain tracked in PLAN.md.
+The `v1.13.0` release adds the compact icon-only drawing palette, PDF text
+outline fallback, long-session memory coverage, and the documented hardware
+TalkBack traversal. It was published by the tag workflow and installed on the
+connected Lenovo tablet as an in-place upgrade from 1.12.0. The planned
+milestone list is implemented; future work is polish and device coverage.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

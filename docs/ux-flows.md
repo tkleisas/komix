@@ -161,3 +161,12 @@ palette, hides the Android system bars, and expands the drawing canvas to the
 whole display. A single **Exit focus** button remains in the top-right corner.
 The mode is editor UI state, not document data, and leaving the editor restores
 the system bars. This supports uninterrupted stylus drawing on tablets.
+
+
+## Compact icon palette
+
+The floating palette uses two horizontally scrollable icon rows: drawing tools
+first, then page/panel modes and document actions. The header shows the active
+tool name, drag handle, and collapse control. Every icon has a content
+description and test tag; selecting a tool highlights its icon. The palette is
+height-bounded and vertically scrollable at large font scales.

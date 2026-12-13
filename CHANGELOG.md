@@ -6,6 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-13
+
+### Added
+
+- Compact icon-only drawing palette with two horizontally scrollable rows,
+  labelled icon controls, and an active-tool indicator.
+- PDF text outline fallback: bubble glyphs are converted to vector paths so
+  print PDFs do not require embedded fonts.
+- Long-session memory check covering 300 edits, 300 undo/redo cycles, and
+  repeated save/load cycles.
+- Hardware TalkBack traversal documented, including the fixed unlabeled palette
+  collapse control; TalkBack was disabled after the visual-workflow audit.
+- Palette icon, PDF outline, memory, and accessibility coverage (46 on-device
+  tests total).
+
+### Notes
+
+- Remaining follow-ups are limited to future polish; the planned milestone
+  list is implemented.
+
 ## [1.12.0] - 2026-12-13
 
 ### Added

@@ -20,7 +20,8 @@ data class PageRenderView(
     val offsetY: Float,
     val showGuides: Boolean = false,
     val activePanelId: PanelId? = null,
-    val traceMode: Boolean = false
+    val traceMode: Boolean = false,
+    val outlineText: Boolean = false
 ) {
     init {
         require(scale.isFinite() && scale > 0f) { "Page render scale must be positive" }
@@ -71,8 +72,11 @@ object PageRenderer {
                 view = SceneView(),
                 layers = page.pageLayers
             ),
-            inkScale = view.scale,
-            showGuides = view.showGuides
+            options = ScenePainter.ScenePaintOptions(
+                inkScale = view.scale,
+                showGuides = view.showGuides,
+                outlineText = view.outlineText
+            )
         )
         canvas.restore()
     }
@@ -108,10 +112,13 @@ object PageRenderer {
         ScenePainter.drawLayers(
             canvas = canvas,
             scene = panel.scene,
-            inkScale = view.scale * panel.scene.view.scale,
-            showGuides = view.showGuides,
-            inkAlpha = if (view.traceMode) TRACE_INK_ALPHA else 1f,
-            tonePattern = TonePatternTransform.fromPanel(panel)
+            options = ScenePainter.ScenePaintOptions(
+                inkScale = view.scale * panel.scene.view.scale,
+                showGuides = view.showGuides,
+                inkAlpha = if (view.traceMode) TRACE_INK_ALPHA else 1f,
+                tonePattern = TonePatternTransform.fromPanel(panel),
+                outlineText = view.outlineText
+            )
         )
         canvas.restore()
         canvas.restore()
