@@ -129,6 +129,15 @@ fun FloatingToolPalette(
     }
 }
 
+private fun EditorTool.labelRes(): Int = when (this) {
+    EditorTool.PEN -> R.string.pen_tool
+    EditorTool.ERASER -> R.string.eraser_tool
+    EditorTool.LASSO -> R.string.lasso_tool
+    EditorTool.BUCKET -> R.string.bucket_tool
+    EditorTool.LASSO_FILL -> R.string.lasso_fill_tool
+    EditorTool.EYEDROPPER -> R.string.eyedropper_tool
+}
+
 @Composable
 private fun Modifier.paletteDrag(onDragEnd: () -> Unit, onDrag: (Offset) -> Unit): Modifier {
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
@@ -152,9 +161,7 @@ private fun CompactPalette(editor: EditorStateHolder, onExpand: () -> Unit, drag
     ) {
         DragHandle(dragModifier)
         Text(
-            text = stringResource(
-                if (editor.selectedTool == EditorTool.PEN) R.string.pen_tool else R.string.eraser_tool
-            ),
+            text = stringResource(editor.selectedTool.labelRes()),
             style = MaterialTheme.typography.labelLarge
         )
         Spacer(Modifier.width(8.dp))
@@ -232,6 +239,21 @@ private fun ExpandedPalette(
                 onClick = { editor.selectTool(EditorTool.LASSO) },
                 label = { Text(stringResource(R.string.lasso_tool)) },
                 modifier = Modifier.testTag(EditorTestTags.LASSO_TOOL)
+            )
+            FilterChip(
+                selected = editor.selectedTool == EditorTool.BUCKET,
+                onClick = { editor.selectTool(EditorTool.BUCKET) },
+                label = { Text(stringResource(R.string.bucket_tool)) }
+            )
+            FilterChip(
+                selected = editor.selectedTool == EditorTool.LASSO_FILL,
+                onClick = { editor.selectTool(EditorTool.LASSO_FILL) },
+                label = { Text(stringResource(R.string.lasso_fill_tool)) }
+            )
+            FilterChip(
+                selected = editor.selectedTool == EditorTool.EYEDROPPER,
+                onClick = { editor.selectTool(EditorTool.EYEDROPPER) },
+                label = { Text(stringResource(R.string.eyedropper_tool)) }
             )
             TextButton(
                 onClick = onOpenMannequin,

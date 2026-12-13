@@ -243,13 +243,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.0.0` release is the stability and interoperability baseline for the
-0.1–0.7 milestone sequence: drawing, panels, scaffolding, colour/tone, lettering,
-silent camera video, print export, archives, backups, and undo. It was published
-by the tag workflow and installed on the test phone as an in-place upgrade.
-Known follow-ups (raster fills, page-scoped lettering, interactive tour editor,
-paper textures, device matrix, Greek UI, accessibility, and performance
-benchmarks) are tracked in PLAN.md.
+The `v1.1.0` release completes the remaining 0.3 colour work: bucket masks,
+vector lasso fill, layer visibility/lock controls, eyedropper, expand/feather,
+and page-anchored tone patterns with 300/600 dpi export coverage. It was
+published by the tag workflow and installed on the test phone as an in-place
+upgrade from 1.0.0. Follow-ups including page-scoped lettering, the interactive
+tour editor, paper textures, device matrix, Greek UI, accessibility, and
+performance benchmarks are tracked in PLAN.md.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

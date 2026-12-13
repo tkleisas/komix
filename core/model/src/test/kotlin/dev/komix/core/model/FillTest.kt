@@ -59,6 +59,27 @@ class FillTest {
     }
 
     @Test
+    fun `fill edge controls are bounded`() {
+        assertFailsWith<IllegalArgumentException> {
+            ColorFill(
+                id = ItemId("colour"),
+                z = 0,
+                bounds = RectPt(0f, 0f, 10f, 10f),
+                colorArgb = 0,
+                expandPt = 30f
+            )
+        }
+        assertFailsWith<IllegalArgumentException> {
+            ToneFill(
+                id = ItemId("tone"),
+                z = 0,
+                bounds = RectPt(0f, 0f, 10f, 10f),
+                featherPt = -1f
+            )
+        }
+    }
+
+    @Test
     fun `tone coverage is bounded and dot gain is validated`() {
         assertFailsWith<IllegalArgumentException> { ToneSpec(coverage = 1.5f) }
         assertFailsWith<IllegalArgumentException> { ToneSpec(dotGain = 2f) }

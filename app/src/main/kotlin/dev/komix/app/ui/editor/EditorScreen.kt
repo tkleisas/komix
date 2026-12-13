@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
+import dev.komix.app.editor.EditorTool
 import dev.komix.app.export.PageExporter
 import dev.komix.app.export.PdfExportOptions
 import dev.komix.app.export.VideoExporter
@@ -63,6 +64,7 @@ fun EditorScreen(
     var showMannequin by remember { mutableStateOf(false) }
     var showFill by remember { mutableStateOf(false) }
     var showBubble by remember { mutableStateOf(false) }
+    var showLayers by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableStateOf<Int?>(null) }
     var pendingPngDpi by remember { mutableIntStateOf(PageExporter.DEFAULT_DPI) }
     var pendingPdfOptions by remember { mutableStateOf(PdfExportOptions()) }
@@ -181,7 +183,7 @@ fun EditorScreen(
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 3.dp
             ) {
-                PanelSelector(editor = editor)
+                PanelSelector(editor = editor, onOpenLayers = { showLayers = true })
             }
         }
     ) { innerPadding ->
@@ -214,8 +216,20 @@ fun EditorScreen(
 
     if (showFill) {
         FillDialog(
-            onFillColor = editor.panels::fillPanel,
-            onApplyTone = editor.panels::tonePanel,
+            onFillColor = { color, expand, feather ->
+                editor.panels.fillPanel(color, expand, feather)
+            },
+            onApplyTone = { tone, expand, feather ->
+                editor.panels.tonePanel(tone, expand, feather)
+            },
+            onBucket = { color, expand, feather ->
+                editor.setFillColor(color, expand, feather)
+                editor.selectTool(EditorTool.BUCKET)
+            },
+            onLassoFill = { color, expand, feather ->
+                editor.setFillColor(color, expand, feather)
+                editor.selectTool(EditorTool.LASSO_FILL)
+            },
             onDismiss = { showFill = false }
         )
     }
@@ -225,6 +239,10 @@ fun EditorScreen(
             onAdd = editor.panels::addBubble,
             onDismiss = { showBubble = false }
         )
+    }
+
+    if (showLayers) {
+        LayerDialog(editor = editor, onDismiss = { showLayers = false })
     }
 
     videoProgress?.let { percent ->
@@ -293,7 +311,7 @@ private fun ExportMenu(onExportPng: (Int) -> Unit, onExportPdf: (PdfExportOption
 }
 
 @Composable
-private fun PanelSelector(editor: EditorStateHolder) {
+private fun PanelSelector(editor: EditorStateHolder, onOpenLayers: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -309,6 +327,12 @@ private fun PanelSelector(editor: EditorStateHolder) {
                 label = { Text(stringResource(R.string.panel_label, index + 1)) },
                 modifier = Modifier.testTag(EditorTestTags.panelChip(panel.id.value))
             )
+        }
+        TextButton(
+            onClick = onOpenLayers,
+            modifier = Modifier.testTag(EditorTestTags.LAYERS)
+        ) {
+            Text(stringResource(R.string.layers))
         }
     }
 }

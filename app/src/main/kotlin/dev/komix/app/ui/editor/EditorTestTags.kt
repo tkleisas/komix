@@ -11,6 +11,9 @@ object EditorTestTags {
     const val INK_SURFACE = "ink-surface"
     const val ERASER_SURFACE = "eraser-surface"
     const val LASSO_SURFACE = "lasso-surface"
+    const val BUCKET_SURFACE = "bucket-surface"
+    const val EYEDROPPER_SURFACE = "eyedropper-surface"
+    const val LASSO_FILL_SURFACE = "lasso-fill-surface"
     const val PEN_TOOL = "pen-tool"
     const val ERASER_TOOL = "eraser-tool"
     const val LASSO_TOOL = "lasso-tool"
@@ -27,6 +30,9 @@ object EditorTestTags {
     const val BUBBLE_TOOL = "bubble-tool"
     const val BUBBLE_ADD = "bubble-add"
     const val BUBBLE_TEXT = "bubble-text"
+    const val FILL_BUCKET = "fill-bucket"
+    const val FILL_LASSO = "fill-lasso"
+    const val LAYERS = "layers"
     const val DELETE_SELECTION = "delete-selection"
     const val PAGE_MODE = "page-mode"
     const val PANEL_MODE = "panel-mode"
@@ -45,4 +51,8 @@ object EditorTestTags {
     fun panelOverlay(panelId: String): String = "panel-overlay-$panelId"
 
     fun panelResize(panelId: String): String = "panel-resize-$panelId"
+
+    fun layerVisible(layerId: String): String = "layer-visible-$layerId"
+
+    fun layerLocked(layerId: String): String = "layer-locked-$layerId"
 }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import dev.komix.app.ink.InkAdapter
 import dev.komix.core.model.AddSceneItem
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
 import dev.komix.core.model.CompositeEdit
@@ -17,16 +18,22 @@ import dev.komix.core.model.NewInkStroke
 import dev.komix.core.model.PageEdit
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
+import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectHistory
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.SceneView
+import dev.komix.core.model.ToneFill
+import dev.komix.render.BucketMasker
 import java.time.Instant
 import kotlin.math.min
 
 enum class EditorTool {
     PEN,
     ERASER,
-    LASSO
+    LASSO,
+    BUCKET,
+    LASSO_FILL,
+    EYEDROPPER
 }
 
 enum class EditorMode {
@@ -35,6 +42,7 @@ enum class EditorMode {
 }
 
 /** Compose-facing editor state around the pure, project-level [ProjectHistory]. */
+@Suppress("TooManyFunctions")
 class EditorStateHolder(initialProject: ComicProject) {
     constructor(initialPage: ComicPage) : this(
         ComicProject(
@@ -68,6 +76,15 @@ class EditorStateHolder(initialProject: ComicProject) {
         private set
 
     var selectedTool: EditorTool by mutableStateOf(EditorTool.PEN)
+        private set
+
+    var fillColorArgb: Int by mutableStateOf(DEFAULT_FILL_COLOR)
+        private set
+
+    var fillExpandPt: Float by mutableStateOf(0f)
+        private set
+
+    var fillFeatherPt: Float by mutableStateOf(0f)
         private set
 
     var inkColorArgb: Int by mutableStateOf(BrushSpec.DEFAULT_INK_COLOR)
@@ -150,6 +167,33 @@ class EditorStateHolder(initialProject: ComicProject) {
 
     fun setInkColor(colorArgb: Int) {
         inkColorArgb = colorArgb
+    }
+
+    fun setFillColor(colorArgb: Int, expandPt: Float = 0f, featherPt: Float = 0f) {
+        fillColorArgb = colorArgb
+        fillExpandPt = expandPt
+        fillFeatherPt = featherPt
+    }
+
+    fun fillBucket(scenePoint: Point) {
+        val panel = activePanel ?: return
+        val mask = BucketMasker.createMask(panel, scenePoint) ?: return
+        panels.fillShape(mask, fillColorArgb, fillExpandPt, fillFeatherPt)
+    }
+
+    fun pickColor(scenePoint: Point): Int? {
+        val panel = activePanel ?: return null
+        val item = panel.scene.layers
+            .sortedByDescending { it.z }
+            .flatMap { it.items.sortedByDescending { item -> item.z } }
+            .firstOrNull { it.bounds.contains(scenePoint) }
+        val argb = when (item) {
+            is ColorFill -> item.colorArgb
+            is ToneFill -> item.tone.foregroundArgb
+            else -> null
+        }
+        if (argb != null) fillColorArgb = argb
+        return argb
     }
 
     fun setInkSize(sizePt: Float) {
@@ -240,6 +284,10 @@ class EditorStateHolder(initialProject: ComicProject) {
     private fun syncHistoryState() {
         canUndo = history.canUndo
         canRedo = history.canRedo
+    }
+
+    private companion object {
+        const val DEFAULT_FILL_COLOR = 0xFF1A1A1A.toInt()
     }
 
     private fun commit(edit: PageEdit) {

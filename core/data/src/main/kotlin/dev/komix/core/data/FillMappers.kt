@@ -17,7 +17,7 @@ internal fun ColorFill.colorFillDto(): ItemDto = ItemDto(
     locked = locked,
     bounds = bounds.toDto(),
     fillShape = shape.toDto(),
-    colorFill = ColorFillDto(colorArgb, opacity, blendMode.name)
+    colorFill = ColorFillDto(colorArgb, opacity, blendMode.name, expandPt, featherPt)
 )
 
 internal fun ToneFill.toneFillDto(): ItemDto = ItemDto(
@@ -27,7 +27,7 @@ internal fun ToneFill.toneFillDto(): ItemDto = ItemDto(
     locked = locked,
     bounds = bounds.toDto(),
     fillShape = shape.toDto(),
-    toneFill = ToneFillDto(tone.toDto(), opacity, blendMode.name)
+    toneFill = ToneFillDto(tone.toDto(), opacity, blendMode.name, expandPt, featherPt)
 )
 
 internal fun ItemDto.colorFillItem(): ColorFill {
@@ -40,7 +40,9 @@ internal fun ItemDto.colorFillItem(): ColorFill {
         shape = fillShape?.toDomain() ?: FillShape.Bounds,
         colorArgb = dto.colorArgb,
         opacity = dto.opacity,
-        blendMode = enumValue(dto.blendMode, "fill blend mode")
+        blendMode = enumValue(dto.blendMode, "fill blend mode"),
+        expandPt = dto.expandPt,
+        featherPt = dto.featherPt
     )
 }
 
@@ -54,7 +56,9 @@ internal fun ItemDto.toneFillItem(): ToneFill {
         shape = fillShape?.toDomain() ?: FillShape.Bounds,
         tone = dto.tone.toDomain(),
         opacity = dto.opacity,
-        blendMode = enumValue(dto.blendMode, "fill blend mode")
+        blendMode = enumValue(dto.blendMode, "fill blend mode"),
+        expandPt = dto.expandPt,
+        featherPt = dto.featherPt
     )
 }
 
@@ -65,11 +69,19 @@ private fun FillShape.toDto(): FillShapeDto = when (this) {
         type = "polygon",
         points = points.map { PointDto(it.x, it.y) }
     )
+
+    is FillShape.Mask -> FillShapeDto(type = "mask", pngBase64 = pngBase64)
 }
 
 private fun FillShapeDto.toDomain(): FillShape = when (type) {
     "bounds" -> FillShape.Bounds
+
     "polygon" -> FillShape.Polygon(points.map { Point(it.x, it.y) })
+
+    "mask" -> FillShape.Mask(
+        requireNotNull(pngBase64) { "Mask fill shape is missing PNG data" }
+    )
+
     else -> throw IllegalArgumentException("Unknown fill shape: $type")
 }
 

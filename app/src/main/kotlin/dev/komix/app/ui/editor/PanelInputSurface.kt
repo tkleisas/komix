@@ -40,6 +40,102 @@ internal fun PanelInputSurface(
         EditorTool.PEN -> PenInputSurface(editor, panel, sceneViewport, modifier)
         EditorTool.ERASER -> EraserInputSurface(editor, panel, sceneViewport, modifier)
         EditorTool.LASSO -> LassoInputSurface(editor, panel, sceneViewport, modifier)
+        EditorTool.BUCKET -> BucketInputSurface(editor, sceneViewport, modifier)
+        EditorTool.LASSO_FILL -> LassoFillInputSurface(editor, sceneViewport, modifier)
+        EditorTool.EYEDROPPER -> EyedropperInputSurface(editor, sceneViewport, modifier)
+    }
+}
+
+@Composable
+private fun BucketInputSurface(editor: EditorStateHolder, sceneViewport: PageViewport, modifier: Modifier) {
+    TapSceneSurface(
+        tag = EditorTestTags.BUCKET_SURFACE,
+        sceneViewport = sceneViewport,
+        modifier = modifier,
+        onTap = editor::fillBucket
+    )
+}
+
+@Composable
+private fun EyedropperInputSurface(editor: EditorStateHolder, sceneViewport: PageViewport, modifier: Modifier) {
+    TapSceneSurface(
+        tag = EditorTestTags.EYEDROPPER_SURFACE,
+        sceneViewport = sceneViewport,
+        modifier = modifier,
+        onTap = { editor.pickColor(it) }
+    )
+}
+
+@Composable
+private fun TapSceneSurface(tag: String, sceneViewport: PageViewport, modifier: Modifier, onTap: (Point) -> Unit) {
+    Box(
+        modifier = modifier
+            .testTag(tag)
+            .pointerInput(sceneViewport) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val scenePoint = down.position.toScenePoint(sceneViewport)
+                    var cancelled = down.isConsumed
+                    down.consume()
+                    var finished = false
+                    while (!finished) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id }
+                        if (change == null) {
+                            finished = true
+                        } else {
+                            cancelled = cancelled || change.isConsumed
+                            change.consume()
+                            if (!change.pressed) {
+                                if (!cancelled) onTap(scenePoint)
+                                finished = true
+                            }
+                        }
+                    }
+                }
+            }
+    )
+}
+
+@Composable
+private fun LassoFillInputSurface(editor: EditorStateHolder, sceneViewport: PageViewport, modifier: Modifier) {
+    var path by remember { mutableStateOf<List<Offset>>(emptyList()) }
+    Box(
+        modifier = modifier
+            .testTag(EditorTestTags.LASSO_FILL_SURFACE)
+            .pointerInput(sceneViewport) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    down.consume()
+                    path = listOf(down.position)
+                    drag(down.id) { change ->
+                        path = path + change.position
+                        change.consume()
+                    }
+                    if (path.size > 2) {
+                        editor.panels.fillPolygon(
+                            points = path.map { it.toScenePoint(sceneViewport) },
+                            colorArgb = editor.fillColorArgb,
+                            expandPt = editor.fillExpandPt,
+                            featherPt = editor.fillFeatherPt
+                        )
+                    }
+                    path = emptyList()
+                }
+            }
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            if (path.size > 1) {
+                val lasso = androidx.compose.ui.graphics.Path()
+                lasso.moveTo(path.first().x, path.first().y)
+                path.drop(1).forEach { lasso.lineTo(it.x, it.y) }
+                drawPath(
+                    path = lasso,
+                    color = LassoColor.copy(alpha = 0.8f),
+                    style = Stroke(width = LASSO_STROKE_PT * density)
+                )
+            }
+        }
     }
 }
 

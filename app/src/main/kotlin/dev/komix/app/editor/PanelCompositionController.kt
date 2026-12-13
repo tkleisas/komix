@@ -8,6 +8,7 @@ import dev.komix.core.model.BubbleTail
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.CompositeEdit
+import dev.komix.core.model.FillShape
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
@@ -30,7 +31,8 @@ import dev.komix.core.model.ToneSpec
 import dev.komix.core.model.UpdatePanel
 import kotlin.math.min
 
-/** Page-layout mutations: panels, cloning, and construction guide placement. */
+/** Page-layout mutations: panels, cloning, construction guides, fills, and layers. */
+@Suppress("TooManyFunctions")
 class PanelCompositionController(
     private val page: () -> ComicPage,
     private val activePanel: () -> Panel?,
@@ -152,19 +154,51 @@ class PanelCompositionController(
         showGuides()
     }
 
-    fun fillPanel(colorArgb: Int) {
+    fun fillPanel(colorArgb: Int, expandPt: Float = 0f, featherPt: Float = 0f) {
+        fillShape(FillShape.Bounds, colorArgb, expandPt, featherPt)
+    }
+
+    fun fillPolygon(points: List<Point>, colorArgb: Int, expandPt: Float = 0f, featherPt: Float = 0f) {
+        if (points.size < MIN_POLYGON_POINTS) return
+        fillShape(FillShape.Polygon(points), colorArgb, expandPt, featherPt)
+    }
+
+    fun fillShape(shape: FillShape, colorArgb: Int, expandPt: Float = 0f, featherPt: Float = 0f) {
         val panel = activePanel() ?: return
         val prepared = panel.withFillLayers()
         val layer = requireNotNull(prepared.scene.layerOfKind(LayerKind.COLOUR)) {
             "Panel ${panel.id} has no colour layer"
         }
+        val bounds = when (shape) {
+            is FillShape.Polygon -> shape.bounds()
+            is FillShape.Mask -> prepared.visibleSceneBounds()
+            FillShape.Bounds -> prepared.visibleSceneBounds()
+        }
         val fill = ColorFill(
             id = nextUniqueId("fill", layer) { nextFillId++ },
             z = nextItemZ(layer),
-            bounds = prepared.visibleSceneBounds(),
-            colorArgb = colorArgb
+            bounds = bounds,
+            shape = shape,
+            colorArgb = colorArgb,
+            expandPt = expandPt,
+            featherPt = featherPt
         )
         insertSceneItem(panel, prepared, layer, fill)
+    }
+
+    fun setLayerVisible(layerId: LayerId, visible: Boolean) {
+        val layer = activePanel()?.scene?.layer(layerId) ?: return
+        if (layer.visible != visible) updateLayer(layerId) { it.copy(visible = visible) }
+    }
+
+    fun setLayerLocked(layerId: LayerId, locked: Boolean) {
+        val layer = activePanel()?.scene?.layer(layerId) ?: return
+        if (layer.locked != locked) updateLayer(layerId) { it.copy(locked = locked) }
+    }
+
+    private fun updateLayer(layerId: LayerId, transform: (SceneLayer) -> SceneLayer) {
+        val panel = activePanel() ?: return
+        commit(UpdatePanel(page().id, panel, panel.withLayer(layerId, transform)))
     }
 
     fun addBubble(kind: BubbleKind, text: String) {
@@ -195,7 +229,7 @@ class PanelCompositionController(
         insertSceneItem(panel, prepared, layer, bubble)
     }
 
-    fun tonePanel(tone: ToneSpec) {
+    fun tonePanel(tone: ToneSpec, expandPt: Float = 0f, featherPt: Float = 0f) {
         val panel = activePanel() ?: return
         val prepared = panel.withFillLayers()
         val layer = requireNotNull(prepared.scene.layerOfKind(LayerKind.TONE)) {
@@ -205,7 +239,9 @@ class PanelCompositionController(
             id = nextUniqueId("tone", layer) { nextFillId++ },
             z = nextItemZ(layer),
             bounds = prepared.visibleSceneBounds(),
-            tone = tone
+            tone = tone,
+            expandPt = expandPt,
+            featherPt = featherPt
         )
         insertSceneItem(panel, prepared, layer, fill)
     }
@@ -331,5 +367,6 @@ class PanelCompositionController(
         const val BUBBLE_MAX_HEIGHT_PT = 110f
         const val TAIL_X_FRACTION = 0.3f
         const val TAIL_Y_FRACTION = 0.35f
+        const val MIN_POLYGON_POINTS = 3
     }
 }

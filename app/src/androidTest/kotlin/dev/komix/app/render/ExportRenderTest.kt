@@ -3,11 +3,22 @@ package dev.komix.app.render
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import dev.komix.app.data.SampleDocument
+import dev.komix.app.export.PageExporter
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ItemId
+import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
+import dev.komix.core.model.PageBackground
+import dev.komix.core.model.PageId
+import dev.komix.core.model.PageSpec
+import dev.komix.core.model.Panel
+import dev.komix.core.model.PanelId
+import dev.komix.core.model.PanelScene
+import dev.komix.core.model.ProjectId
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.SceneLayer
+import dev.komix.core.model.SceneView
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneKind
 import dev.komix.core.model.ToneSpec
@@ -82,6 +93,74 @@ class ExportRenderTest {
             }
         }
         assertTrue(darkPixels > 0)
+    }
+
+    @Test
+    fun toneExportWorksAt300And600Dpi() {
+        val page = smallTonePage()
+        val toneColor = 0xFF224466.toInt()
+
+        for (dpi in listOf(300, 600)) {
+            val bitmap = PageExporter.renderPng(page, dpi)
+            try {
+                assertEquals(
+                    (148f * dpi / 72f).toInt() + 1,
+                    bitmap.width
+                )
+                val pixel = bitmap.getPixel(bitmap.width / 2, bitmap.height / 2)
+                assertEquals(toneColor, pixel)
+            } finally {
+                bitmap.recycle()
+            }
+        }
+    }
+
+    private fun smallTonePage(): ComicPage {
+        val frame = RectPt(0f, 0f, 148f, 210f)
+        val tone = ToneFill(
+            id = ItemId("tone"),
+            z = 0,
+            bounds = frame,
+            tone = ToneSpec(
+                kind = ToneKind.SOLID,
+                foregroundArgb = 0xFF224466.toInt(),
+                coverage = 1f
+            )
+        )
+        return ComicPage(
+            id = PageId("tone-page"),
+            projectId = ProjectId("tone-project"),
+            position = 0,
+            spec = PageSpec(148f, 210f),
+            background = PageBackground.Paper(0xFFFFFFFF.toInt()),
+            panels = listOf(
+                Panel(
+                    id = PanelId("tone-panel"),
+                    frame = frame,
+                    z = 0,
+                    readingOrder = 0,
+                    scene = PanelScene(
+                        background = dev.komix.core.model.SceneBackground.White,
+                        view = SceneView(),
+                        layers = listOf(
+                            SceneLayer(
+                                id = LayerId("tone-layer"),
+                                name = "Tone",
+                                kind = LayerKind.TONE,
+                                z = 1,
+                                items = listOf(tone)
+                            ),
+                            SceneLayer(
+                                id = LayerId("ink-layer"),
+                                name = "Ink",
+                                kind = LayerKind.INK,
+                                z = 2
+                            )
+                        )
+                    )
+                )
+            )
+        )
     }
 
     private fun centrePixel(page: ComicPage): Int = render(page).let { bitmap ->

@@ -6,6 +6,29 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- Bucket fill tool that rasterises the ink layer, closes small gaps, flood-fills
+  the tapped region, and stores the result as a cached PNG mask.
+- Vector lasso fill tool for drawing a colour region directly.
+- Layers dialog with visibility and lock switches; both are undoable.
+- Eyedropper sampling of colour/tone fills.
+- Fill expand and feather controls for flat colour and masked tone fills.
+- Page-space tone pattern anchoring across panels and zoom levels.
+- 300 and 600 dpi tone export coverage.
+- Mask/flood-fill unit tests, controller tests, and bucket/lasso/layer UI tests
+  (27 on-device tests total).
+
+### Notes
+
+- Fill masks are stored inline as base64 PNGs rather than content-addressed
+  assets; the decoded-bitmap cache is bounded. A future asset store can move
+  them out of the project JSON without changing the fill model.
+- Bucket gap closing uses a fixed 2 px dilation at the working mask resolution;
+  a user-facing gap/tolerance control remains a follow-up.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added

@@ -61,6 +61,17 @@
     <string name="fill_colour">Flat colour</string>
     <string name="fill_apply">Fill panel</string>
     <string name="tone_apply">Apply tone</string>
+    <string name="fill_bucket">Bucket tool</string>
+    <string name="fill_expand">Expand %1$.1f pt</string>
+    <string name="fill_feather">Feather %1$.1f pt</string>
+    <string name="fill_lasso">Lasso fill</string>
+    <string name="bucket_tool">Bucket</string>
+    <string name="eyedropper_tool">Pick</string>
+    <string name="lasso_fill_tool">Lasso fill</string>
+    <string name="layers">Layers</string>
+    <string name="layer_title">Scene layers</string>
+    <string name="layer_visible">Visible</string>
+    <string name="layer_locked">Locked</string>
     <string name="tone_kind">Tone pattern</string>
     <string name="tone_coverage">Coverage %1$d%%</string>
     <string name="tone_frequency">Frequency %1$.0f lpi</string>

@@ -28,19 +28,19 @@ private const val DOT_GAIN_SCALE = 0.5f
 
 /** Renders a [ToneFill] as a repeating procedural screen. */
 object TonePainter {
-    fun draw(canvas: Canvas, fill: ToneFill) {
+    fun draw(canvas: Canvas, fill: ToneFill, pattern: TonePatternTransform = TonePatternTransform()) {
         val gradient = fill.tone.gradient
         if (gradient == null) {
-            drawContent(canvas, fill)
+            drawContent(canvas, fill, pattern)
         } else {
             canvas.saveLayer(fill.bounds.toRectF(), null)
-            drawContent(canvas, fill)
+            drawContent(canvas, fill, pattern)
             drawGradientMask(canvas, fill)
             canvas.restore()
         }
     }
 
-    private fun drawContent(canvas: Canvas, fill: ToneFill) {
+    private fun drawContent(canvas: Canvas, fill: ToneFill, pattern: TonePatternTransform) {
         val tone = fill.tone
         tone.backgroundArgb?.let { background ->
             val paint = Paint().apply {
@@ -58,7 +58,7 @@ object TonePainter {
             canvas.drawRect(fill.bounds.toRectF(), paint)
             return
         }
-        val cellPt = POINTS_PER_INCH / tone.frequencyLpi.coerceAtLeast(1f)
+        val cellPt = POINTS_PER_INCH / tone.frequencyLpi.coerceAtLeast(1f) * pattern.scale
         val shader = BitmapShader(
             ToneTileFactory.tile(tone),
             Shader.TileMode.REPEAT,
@@ -68,6 +68,7 @@ object TonePainter {
                 Matrix().apply {
                     setScale(cellPt / ToneTileFactory.TILE_PX, cellPt / ToneTileFactory.TILE_PX)
                     postRotate(tone.angleDegrees)
+                    postTranslate(pattern.offsetX, pattern.offsetY)
                 }
             )
         }

@@ -47,6 +47,7 @@ private const val DEFAULT_COVERAGE = 0.4f
 private const val DEFAULT_FREQUENCY_LPI = 60f
 private const val DEFAULT_ANGLE_DEGREES = 45f
 private const val PERCENT_SCALE = 100
+private const val MAX_EDGE_PT = 24f
 
 private val FILL_SWATCHES = listOf(
     0xFF1A1A1A.toInt(),
@@ -62,12 +63,20 @@ private val FILL_SWATCHES = listOf(
 )
 
 @Composable
-fun FillDialog(onFillColor: (Int) -> Unit, onApplyTone: (ToneSpec) -> Unit, onDismiss: () -> Unit) {
+fun FillDialog(
+    onFillColor: (Int, Float, Float) -> Unit,
+    onApplyTone: (ToneSpec, Float, Float) -> Unit,
+    onBucket: (Int, Float, Float) -> Unit,
+    onLassoFill: (Int, Float, Float) -> Unit,
+    onDismiss: () -> Unit
+) {
     var selectedColor by remember { mutableStateOf(FILL_SWATCHES.first()) }
     var kind by remember { mutableStateOf(ToneKind.DOTS) }
     var coverage by remember { mutableFloatStateOf(DEFAULT_COVERAGE) }
     var frequency by remember { mutableFloatStateOf(DEFAULT_FREQUENCY_LPI) }
     var angle by remember { mutableFloatStateOf(DEFAULT_ANGLE_DEGREES) }
+    var expandPt by remember { mutableFloatStateOf(0f) }
+    var featherPt by remember { mutableFloatStateOf(0f) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -83,6 +92,40 @@ fun FillDialog(onFillColor: (Int) -> Unit, onApplyTone: (ToneSpec) -> Unit, onDi
                 ColorSwatches(
                     selected = selectedColor,
                     onSelected = { selectedColor = it }
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = {
+                            onBucket(selectedColor, expandPt, featherPt)
+                            onDismiss()
+                        },
+                        modifier = Modifier.testTag(EditorTestTags.FILL_BUCKET)
+                    ) {
+                        Text(stringResource(R.string.fill_bucket))
+                    }
+                    TextButton(
+                        onClick = {
+                            onLassoFill(selectedColor, expandPt, featherPt)
+                            onDismiss()
+                        },
+                        modifier = Modifier.testTag(EditorTestTags.FILL_LASSO)
+                    ) {
+                        Text(stringResource(R.string.fill_lasso))
+                    }
+                }
+                Text(stringResource(R.string.fill_expand, expandPt))
+                Slider(
+                    value = expandPt,
+                    onValueChange = { expandPt = it },
+                    valueRange = 0f..MAX_EDGE_PT,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Text(stringResource(R.string.fill_feather, featherPt))
+                Slider(
+                    value = featherPt,
+                    onValueChange = { featherPt = it },
+                    valueRange = 0f..MAX_EDGE_PT,
+                    modifier = Modifier.fillMaxWidth()
                 )
                 Text(stringResource(R.string.tone_kind))
                 Row(
@@ -128,7 +171,7 @@ fun FillDialog(onFillColor: (Int) -> Unit, onApplyTone: (ToneSpec) -> Unit, onDi
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(
                     onClick = {
-                        onFillColor(selectedColor)
+                        onFillColor(selectedColor, expandPt, featherPt)
                         onDismiss()
                     },
                     modifier = Modifier.testTag(EditorTestTags.FILL_APPLY)
@@ -144,7 +187,9 @@ fun FillDialog(onFillColor: (Int) -> Unit, onApplyTone: (ToneSpec) -> Unit, onDi
                                 coverage = coverage,
                                 frequencyLpi = frequency,
                                 angleDegrees = angle
-                            )
+                            ),
+                            expandPt,
+                            featherPt
                         )
                         onDismiss()
                     },

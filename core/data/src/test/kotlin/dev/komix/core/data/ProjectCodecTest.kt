@@ -211,9 +211,12 @@ class ProjectCodecTest {
                 id = ItemId("fill-${id.value}"),
                 z = 0,
                 bounds = RectPt(15f, 15f, 170f, 60f),
+                shape = FillShape.Mask("aGVsbG8="),
                 colorArgb = 0xFFDDAACC.toInt(),
                 opacity = 0.85f,
-                blendMode = FillBlendMode.MULTIPLY
+                blendMode = FillBlendMode.MULTIPLY,
+                expandPt = 1.5f,
+                featherPt = 2f
             )
         )
     )
@@ -243,7 +246,9 @@ class ProjectCodecTest {
                     gradient = ToneGradient(0.1f, 0.9f, 30f)
                 ),
                 opacity = 0.7f,
-                blendMode = FillBlendMode.SCREEN
+                blendMode = FillBlendMode.SCREEN,
+                expandPt = 0.5f,
+                featherPt = 1f
             )
         )
     )

@@ -4,6 +4,7 @@ import dev.komix.app.data.SampleDocument
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
+import dev.komix.core.model.FillShape
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerKind
@@ -286,6 +287,62 @@ class EditorStateHolderTest {
 
         editor.undo()
         assertTrue(requireNotNull(editor.activePanel).scene.layerOfKind(LayerKind.LETTERING) == null)
+    }
+
+    @Test
+    fun `lasso polygon fill uses the polygon bounds and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val panelId = editor.activePanelId
+        val points = listOf(Point(10f, 10f), Point(80f, 20f), Point(40f, 70f))
+
+        editor.panels.fillPolygon(points, 0xFF2266AA.toInt())
+
+        val panel = requireNotNull(editor.page.panel(panelId))
+        val fill = requireNotNull(panel.scene.layerOfKind(LayerKind.COLOUR))
+            .items
+            .filterIsInstance<ColorFill>()
+            .single()
+        assertEquals(FillShape.Polygon(points), fill.shape)
+        assertEquals(RectPt(10f, 10f, 70f, 60f), fill.bounds)
+        editor.undo()
+        assertTrue(
+            requireNotNull(editor.page.panel(panelId)).scene
+                .layerOfKind(LayerKind.COLOUR)!!
+                .items
+                .isEmpty()
+        )
+    }
+
+    @Test
+    fun `eyedropper picks the fill colour under the tap`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val colour = 0xFF44AA66.toInt()
+        editor.panels.fillPanel(colour)
+        val panel = requireNotNull(editor.activePanel)
+        val centre = panel.visibleSceneBounds().center
+
+        editor.selectTool(EditorTool.EYEDROPPER)
+        val picked = editor.pickColor(centre)
+
+        assertEquals(colour, picked)
+        assertEquals(colour, editor.fillColorArgb)
+    }
+
+    @Test
+    fun `layer visibility and lock toggles are undoable`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val panel = requireNotNull(editor.activePanel)
+        val colour = requireNotNull(panel.scene.layerOfKind(LayerKind.COLOUR))
+
+        editor.panels.setLayerVisible(colour.id, false)
+        assertFalse(requireNotNull(editor.activePanel).scene.layer(colour.id)!!.visible)
+        editor.undo()
+        assertTrue(requireNotNull(editor.activePanel).scene.layer(colour.id)!!.visible)
+
+        editor.panels.setLayerLocked(colour.id, true)
+        assertTrue(requireNotNull(editor.activePanel).scene.layer(colour.id)!!.locked)
+        editor.undo()
+        assertFalse(requireNotNull(editor.activePanel).scene.layer(colour.id)!!.locked)
     }
 
     @Test

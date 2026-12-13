@@ -129,16 +129,32 @@ internal data class BubbleTailDto(
 )
 
 @Serializable
-internal data class FillShapeDto(val type: String, val points: List<PointDto> = emptyList())
+internal data class FillShapeDto(
+    val type: String,
+    val points: List<PointDto> = emptyList(),
+    val pngBase64: String? = null
+)
 
 @Serializable
 internal data class PointDto(val x: Float, val y: Float)
 
 @Serializable
-internal data class ColorFillDto(val colorArgb: Int, val opacity: Float = 1f, val blendMode: String = "NORMAL")
+internal data class ColorFillDto(
+    val colorArgb: Int,
+    val opacity: Float = 1f,
+    val blendMode: String = "NORMAL",
+    val expandPt: Float = 0f,
+    val featherPt: Float = 0f
+)
 
 @Serializable
-internal data class ToneFillDto(val tone: ToneSpecDto, val opacity: Float = 1f, val blendMode: String = "NORMAL")
+internal data class ToneFillDto(
+    val tone: ToneSpecDto,
+    val opacity: Float = 1f,
+    val blendMode: String = "NORMAL",
+    val expandPt: Float = 0f,
+    val featherPt: Float = 0f
+)
 
 @Serializable
 internal data class ToneSpecDto(

@@ -1,5 +1,9 @@
 package dev.komix.app.ui.editor
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -10,11 +14,13 @@ import androidx.compose.ui.test.performTouchInput
 import dev.komix.app.data.SampleDocument
 import dev.komix.app.editor.EditorMode
 import dev.komix.app.editor.EditorStateHolder
+import dev.komix.app.editor.EditorTool
 import dev.komix.app.settings.AppSettings
 import dev.komix.app.ui.theme.KomixTheme
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
+import dev.komix.core.model.FillShape
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerKind
@@ -22,6 +28,7 @@ import dev.komix.core.model.RectPt
 import dev.komix.core.model.StrokePayload
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -265,6 +272,114 @@ class EditorScreenTest {
             val panel = requireNotNull(editor.activePanel)
             val lettering = panel.scene.layerOfKind(LayerKind.LETTERING)
             assertTrue(lettering?.items?.any { it is dev.komix.core.model.BubbleBlock } == true)
+        }
+    }
+
+    @Test
+    fun bucketToolMasksTheTappedRegion() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            var collapsed by remember { mutableStateOf(false) }
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = collapsed),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = { collapsed = it },
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.FILL_BUCKET).performClick()
+        compose.runOnIdle { assertEquals(EditorTool.BUCKET, editor.selectedTool) }
+        compose.onNodeWithTag(EditorTestTags.PALETTE_COLLAPSE).performClick()
+        compose.waitForIdle()
+        val viewport = requireNotNull(editor.viewports.sceneViewport)
+        val sceneCentre = requireNotNull(editor.activePanel).visibleSceneBounds().center
+        val screenPoint = Offset(
+            viewport.offsetX + sceneCentre.x * viewport.scale,
+            viewport.offsetY + sceneCentre.y * viewport.scale
+        )
+        compose.onNodeWithTag(EditorTestTags.BUCKET_SURFACE).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.BUCKET_SURFACE).performTouchInput {
+            down(screenPoint)
+            advanceEventTime(100)
+            up()
+        }
+        compose.runOnIdle {
+            val fill = requireNotNull(editor.activePanel)
+                .scene
+                .layerOfKind(LayerKind.COLOUR)
+                ?.items
+                ?.filterIsInstance<ColorFill>()
+                ?.single()
+            assertTrue(fill?.shape is FillShape.Mask)
+        }
+    }
+
+    @Test
+    fun lassoFillCreatesAPolygonFill() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            var collapsed by remember { mutableStateOf(false) }
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = collapsed),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = { collapsed = it },
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.FILL_LASSO).performClick()
+        compose.onNodeWithTag(EditorTestTags.PALETTE_COLLAPSE).performClick()
+        compose.waitForIdle()
+        val viewport = requireNotNull(editor.viewports.sceneViewport)
+        fun screen(x: Float, y: Float) = Offset(
+            viewport.offsetX + x * viewport.scale,
+            viewport.offsetY + y * viewport.scale
+        )
+        compose.onNodeWithTag(EditorTestTags.LASSO_FILL_SURFACE).performTouchInput {
+            down(screen(80f, 80f))
+            moveTo(screen(240f, 80f))
+            moveTo(screen(160f, 260f))
+            up()
+        }
+        compose.runOnIdle {
+            val fill = requireNotNull(editor.activePanel)
+                .scene
+                .layerOfKind(LayerKind.COLOUR)!!
+                .items
+                .filterIsInstance<ColorFill>()
+                .single()
+            assertTrue(fill.shape is FillShape.Polygon)
+        }
+    }
+
+    @Test
+    fun layersDialogTogglesVisibility() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val colourLayer = requireNotNull(editor.activePanel?.scene?.layerOfKind(LayerKind.COLOUR))
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.LAYERS).performClick()
+        compose.onNodeWithTag(EditorTestTags.layerVisible(colourLayer.id.value)).performClick()
+        compose.runOnIdle {
+            assertFalse(
+                requireNotNull(editor.activePanel).scene.layer(colourLayer.id)!!.visible
+            )
         }
     }
 

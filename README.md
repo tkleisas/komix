@@ -11,11 +11,11 @@ image, a print-oriented PDF, or a camera-driven video.
 **Status:** the 1.0.0 baseline is released. The app has independent panel scenes,
 pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection,
 project-level undo/redo, face/body/mannequin construction scaffolding, flat
-colour and procedural tone fills, editable bubbles, silent camera-tour video,
+colour, bucket/lasso fills, procedural tone fills, layer visibility/lock,
+editable bubbles, silent camera-tour video,
 print-oriented PNG/PDF export, atomic autosave, rotating backups, and portable
-`.komix` archives. Known follow-ups are tracked in [PLAN.md](PLAN.md): raster
-bucket/lasso fills, page-scoped lettering, an interactive tour editor, Greek UI,
-and large-project performance benchmarks.
+`.komix` archives. Known follow-ups are tracked in [PLAN.md](PLAN.md): page-scoped lettering, an
+interactive tour editor, Greek UI, and large-project performance benchmarks.
 
 ## Product pillars
 

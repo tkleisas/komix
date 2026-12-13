@@ -209,24 +209,26 @@ on-device UI tests.
 
 Target: delivered incrementally.
 
-- [x] Colour and tone layers under ink with opacity and blend-mode rendering.
-  Layer visibility/lock controls in a dedicated layer panel are a follow-up.
-- [x] Panel-scoped flat colour fills and procedural tone fills with one-step
-  undo; missing colour/tone layers are created atomically for old projects.
-- [x] Flat colour palette and swatches. Eyedropper and fill-gap controls are
-  follow-ups.
+- [x] Colour and tone layers under ink with opacity and blend-mode rendering,
+  plus a Layers dialog with visibility and lock switches.
+- [x] Panel-scoped flat colour and procedural tone fills with one-step undo;
+  missing colour/tone layers are created atomically for old projects.
+- [x] Flat colour palette and swatches, bucket fill from a rasterised ink mask,
+  vector lasso fill, eyedropper sampling, and fill edge expand/feather controls.
 - [x] Procedural halftone: dot, line, crosshatch, noise, and solid screens with
   coverage, angle, frequency, dot gain, background, and gradient tone.
-- [x] Same compositor path for the editor, PNG, and PDF exports; guides remain
-  excluded from export.
-- [ ] Bucket/lasso raster masks and expand/feather controls.
-- [ ] Print-space tone coordinates, mask assets, 300/600 dpi raster export, and
-  tone caching. Tones currently follow scene coordinates and are vector-clipped.
-- [ ] Video frame parity (arrives with 0.5.0).
+- [x] Page-space tone pattern anchoring so dots stay fixed across panels and
+  zoom, with a tone-tile cache.
+- [x] Base64 PNG fill masks with a decoded-bitmap cache; bucket masks work in
+  the editor, PNG/PDF exports, and video frames through the shared compositor.
+- [x] 300 and 600 dpi tone export covered by an instrumented test.
+- [x] Same compositor path for the editor, PNG, PDF, and video exports; guides
+  remain excluded from export.
 
-Acceptance: flat-colour a panel, add a halftone shadow, hide scaffolding, and
-export the page with line art above the fills. Verified by model, codec,
-controller, and 17 on-device UI/export tests.
+Acceptance: bucket-fill or lasso-fill a panel, add a halftone shadow, expand or
+feather a fill, sample a colour with the eyedropper, toggle layer visibility and
+lock, hide scaffolding, and export at 300/600 dpi. Verified by 27 on-device
+tests plus model, codec, controller, and pure mask/flood-fill tests.
 
 ### 0.4.0 — lettering
 

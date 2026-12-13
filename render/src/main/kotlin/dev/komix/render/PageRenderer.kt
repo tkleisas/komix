@@ -86,7 +86,8 @@ object PageRenderer {
             scene = panel.scene,
             inkScale = view.scale * panel.scene.view.scale,
             showGuides = view.showGuides,
-            inkAlpha = if (view.traceMode) TRACE_INK_ALPHA else 1f
+            inkAlpha = if (view.traceMode) TRACE_INK_ALPHA else 1f,
+            tonePattern = TonePatternTransform.fromPanel(panel)
         )
         canvas.restore()
         canvas.restore()
