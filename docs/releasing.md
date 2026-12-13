@@ -243,13 +243,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.6.0` release adds a lying pose, anatomy overlays, hinge limits,
-perspective-matching aids, and an immersive full-screen focus mode that hides
-editor chrome and system bars while drawing. It was published by the tag
-workflow and installed on the connected Lenovo tablet as an in-place upgrade
-from 1.5.0. Archive fuzzing, a full TalkBack traversal audit, a full IK solve,
-additional staging presets, drag-on-canvas tour shots, safe-area guides,
-1440p/60 fps, sharing, rich text, and bundled fonts remain tracked in PLAN.md.
+The `v1.10.0` release adds numeric IK for dragged mannequin joint handles,
+thirteen staging presets including leaning/kick/falling, and the accumulated
+tour-editor sharing/golden-frame/accessibility/archive-fuzz work through
+v1.9.0. It was published by the tag workflow and installed on the connected
+Lenovo tablet as an in-place upgrade from 1.9.0. Long-session memory checks, a
+manual hardware TalkBack traversal, rich text, and bundled fonts remain tracked
+in PLAN.md.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

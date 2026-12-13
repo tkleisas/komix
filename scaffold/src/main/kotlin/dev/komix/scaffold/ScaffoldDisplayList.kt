@@ -25,6 +25,9 @@ data class ScaffoldDisplayList(val primitives: List<GuidePrimitive>) {
     fun mapPoint(point: Point, transform: ScaffoldTransform): Point =
         PointMapper(transform = transform, pivot = bounds.center).map(point)
 
+    fun unmapPoint(point: Point, transform: ScaffoldTransform): Point =
+        PointMapper(transform = transform, pivot = bounds.center).unmap(point)
+
     fun transformed(transform: ScaffoldTransform): ScaffoldDisplayList {
         val mapper = PointMapper(transform = transform, pivot = bounds.center)
         return ScaffoldDisplayList(
@@ -106,6 +109,16 @@ data class ScaffoldDisplayList(val primitives: List<GuidePrimitive>) {
                 x = transform.xPt + rotatedX * transform.scale,
                 y = transform.yPt + rotatedY * transform.scale
             )
+        }
+
+        fun unmap(point: Point): Point {
+            val scaledX = (point.x - transform.xPt) / transform.scale
+            val scaledY = (point.y - transform.yPt) / transform.scale
+            var dx = scaledX * cos + scaledY * sin
+            var dy = -scaledX * sin + scaledY * cos
+            if (transform.flipX) dx = -dx
+            if (transform.flipY) dy = -dy
+            return Point(dx + pivot.x, dy + pivot.y)
         }
     }
 

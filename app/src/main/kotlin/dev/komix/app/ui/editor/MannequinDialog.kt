@@ -366,7 +366,10 @@ private val POSE_LABELS = mapOf(
     MannequinPose.REACH to R.string.pose_reach,
     MannequinPose.PUNCH to R.string.pose_punch,
     MannequinPose.KNEELING to R.string.pose_kneeling,
-    MannequinPose.LYING to R.string.pose_lying
+    MannequinPose.LYING to R.string.pose_lying,
+    MannequinPose.LEANING to R.string.pose_leaning,
+    MannequinPose.KICK to R.string.pose_kick,
+    MannequinPose.FALLING to R.string.pose_falling
 )
 
 private fun MannequinPose.labelRes(): Int = requireNotNull(POSE_LABELS[this]) { "No label for $this" }

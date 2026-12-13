@@ -85,17 +85,7 @@ private fun SelectInputSurface(editor: EditorStateHolder, sceneViewport: PageVie
                             change.consume()
                         }
                         when {
-                            handle != null -> {
-                                val delta = if (handle.first == dev.komix.core.model.MannequinJoint.TORSO_LEAN) {
-                                    total.x
-                                } else {
-                                    -total.y
-                                }
-                                editor.adjustSelectedMannequin(
-                                    handle.first,
-                                    delta / sceneViewport.scale / HANDLE_DEGREES_PER_PT
-                                )
-                            }
+                            handle != null -> editor.dragSelectedMannequin(handle.first, lastScene)
 
                             tailDrag -> editor.moveSelectedBubbleTail(lastScene)
 
@@ -428,7 +418,6 @@ private fun Offset.toScenePoint(viewport: PageViewport): Point = Point(
 
 private const val TAIL_HIT_RADIUS_PT = 14f
 private const val HANDLE_HIT_RADIUS_PT = 16f
-private const val HANDLE_DEGREES_PER_PT = 2f
 private const val SELECTION_DASH_ON = 6f
 private const val SELECTION_DASH_OFF = 4f
 private const val MIN_LASSO_PT = 4f

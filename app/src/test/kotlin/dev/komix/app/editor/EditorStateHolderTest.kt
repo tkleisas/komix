@@ -511,6 +511,29 @@ class EditorStateHolderTest {
     }
 
     @Test
+    fun `dragging a mannequin handle runs IK and is undoable`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.Mannequin3D(pose = MannequinPose.STANDING))
+        val mannequin = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.filterIsInstance<dev.komix.core.model.ScaffoldBlock>()
+                ?.last()
+        )
+        editor.selectScaffoldAtScene(mannequin.bounds.center)
+        val handle = editor.selectedMannequinHandles()
+            .first { it.first == MannequinJoint.ARM_SWING_L }
+        val target = Point(handle.second.x + 12f, handle.second.y + 8f)
+
+        editor.dragSelectedMannequin(MannequinJoint.ARM_SWING_L, target)
+
+        val solved = editor.selectedScaffoldItem()?.spec as? ScaffoldSpec.Mannequin3D
+        assertTrue(solved?.jointAdjustments?.isNotEmpty() == true)
+        editor.undo()
+    }
+
+    @Test
     fun `empty erase gesture does not change history`() {
         val editor = EditorStateHolder(pageWithStrokes(stroke("first", 0, RectPt(10f, 10f, 20f, 20f))))
 

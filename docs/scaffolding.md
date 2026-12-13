@@ -748,5 +748,9 @@ Performance budgets on the Lenovo Tab Plus:
   lean ±45°, torso twist ±60°, hips ±120°, arms ±180°.
 - **Perspective aid** draws a horizon, centreline, and converging ground rays
   from the same orbit camera used for the mannequin.
-- **Screen joint handles** expose chest, wrist, elbow, and knee adjustments;
-  dragging updates the bounded joint and remains a single undo step.
+- **Screen joint handles** expose chest, wrist, elbow, and knee adjustments.
+  Dragging runs a bounded numeric IK solve over the relevant arm, knee, elbow,
+  or torso chain and remains a single undo step.
+- **Staging presets** include leaning, kick, and falling in addition to the
+  earlier standing, walk, run, sit, crouch, reach, punch, kneeling, and lying
+  presets.

@@ -11,9 +11,9 @@ image, a print-oriented PDF, or a camera-driven video.
 **Status:** 1.6.0 is released. Projects are organized as **Book/issue → Story →
 Page → Panel → Scene**, with an optional cover page per book. The app includes
 paper grain/fibre/canvas textures, Greek UI resources, accessibility labels,
-200-panel/1,000-item performance benchmarks, ten mannequin poses, anatomy and
-perspective construction aids, custom poses, planar heads, and an immersive
-full-screen focus mode for drawing, and drag-adjustable camera shots with
+200-panel/1,000-item performance benchmarks, thirteen mannequin poses, numeric IK joint dragging,
+anatomy and perspective construction aids, custom poses, planar heads, and an
+immersive full-screen focus mode for drawing, and drag-adjustable camera shots with
 safe-area guides, 1080p/1440p 30/60 fps video options, PNG/PDF/MP4 sharing,
 archive fuzzing, Greek resources, accessibility labels, and large-font layout
 coverage. The app has independent panel scenes,

@@ -167,6 +167,9 @@
     <string name="pose_punch">γροθιά</string>
     <string name="pose_kneeling">γονάτισμα</string>
     <string name="pose_lying">ξάπλωμα</string>
+    <string name="pose_leaning">γείρει</string>
+    <string name="pose_kick">λάκτισμα</string>
+    <string name="pose_falling">πτώση</string>
     <string name="mannequin_joints">Ρυθμίσεις αρθρώσεων</string>
     <string name="joint_torso">Κλίση κορμού %1$d°</string>
     <string name="joint_arm_l">Αριστερό χέρι %1$d°</string>

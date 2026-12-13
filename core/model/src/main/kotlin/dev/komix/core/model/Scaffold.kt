@@ -24,7 +24,10 @@ enum class MannequinPose {
     REACH,
     PUNCH,
     KNEELING,
-    LYING
+    LYING,
+    LEANING,
+    KICK,
+    FALLING
 }
 
 @Suppress("MagicNumber")

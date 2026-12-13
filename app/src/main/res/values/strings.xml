@@ -167,6 +167,9 @@
     <string name="pose_punch">punch</string>
     <string name="pose_kneeling">kneeling</string>
     <string name="pose_lying">lying</string>
+    <string name="pose_leaning">leaning</string>
+    <string name="pose_kick">kick</string>
+    <string name="pose_falling">falling</string>
     <string name="mannequin_joints">Joint adjustments</string>
     <string name="joint_torso">Torso lean %1$d°</string>
     <string name="joint_arm_l">Left arm swing %1$d°</string>

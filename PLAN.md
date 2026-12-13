@@ -308,15 +308,15 @@ Target: delivered incrementally.
 - [x] Hinge constraints: per-joint minimum/maximum limits clamp final pose angles.
 - [x] Perspective matching aid: horizon, centreline, and converging ground rays
   driven by the mannequin orbit camera.
-- [ ] Additional staging presets.
-- [ ] Full IK solve for dragged handles (current handles adjust bounded joints).
+- [x] Full numeric IK solve for dragged handles: arm, knee, elbow, and torso
+  chains minimize projected handle distance under hinge limits.
+- [x] Additional staging presets: leaning, kick, and falling (thirteen total).
 
 Acceptance: insert a mannequin, select it with the Select tool, drag joint
 handles, use the lying pose, enable anatomy and perspective aids, save/rename/
 delete a custom pose, insert a planar head in all views, persist and reopen the
 project, and undo each edit. Verified by scaffold, codec, model, controller, and
-38 on-device tests. Additional staging presets and a full IK solve remain
-follow-ups.
+41 on-device tests. IK, staging presets, and construction aids are covered.
 
 ### 0.7.0 — print and stability
 

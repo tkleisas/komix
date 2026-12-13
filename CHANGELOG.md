@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-13
+
+### Added
+
+- Numeric IK solve for dragged mannequin handles: arm, knee, elbow, and torso
+  chains converge toward the projected drag target under joint limits.
+- Three additional staging presets: leaning, kick, and falling (thirteen poses
+  total).
+- IK and preset coverage in scaffold and editor tests (41 on-device tests
+  total).
+
+### Notes
+
+- Long-session memory checks, a manual hardware TalkBack traversal, rich text,
+  and bundled fonts remain follow-ups.
+
 ## [1.9.0] - 2026-12-13
 
 ### Added

@@ -42,6 +42,7 @@ import dev.komix.core.model.UpdatePageSceneItem
 import dev.komix.core.model.UpdatePanel
 import dev.komix.core.model.UpdateProjectSettings
 import dev.komix.render.BucketMasker
+import dev.komix.scaffold.MannequinIK
 import dev.komix.scaffold.MannequinScaffold
 import dev.komix.scaffold.ScaffoldEngine
 import java.time.Instant
@@ -455,6 +456,30 @@ class EditorStateHolder(initialProject: ComicProject) {
         return MannequinScaffold.jointHandles(spec).map { handle ->
             handle.joint to display.mapPoint(handle.point, block.transform)
         }
+    }
+
+    fun dragSelectedMannequin(joint: MannequinJoint, targetScenePoint: Point) {
+        val selection = selectedScaffold
+        val block = selectedScaffoldItem()
+        val spec = block?.spec as? ScaffoldSpec.Mannequin3D
+        if (selection == null || block == null || spec == null) return
+        val display = MannequinScaffold.build(spec)
+        val target = display.unmapPoint(targetScenePoint, block.transform)
+        val solved = MannequinIK.solve(spec, joint, target)
+        val updated = block.copy(spec = spec.copy(jointAdjustments = solved))
+        val panel = page.panel(selection.panelId)
+        val layer = panel?.scene?.layer(selection.layerId)
+        if (panel == null || layer == null) return
+        commit(
+            UpdatePanel(
+                page.id,
+                panel,
+                panel.withLayerItems(
+                    layer.id,
+                    layer.items.map { if (it.id == block.id) updated else it }
+                )
+            )
+        )
     }
 
     fun adjustSelectedMannequin(joint: MannequinJoint, deltaDegrees: Float) {

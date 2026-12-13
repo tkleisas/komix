@@ -308,6 +308,36 @@ class ScaffoldEngineTest {
     }
 
     @Test
+    fun `ik solve moves the wrist closer to the drag target`() {
+        val spec = ScaffoldSpec.Mannequin3D(pose = MannequinPose.STANDING)
+        val handle = MannequinScaffold.jointHandles(spec)
+            .first { it.joint == MannequinJoint.ARM_SWING_L }
+        val target = Point(handle.point.x + 14f, handle.point.y + 10f)
+
+        val solved = MannequinIK.solve(spec, MannequinJoint.ARM_SWING_L, target)
+        val after = MannequinScaffold.jointHandles(spec.copy(jointAdjustments = solved))
+            .first { it.joint == MannequinJoint.ARM_SWING_L }
+
+        assertTrue(distance(after.point, target) < distance(handle.point, target))
+    }
+
+    @Test
+    fun `all mannequin presets produce construction`() {
+        val displays = MannequinPose.entries.map { pose ->
+            ScaffoldEngine.build(block(ScaffoldSpec.Mannequin3D(pose = pose)))
+        }
+
+        assertTrue(displays.all { it.primitives.isNotEmpty() })
+        assertTrue(displays.map { it.primitives }.toSet().size > 10)
+    }
+
+    private fun distance(a: Point, b: Point): Float {
+        val dx = a.x - b.x
+        val dy = a.y - b.y
+        return kotlin.math.sqrt(dx * dx + dy * dy)
+    }
+
+    @Test
     fun `empty scaffold lists are rejected`() {
         assertFailsWith<IllegalArgumentException> { ScaffoldDisplayList(emptyList()) }
     }

@@ -54,7 +54,10 @@ internal object MannequinPoses {
         MannequinPose.REACH to ::reach,
         MannequinPose.PUNCH to ::punch,
         MannequinPose.KNEELING to ::kneeling,
-        MannequinPose.LYING to ::lying
+        MannequinPose.LYING to ::lying,
+        MannequinPose.LEANING to ::leaning,
+        MannequinPose.KICK to ::kick,
+        MannequinPose.FALLING to ::falling
     )
 
     private fun standing() = PoseAngles(
@@ -136,6 +139,45 @@ internal object MannequinPoses {
         hipSwingR = 5f,
         torsoLean = -5f,
         torsoTwist = 8f
+    )
+
+    private fun leaning() = PoseAngles(
+        torsoLean = 18f,
+        torsoTwist = 8f,
+        armSwingL = -30f,
+        armSwingR = 20f,
+        elbowBendL = 12f,
+        elbowBendR = 18f,
+        hipSwingL = -6f,
+        hipSwingR = 6f,
+        kneeBendL = 8f,
+        kneeBendR = 12f
+    )
+
+    private fun kick() = PoseAngles(
+        torsoLean = -8f,
+        torsoTwist = -12f,
+        armSwingL = -38f,
+        armSwingR = 30f,
+        elbowBendL = 24f,
+        elbowBendR = 32f,
+        hipSwingL = -95f,
+        hipSwingR = 10f,
+        kneeBendL = 18f,
+        kneeBendR = 8f
+    )
+
+    private fun falling() = PoseAngles(
+        rootPitch = 34f,
+        torsoLean = -10f,
+        armSwingL = -120f,
+        armSwingR = -95f,
+        elbowBendL = 20f,
+        elbowBendR = 15f,
+        hipSwingL = 25f,
+        hipSwingR = 18f,
+        kneeBendL = 40f,
+        kneeBendR = 55f
     )
 
     private fun lying() = PoseAngles(
