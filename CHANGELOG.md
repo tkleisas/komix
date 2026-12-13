@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-13
+
+### Added
+
+- Share actions for PNG, PDF, and MP4 exports through a FileProvider share
+  sheet, with cache cleanup for old share files.
+- `VideoFrameRenderer` shared by MP4 encoding and golden-frame verification.
+- On-device golden-frame test comparing an encoded camera-tour frame with the
+  renderer within H.264 compression tolerance.
+- Share-intent and FileProvider URI tests (40 on-device tests total).
+
+### Notes
+
+- Archive fuzzing, a full TalkBack/dynamic-type audit, full IK, additional
+  staging presets, rich text, and bundled fonts remain follow-ups.
+
 ## [1.7.0] - 2026-12-13
 
 ### Added

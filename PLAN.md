@@ -279,13 +279,15 @@ Target: delivered incrementally.
   shot focus, clamped to the page.
 - [x] 1440p/60 fps output options in the tour editor; MP4 export uses the chosen
   size and frame rate.
-- [ ] Sharing and an on-device golden-frame comparison.
+- [x] Sharing for PNG, PDF, and MP4 through a FileProvider share sheet.
+- [x] On-device golden-frame comparison: an encoded MP4 frame is compared with
+  the shared camera-frame renderer within compression tolerance.
 
 Acceptance: open the tour editor, preview the auto tour, add page/panel
 keyframes, change travel/hold/easing, reorder/delete, save, and export a
 multi-page 1920×1080 30 fps MP4. Verified by keyframe/multi-page unit tests,
-multi-page MP4 encoding, and 38 on-device tests. Sharing and a golden-frame
-comparison remain follow-ups.
+multi-page MP4 encoding, and 40 on-device tests. Sharing and golden-frame
+parity are covered.
 
 ### 0.6.0 — construction depth
 
@@ -351,7 +353,7 @@ TalkBack audit remain follow-ups.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 38 on-device tests pass.
+- [x] Full `check`, JVM tests, and 40 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.

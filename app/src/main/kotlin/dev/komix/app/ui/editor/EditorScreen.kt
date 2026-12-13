@@ -3,6 +3,7 @@ package dev.komix.app.ui.editor
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,7 @@ import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
 import dev.komix.app.export.PageExporter
 import dev.komix.app.export.PdfExportOptions
+import dev.komix.app.export.ShareExporter
 import dev.komix.app.export.VideoExporter
 import dev.komix.app.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
@@ -84,6 +86,8 @@ fun EditorScreen(
     val exportFailedMessage = stringResource(R.string.export_failed)
     val videoDoneMessage = stringResource(R.string.export_video_done)
     val videoFailedMessage = stringResource(R.string.export_video_failed)
+    val shareTitle = stringResource(R.string.share)
+    val shareFailedMessage = stringResource(R.string.export_failed)
     SystemBarsEffect(focusMode)
 
     val pngLauncher = rememberLauncherForActivityResult(
@@ -152,6 +156,58 @@ fun EditorScreen(
         }
     }
 
+    val sharePngAction: () -> Unit = {
+        scope.launch {
+            val intent = runCatching {
+                withContext(Dispatchers.IO) { ShareExporter.sharePng(context, editor.page) }
+            }.getOrNull()
+            if (intent != null) {
+                context.startActivity(Intent.createChooser(intent, shareTitle))
+            } else {
+                snackbarHostState.showSnackbar(shareFailedMessage)
+            }
+        }
+    }
+    val sharePdfAction: () -> Unit = {
+        scope.launch {
+            val intent = runCatching {
+                withContext(Dispatchers.IO) { ShareExporter.sharePdf(context, editor.page) }
+            }.getOrNull()
+            if (intent != null) {
+                context.startActivity(Intent.createChooser(intent, shareTitle))
+            } else {
+                snackbarHostState.showSnackbar(shareFailedMessage)
+            }
+        }
+    }
+    val shareVideoAction: () -> Unit = {
+        val project = editor.project
+        val tour = editor.cameraTour
+        videoProgress = 0
+        scope.launch {
+            val intent = runCatching {
+                withContext(Dispatchers.IO) {
+                    val file = ShareExporter.prepareVideo(
+                        context = context,
+                        project = project,
+                        tour = tour,
+                        onProgress = { done, total ->
+                            videoProgress = (done * PERCENT_SCALE / total)
+                                .coerceIn(0, PERCENT_SCALE)
+                        }
+                    )
+                    ShareExporter.shareFile(context, file, ShareExporter.VIDEO_MIME)
+                }
+            }.getOrNull()
+            videoProgress = null
+            if (intent != null) {
+                context.startActivity(Intent.createChooser(intent, shareTitle))
+            } else {
+                snackbarHostState.showSnackbar(videoFailedMessage)
+            }
+        }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -194,7 +250,10 @@ fun EditorScreen(
                                 pendingPdfOptions = options
                                 pdfLauncher.launch("komix-page-print.pdf")
                             },
-                            onExportVideo = { videoLauncher.launch("komix-tour.mp4") }
+                            onExportVideo = { videoLauncher.launch("komix-tour.mp4") },
+                            onSharePng = sharePngAction,
+                            onSharePdf = sharePdfAction,
+                            onShareVideo = shareVideoAction
                         )
                         TextButton(
                             onClick = onOpenSettings,
@@ -361,7 +420,14 @@ private const val SIX_HUNDRED_DPI = 600
 private const val PRINT_BLEED_PT = 9f
 
 @Composable
-private fun ExportMenu(onExportPng: (Int) -> Unit, onExportPdf: (PdfExportOptions) -> Unit, onExportVideo: () -> Unit) {
+private fun ExportMenu(
+    onExportPng: (Int) -> Unit,
+    onExportPdf: (PdfExportOptions) -> Unit,
+    onExportVideo: () -> Unit,
+    onSharePng: () -> Unit,
+    onSharePdf: () -> Unit,
+    onShareVideo: () -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { expanded = true }) {
@@ -397,6 +463,27 @@ private fun ExportMenu(onExportPng: (Int) -> Unit, onExportPdf: (PdfExportOption
                 onClick = {
                     expanded = false
                     onExportVideo()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.share_png)) },
+                onClick = {
+                    expanded = false
+                    onSharePng()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.share_pdf)) },
+                onClick = {
+                    expanded = false
+                    onSharePdf()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.share_video)) },
+                onClick = {
+                    expanded = false
+                    onShareVideo()
                 }
             )
         }

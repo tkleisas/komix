@@ -15,10 +15,8 @@ import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
 import dev.komix.core.model.ProjectId
-import dev.komix.render.PageRenderView
-import dev.komix.render.PageRenderer
+import dev.komix.render.VideoFrameRenderer
 import kotlin.coroutines.coroutineContext
-import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.ensureActive
 
@@ -29,7 +27,6 @@ import kotlinx.coroutines.ensureActive
 private const val I_FRAME_INTERVAL_SECONDS = 1
 private const val BIT_RATE_FACTOR = 4
 private const val DEQUEUE_TIMEOUT_US = 10_000L
-private const val VIDEO_BACKGROUND = 0xFF000000.toInt()
 
 object VideoExporter {
     const val DEFAULT_WIDTH = 1920
@@ -180,23 +177,7 @@ private class EncodingSession(
     }
 
     private fun renderFrame(timeMs: Int) {
-        canvas.drawColor(VIDEO_BACKGROUND)
-        val frame = tour.frameAt(timeMs)
-        val page = project.pages.getOrNull(frame.pageIndex) ?: project.pages.first()
-        val focus = frame.focus
-        val scale = min(width / focus.width, height / focus.height)
-        val offsetX = (width - focus.width * scale) / 2f - focus.x * scale
-        val offsetY = (height - focus.height * scale) / 2f - focus.y * scale
-        PageRenderer.draw(
-            canvas = canvas,
-            page = page,
-            view = PageRenderView(
-                scale = scale,
-                offsetX = offsetX,
-                offsetY = offsetY,
-                showGuides = false
-            )
-        )
+        VideoFrameRenderer.draw(canvas, project, tour, timeMs)
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
     }
 

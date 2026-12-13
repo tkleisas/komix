@@ -24,6 +24,10 @@
     <string name="export_pdf">PDF</string>
     <string name="export_pdf_print">PDF εκτύπωσης (bleed + crop)</string>
     <string name="export_video">Βουβό βίντεο</string>
+    <string name="share">Κοινοποίηση</string>
+    <string name="share_png">Κοινοποίηση PNG</string>
+    <string name="share_pdf">Κοινοποίηση PDF</string>
+    <string name="share_video">Κοινοποίηση βίντεο</string>
     <string name="tour_tool">Περιήγηση</string>
     <string name="tour_title">Περιήγηση κάμερας</string>
     <string name="tour_keyframes">Καρέ-κλειδιά</string>

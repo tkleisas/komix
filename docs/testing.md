@@ -403,3 +403,12 @@ commit large user artwork.
 - Accessibility labels for new controls.
 - Coverage gates pass; no suppression without a reason and a linked issue.
 - ADR updated if a decision changed.
+
+
+## Export sharing and golden frames
+
+- Share tests verify PNG/PDF cache files, FileProvider content URIs, MIME types,
+  and read-permission flags.
+- A camera-tour golden-frame test encodes a short MP4, extracts the first frame,
+  renders the same tour time directly, and compares sampled channel averages
+  within H.264 tolerance.
