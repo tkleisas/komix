@@ -52,6 +52,22 @@ data class RemovePage(override val projectId: ProjectId, val page: ComicPage, va
     override fun inverse(): ProjectEdit = AddPage(projectId, page, index)
 }
 
+data class UpdateProjectSettings(
+    override val projectId: ProjectId,
+    val oldSettings: ProjectSettings,
+    val newSettings: ProjectSettings
+) : ProjectEdit {
+    override fun apply(project: ComicProject): ComicProject {
+        require(project.id == projectId) { "Edit targets project $projectId, got ${project.id}" }
+        require(project.settings == oldSettings) {
+            "UpdateProjectSettings payload does not match the current settings"
+        }
+        return project.copy(settings = newSettings)
+    }
+
+    override fun inverse(): ProjectEdit = UpdateProjectSettings(projectId, newSettings, oldSettings)
+}
+
 class ProjectHistory(initialProject: ComicProject, private val maxDepth: Int = DEFAULT_MAX_DEPTH) {
     init {
         require(maxDepth > 0) { "History depth must be positive" }

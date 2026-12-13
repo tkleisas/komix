@@ -11,6 +11,7 @@ import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
 import dev.komix.core.model.BubbleTail
+import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
@@ -32,6 +33,7 @@ import dev.komix.core.model.SceneView
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.UpdatePageSceneItem
 import dev.komix.core.model.UpdatePanel
+import dev.komix.core.model.UpdateProjectSettings
 import dev.komix.render.BucketMasker
 import java.time.Instant
 import kotlin.math.min
@@ -74,6 +76,9 @@ class EditorStateHolder(initialProject: ComicProject) {
 
     val page: ComicPage
         get() = project.pages.first()
+
+    val cameraTour: CameraTour
+        get() = project.settings.cameraTour ?: CameraTour.autoForPages(project.pages)
 
     var activePanelId: PanelId by mutableStateOf(initialProject.pages.first().panels.first().id)
         private set
@@ -142,6 +147,13 @@ class EditorStateHolder(initialProject: ComicProject) {
         setMode = { mode = it },
         showGuides = { showGuides = true }
     )
+
+    fun setCameraTour(tour: CameraTour) {
+        val old = project.settings
+        val updated = old.copy(cameraTour = tour)
+        if (updated == old) return
+        commitProject(UpdateProjectSettings(project.id, old, updated))
+    }
 
     fun selectPanel(panelId: PanelId) {
         require(page.panel(panelId) != null) { "Unknown panel $panelId" }
@@ -447,7 +459,11 @@ class EditorStateHolder(initialProject: ComicProject) {
     data class BubbleSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId?)
 
     private fun commit(edit: PageEdit) {
-        history.execute(EditPage(project.id, page.id, edit))
+        commitProject(EditPage(project.id, page.id, edit))
+    }
+
+    private fun commitProject(edit: dev.komix.core.model.ProjectEdit) {
+        history.execute(edit)
         project = history.current
         syncHistoryState()
     }

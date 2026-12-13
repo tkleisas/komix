@@ -65,6 +65,7 @@ fun EditorScreen(
     var showFill by remember { mutableStateOf(false) }
     var showBubble by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
+    var showTour by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableStateOf<Int?>(null) }
     var pendingPngDpi by remember { mutableIntStateOf(PageExporter.DEFAULT_DPI) }
     var pendingPdfOptions by remember { mutableStateOf(PdfExportOptions()) }
@@ -114,7 +115,8 @@ fun EditorScreen(
         ActivityResultContracts.CreateDocument("video/mp4")
     ) { uri ->
         if (uri != null) {
-            val page = editor.page
+            val project = editor.project
+            val tour = editor.cameraTour
             videoProgress = 0
             scope.launch {
                 val message = runCatching {
@@ -122,7 +124,8 @@ fun EditorScreen(
                         VideoExporter.writeMp4(
                             resolver = context.contentResolver,
                             uri = uri,
-                            page = page,
+                            project = project,
+                            tour = tour,
                             onProgress = { done, total ->
                                 videoProgress = (done * PERCENT_SCALE / total).coerceIn(0, PERCENT_SCALE)
                             }
@@ -157,6 +160,12 @@ fun EditorScreen(
                         modifier = Modifier.testTag(EditorTestTags.REDO)
                     ) {
                         Text(stringResource(R.string.redo))
+                    }
+                    TextButton(
+                        onClick = { showTour = true },
+                        modifier = Modifier.testTag(EditorTestTags.TOUR_TOOL)
+                    ) {
+                        Text(stringResource(R.string.tour_tool))
                     }
                     ExportMenu(
                         onExportPng = { dpi ->
@@ -249,6 +258,10 @@ fun EditorScreen(
 
     if (showLayers) {
         LayerDialog(editor = editor, onDismiss = { showLayers = false })
+    }
+
+    if (showTour) {
+        TourDialog(editor = editor, onDismiss = { showTour = false })
     }
 
     videoProgress?.let { percent ->

@@ -13,6 +13,8 @@ import android.media.MediaMuxer
 import android.net.Uri
 import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ComicPage
+import dev.komix.core.model.ComicProject
+import dev.komix.core.model.ProjectId
 import dev.komix.render.PageRenderView
 import dev.komix.render.PageRenderer
 import kotlin.coroutines.coroutineContext
@@ -41,11 +43,27 @@ object VideoExporter {
         tour: CameraTour = CameraTour.autoForPage(page),
         onProgress: (rendered: Int, total: Int) -> Unit = { _, _ -> }
     ) {
+        writeMp4(
+            resolver,
+            uri,
+            ComicProject(ProjectId("single-page-export"), "Export", listOf(page)),
+            tour,
+            onProgress
+        )
+    }
+
+    suspend fun writeMp4(
+        resolver: ContentResolver,
+        uri: Uri,
+        project: ComicProject,
+        tour: CameraTour,
+        onProgress: (rendered: Int, total: Int) -> Unit = { _, _ -> }
+    ) {
         val descriptor = requireNotNull(resolver.openFileDescriptor(uri, "rw")) {
             "Could not open the MP4 destination"
         }
         descriptor.use {
-            encode(it.fileDescriptor, page, tour, onProgress)
+            encode(it.fileDescriptor, project, tour, onProgress)
         }
     }
 
@@ -55,7 +73,22 @@ object VideoExporter {
         tour: CameraTour,
         onProgress: (rendered: Int, total: Int) -> Unit = { _, _ -> }
     ) {
-        val session = EncodingSession(page, tour, fileDescriptor, onProgress)
+        encode(
+            fileDescriptor,
+            ComicProject(ProjectId("single-page-export"), "Export", listOf(page)),
+            tour,
+            onProgress
+        )
+    }
+
+    suspend fun encode(
+        fileDescriptor: java.io.FileDescriptor,
+        project: ComicProject,
+        tour: CameraTour,
+        onProgress: (rendered: Int, total: Int) -> Unit = { _, _ -> }
+    ) {
+        require(project.pages.isNotEmpty()) { "Video export needs at least one page" }
+        val session = EncodingSession(project, tour, fileDescriptor, onProgress)
         try {
             session.run()
         } finally {
@@ -65,7 +98,7 @@ object VideoExporter {
 }
 
 private class EncodingSession(
-    private val page: ComicPage,
+    private val project: ComicProject,
     private val tour: CameraTour,
     private val fileDescriptor: java.io.FileDescriptor,
     private val onProgress: (Int, Int) -> Unit
@@ -148,7 +181,9 @@ private class EncodingSession(
 
     private fun renderFrame(timeMs: Int) {
         canvas.drawColor(VIDEO_BACKGROUND)
-        val focus = tour.focusAt(timeMs)
+        val frame = tour.frameAt(timeMs)
+        val page = project.pages.getOrNull(frame.pageIndex) ?: project.pages.first()
+        val focus = frame.focus
         val scale = min(width / focus.width, height / focus.height)
         val offsetX = (width - focus.width * scale) / 2f - focus.x * scale
         val offsetY = (height - focus.height * scale) / 2f - focus.y * scale

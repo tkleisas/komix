@@ -4,6 +4,8 @@ import dev.komix.app.data.SampleDocument
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
+import dev.komix.core.model.CameraKeyframe
+import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.FillShape
@@ -410,6 +412,32 @@ class EditorStateHolderTest {
         editor.undo()
         editor.selectBubbleAtScene(original.center)
         assertEquals(original, requireNotNull(editor.selectedBubbleItem()).bounds)
+    }
+
+    @Test
+    fun `camera tour is stored in project settings and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val tour = CameraTour(
+            keyframes = listOf(
+                CameraKeyframe(
+                    focus = RectPt(0f, 0f, 400f, 300f),
+                    travelMs = 0,
+                    holdMs = 400,
+                    pageIndex = 0,
+                    label = "Custom"
+                )
+            ),
+            fps = 12,
+            widthPx = 640,
+            heightPx = 360
+        )
+
+        editor.setCameraTour(tour)
+
+        assertEquals(tour, editor.project.settings.cameraTour)
+        assertEquals(tour, editor.cameraTour)
+        editor.undo()
+        assertEquals(null, editor.project.settings.cameraTour)
     }
 
     @Test

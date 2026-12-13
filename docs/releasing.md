@@ -243,13 +243,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.2.0` release adds page-scoped lettering layers, page/panel bubble scope
-selection, and in-canvas bubble moving plus tail-anchor dragging with the Select
-tool. Page layers persist cross-gutter captions and render above panel borders
-in every output. It was published by the tag workflow and installed on the test
-phone as an in-place upgrade from 1.1.0. Rich text, bundled fonts, the
-interactive tour editor, paper textures, device matrix, Greek UI, accessibility,
-and performance benchmarks remain tracked in PLAN.md.
+The `v1.3.0` release adds an interactive camera-tour editor with live preview,
+keyframe editing, per-shot easing, project persistence, and multi-page tours,
+plus multi-page MP4 export. It was published by the tag workflow and installed
+on the test phone as an in-place upgrade from 1.2.0. Drag-on-canvas shots,
+safe-area guides, 1440p/60 fps, sharing, rich text, bundled fonts, paper
+textures, device matrix, Greek UI, accessibility, and performance benchmarks
+remain tracked in PLAN.md.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

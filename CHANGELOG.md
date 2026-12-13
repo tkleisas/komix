@@ -6,6 +6,25 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-13
+
+### Added
+
+- Interactive camera-tour editor with a live frame preview, scrubber, keyframe
+  list, add-page/add-panel views, travel/hold sliders, easing, reorder, delete,
+  reset-to-auto, and save.
+- Camera tours persist in project settings, support undo/redo, and round-trip
+  through the project codec.
+- Multi-page auto tours with per-keyframe page indices, page cuts, and an outro.
+- Multi-page MP4 export through the shared compositor; instrumented test covers
+  encoding both pages.
+- Tour and playback tests (32 on-device tests total).
+
+### Notes
+
+- Dragging camera shots directly on the canvas, safe-area preview guides,
+  1440p/60 fps, and sharing remain follow-ups.
+
 ## [1.2.0] - 2026-12-13
 
 ### Added

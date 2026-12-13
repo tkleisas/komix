@@ -12,7 +12,7 @@ image, a print-oriented PDF, or a camera-driven video.
 pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection,
 project-level undo/redo, face/body/mannequin construction scaffolding, flat
 colour, bucket/lasso fills, procedural tone fills, layer visibility/lock,
-editable panel/page bubbles with in-canvas tails, silent camera-tour video,
+editable panel/page bubbles with in-canvas tails, interactive camera-tour editing and silent video export,
 print-oriented PNG/PDF export, atomic autosave, rotating backups, and portable
 `.komix` archives. Known follow-ups are tracked in [PLAN.md](PLAN.md): rich text and bundled fonts,
 an interactive tour editor, Greek UI, and large-project performance benchmarks.

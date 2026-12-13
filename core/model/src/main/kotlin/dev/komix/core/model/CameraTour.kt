@@ -10,15 +10,20 @@ data class CameraKeyframe(
     val focus: RectPt,
     val travelMs: Int = 700,
     val holdMs: Int = 1200,
-    val easing: CameraEasing = CameraEasing.SMOOTH
+    val easing: CameraEasing = CameraEasing.SMOOTH,
+    val pageIndex: Int = 0,
+    val label: String = ""
 ) {
     init {
         require(travelMs >= 0) { "Camera travel time must not be negative" }
         require(holdMs >= 0) { "Camera hold time must not be negative" }
+        require(pageIndex >= 0) { "Camera page index must not be negative" }
     }
 }
 
-/** A deterministic silent camera tour over a page or a set of page focuses. */
+data class CameraFrame(val pageIndex: Int, val focus: RectPt)
+
+/** A deterministic silent camera tour over one or more project pages. */
 data class CameraTour(
     val keyframes: List<CameraKeyframe>,
     val fps: Int = 30,
@@ -34,69 +39,116 @@ data class CameraTour(
     val durationMs: Int
         get() = keyframes.first().holdMs + keyframes.drop(1).sumOf { it.travelMs + it.holdMs }
 
-    fun focusAt(timeMs: Int): RectPt {
+    fun frameAt(timeMs: Int): CameraFrame {
         var remaining = timeMs.coerceIn(0, durationMs)
         phases().forEach { phase ->
-            if (remaining <= phase.durationMs) return phase.focusAt(remaining)
+            if (remaining <= phase.durationMs) return phase.frameAt(remaining)
             remaining -= phase.durationMs
         }
-        return keyframes.last().focus
+        val last = keyframes.last()
+        return CameraFrame(last.pageIndex, last.focus)
     }
 
+    fun focusAt(timeMs: Int): RectPt = frameAt(timeMs).focus
+
     private fun phases(): List<CameraPhase> = buildList {
-        add(CameraPhase.Hold(keyframes.first().focus, keyframes.first().holdMs))
-        var previous = keyframes.first().focus
+        val first = keyframes.first()
+        add(CameraPhase.Hold(first.pageIndex, first.focus, first.holdMs))
+        var previous = first
         keyframes.drop(1).forEach { keyframe ->
             if (keyframe.travelMs > 0) {
-                add(CameraPhase.Travel(previous, keyframe.focus, keyframe.easing, keyframe.travelMs))
+                add(
+                    CameraPhase.Travel(
+                        fromPage = previous.pageIndex,
+                        from = previous.focus,
+                        toPage = keyframe.pageIndex,
+                        to = keyframe.focus,
+                        easing = keyframe.easing,
+                        durationMs = keyframe.travelMs
+                    )
+                )
             }
             if (keyframe.holdMs > 0) {
-                add(CameraPhase.Hold(keyframe.focus, keyframe.holdMs))
+                add(CameraPhase.Hold(keyframe.pageIndex, keyframe.focus, keyframe.holdMs))
             }
-            previous = keyframe.focus
+            previous = keyframe
         }
     }.filter { it.durationMs > 0 }
 
     private sealed interface CameraPhase {
         val durationMs: Int
-        fun focusAt(elapsedMs: Int): RectPt
+        fun frameAt(elapsedMs: Int): CameraFrame
 
-        data class Hold(val focus: RectPt, override val durationMs: Int) : CameraPhase {
-            override fun focusAt(elapsedMs: Int): RectPt = focus
+        data class Hold(val pageIndex: Int, val focus: RectPt, override val durationMs: Int) : CameraPhase {
+            override fun frameAt(elapsedMs: Int): CameraFrame = CameraFrame(pageIndex, focus)
         }
 
-        data class Travel(val from: RectPt, val to: RectPt, val easing: CameraEasing, override val durationMs: Int) :
-            CameraPhase {
-            override fun focusAt(elapsedMs: Int): RectPt {
+        data class Travel(
+            val fromPage: Int,
+            val from: RectPt,
+            val toPage: Int,
+            val to: RectPt,
+            val easing: CameraEasing,
+            override val durationMs: Int
+        ) : CameraPhase {
+            override fun frameAt(elapsedMs: Int): CameraFrame {
+                if (fromPage != toPage) return CameraFrame(toPage, to)
                 val progress = elapsedMs.toFloat() / durationMs
-                return lerp(from, to, ease(progress, easing))
+                return CameraFrame(toPage, lerp(from, to, ease(progress, easing)))
             }
         }
     }
 
     companion object {
         private const val MAX_FPS = 120
-        private const val PANEL_PADDING_PT = 12f
         private const val INTRO_HOLD_MS = 800
-        private const val TRAVEL_MS = 850
+        private const val PAGE_TRAVEL_MS = 900
+        private const val PANEL_TRAVEL_MS = 850
         private const val PANEL_HOLD_MS = 1400
         private const val OUTRO_TRAVEL_MS = 950
         private const val OUTRO_HOLD_MS = 1100
+        private const val PANEL_PADDING_PT = 12f
 
-        fun autoForPage(page: ComicPage): CameraTour {
-            val pageRect = RectPt(0f, 0f, page.spec.widthPt, page.spec.heightPt)
-            val panels = page.panels.sortedBy { it.readingOrder }
+        fun autoForPage(page: ComicPage): CameraTour = autoForPages(listOf(page))
+
+        fun autoForPages(pages: List<ComicPage>): CameraTour {
+            require(pages.isNotEmpty()) { "A camera tour needs at least one page" }
             val keyframes = buildList {
-                add(CameraKeyframe(pageRect, travelMs = 0, holdMs = INTRO_HOLD_MS))
-                panels.forEach { panel ->
-                    val focus = panel.frame.expanded(PANEL_PADDING_PT).clampedTo(pageRect)
-                    add(CameraKeyframe(focus, travelMs = TRAVEL_MS, holdMs = PANEL_HOLD_MS))
+                pages.forEachIndexed { pageIndex, page ->
+                    val pageRect = RectPt(0f, 0f, page.spec.widthPt, page.spec.heightPt)
+                    add(
+                        CameraKeyframe(
+                            focus = pageRect,
+                            travelMs = if (pageIndex == 0) 0 else PAGE_TRAVEL_MS,
+                            holdMs = INTRO_HOLD_MS,
+                            pageIndex = pageIndex,
+                            label = "Page ${pageIndex + 1}"
+                        )
+                    )
+                    page.panels.sortedBy { it.readingOrder }.forEachIndexed { panelIndex, panel ->
+                        val focus = panel.frame.expanded(PANEL_PADDING_PT).clampedTo(pageRect)
+                        add(
+                            CameraKeyframe(
+                                focus = focus,
+                                travelMs = PANEL_TRAVEL_MS,
+                                holdMs = PANEL_HOLD_MS,
+                                pageIndex = pageIndex,
+                                label = "Page ${pageIndex + 1} · panel ${panelIndex + 1}"
+                            )
+                        )
+                    }
+                }
+                val lastPage = pages.lastIndex
+                val lastPageRect = pages.last().let {
+                    RectPt(0f, 0f, it.spec.widthPt, it.spec.heightPt)
                 }
                 add(
                     CameraKeyframe(
-                        pageRect,
+                        focus = lastPageRect,
                         travelMs = OUTRO_TRAVEL_MS,
-                        holdMs = OUTRO_HOLD_MS
+                        holdMs = OUTRO_HOLD_MS,
+                        pageIndex = lastPage,
+                        label = "Page ${lastPage + 1} · outro"
                     )
                 )
             }

@@ -17,7 +17,29 @@ internal data class ProjectSettingsDto(
     val defaultPageHeightPt: Float,
     val paletteArgb: List<Int> = emptyList(),
     val fontIds: List<String> = emptyList(),
-    val customPoseIds: List<String> = emptyList()
+    val customPoseIds: List<String> = emptyList(),
+    val cameraTour: CameraTourDto? = null
+)
+
+@Serializable
+internal data class CameraTourDto(
+    val keyframes: List<CameraKeyframeDto>,
+    val fps: Int = 30,
+    val widthPx: Int = 1920,
+    val heightPx: Int = 1080
+)
+
+@Serializable
+internal data class CameraKeyframeDto(
+    val x: Float,
+    val y: Float,
+    val width: Float,
+    val height: Float,
+    val travelMs: Int,
+    val holdMs: Int,
+    val easing: String = "SMOOTH",
+    val pageIndex: Int = 0,
+    val label: String = ""
 )
 
 @Serializable

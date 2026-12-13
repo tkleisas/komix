@@ -430,6 +430,28 @@ class EditorScreenTest {
     }
 
     @Test
+    fun tourEditorAddsAKeyframeAndSaves() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.TOUR_TOOL).performClick()
+        compose.onNodeWithTag(EditorTestTags.TOUR_ADD_PAGE).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.TOUR_SAVE).performClick()
+        compose.runOnIdle {
+            assertTrue(editor.project.settings.cameraTour != null)
+        }
+    }
+
+    @Test
     fun layersDialogTogglesVisibility() {
         val editor = EditorStateHolder(SampleDocument.create())
         val colourLayer = requireNotNull(editor.activePanel?.scene?.layerOfKind(LayerKind.COLOUR))

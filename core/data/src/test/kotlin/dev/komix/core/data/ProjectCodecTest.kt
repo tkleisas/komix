@@ -5,6 +5,9 @@ import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
 import dev.komix.core.model.BubbleTail
 import dev.komix.core.model.BubbleTailStyle
+import dev.komix.core.model.CameraEasing
+import dev.komix.core.model.CameraKeyframe
+import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
@@ -144,14 +147,36 @@ class ProjectCodecTest {
                     pageLayers = pageLayers()
                 )
             ),
-            settings = ProjectSettings(
-                defaultPageSpec = PageSpec.USComicTrim,
-                paletteArgb = listOf(0xFF112233.toInt(), 0xFFAABBCC.toInt()),
-                fontIds = listOf("lettering-main"),
-                customPoseIds = listOf("hero")
-            )
+            settings = settings()
         )
     }
+
+    private fun settings(): ProjectSettings = ProjectSettings(
+        defaultPageSpec = PageSpec.USComicTrim,
+        paletteArgb = listOf(0xFF112233.toInt(), 0xFFAABBCC.toInt()),
+        fontIds = listOf("lettering-main"),
+        customPoseIds = listOf("hero"),
+        cameraTour = CameraTour(
+            keyframes = listOf(
+                CameraKeyframe(
+                    focus = RectPt(0f, 0f, 595f, 842f),
+                    travelMs = 0,
+                    holdMs = 500,
+                    label = "Page 1"
+                ),
+                CameraKeyframe(
+                    focus = RectPt(36f, 36f, 523f, 370f),
+                    travelMs = 800,
+                    holdMs = 1200,
+                    easing = CameraEasing.LINEAR,
+                    label = "Panel 1"
+                )
+            ),
+            fps = 24,
+            widthPx = 1280,
+            heightPx = 720
+        )
+    )
 
     private fun pageLayers(): List<SceneLayer> = listOf(
         SceneLayer(

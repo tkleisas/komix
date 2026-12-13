@@ -25,6 +25,27 @@ class CameraTourTest {
     }
 
     @Test
+    fun `multi-page auto tour cuts to the next page and ends there`() {
+        val first = testPage()
+        val secondPanel = first.panels.first().copy(id = PanelId("panel-2"), z = 1)
+        val second = first.copy(
+            id = PageId("page-2"),
+            position = 1,
+            panels = listOf(secondPanel)
+        )
+
+        val tour = CameraTour.autoForPages(listOf(first, second))
+
+        assertEquals(5, tour.keyframes.size)
+        assertEquals(3, tour.keyframes.count { it.pageIndex == 1 })
+        assertEquals(1, tour.frameAt(tour.durationMs).pageIndex)
+        val pageTwoStart = 800 + 850 + 1400 + 1
+        val cut = tour.frameAt(pageTwoStart)
+        assertEquals(1, cut.pageIndex)
+        assertEquals(0f, cut.focus.x)
+    }
+
+    @Test
     fun `linear interpolation reaches the midpoint between focuses`() {
         val tour = CameraTour(
             keyframes = listOf(

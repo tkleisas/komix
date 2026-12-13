@@ -8,7 +8,8 @@ data class ProjectSettings(
     val defaultPageSpec: PageSpec = PageSpec.A4Portrait,
     val paletteArgb: List<Int> = emptyList(),
     val fontIds: List<String> = emptyList(),
-    val customPoseIds: List<String> = emptyList()
+    val customPoseIds: List<String> = emptyList(),
+    val cameraTour: CameraTour? = null
 )
 
 data class ComicProject(

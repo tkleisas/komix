@@ -267,15 +267,21 @@ Target: delivered incrementally.
   `MediaMuxer`, with progress reporting and cancellation checks.
 - [x] Export uses the shared page compositor and excludes guides and selections.
 - [x] MP4 export option in the Export menu with a progress dialog.
-- [ ] Interactive tour editor with draggable shots, keyframes, and per-shot
-  easing.
-- [ ] Page-level preview with safe-area guides and multiple pages.
+- [x] Interactive tour editor with a live frame preview, keyframe list,
+  add-page/add-panel views, travel/hold sliders, linear/smooth easing, reorder,
+  delete, reset-to-auto, and save-to-project.
+- [x] Tour persistence in project settings with undo/redo and codec round-trip.
+- [x] Multi-page auto tours: page intro, panel focuses, page cuts, and an outro;
+  multi-page MP4 export covered by an instrumented test.
+- [x] Page-level preview at the selected tour time, with guides excluded.
+- [ ] Safe-area guides in the preview and drag-on-canvas shot adjustment.
 - [ ] 1440p/60 fps options, sharing, and an on-device golden-frame test.
 
-Acceptance: export the auto-tour for a page, verify the H.264 1920×1080 30 fps
-MP4, panning/holds, guide exclusion, and on-device encoding. Verified by
-keyframe unit tests, an MP4 encoding instrumented test, and a manual export
-frame check. Multi-page tours and the interactive editor remain follow-ups.
+Acceptance: open the tour editor, preview the auto tour, add page/panel
+keyframes, change travel/hold/easing, reorder/delete, save, and export a
+multi-page 1920×1080 30 fps MP4. Verified by keyframe/multi-page unit tests,
+multi-page MP4 encoding, and 32 on-device tests. Safe-area guides, drag-on-canvas
+shots, 1440p/60 fps, and sharing remain follow-ups.
 
 ### 0.6.0 — construction depth
 
