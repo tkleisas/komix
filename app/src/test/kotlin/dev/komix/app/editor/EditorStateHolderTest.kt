@@ -1,6 +1,7 @@
 package dev.komix.app.editor
 
 import dev.komix.app.data.SampleDocument
+import dev.komix.core.model.BorderStyle
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
@@ -607,6 +608,48 @@ class EditorStateHolderTest {
         assertTrue(updated.scene.layer(ink.id)!!.z < originalInkZ)
         editor.undo()
         assertEquals(originalInkZ, requireNotNull(editor.activePanel).scene.layer(ink.id)!!.z)
+    }
+
+    @Test
+    fun `adding a scene layer appends it and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val before = requireNotNull(editor.activePanel).scene.layers.size
+
+        editor.panels.addLayer(LayerKind.SKETCH, "Sketch")
+
+        val added = requireNotNull(editor.activePanel).scene.layers
+        assertEquals(before + 1, added.size)
+        val sketch = added.last()
+        assertEquals(LayerKind.SKETCH, sketch.kind)
+        assertEquals("Sketch", sketch.name)
+        editor.undo()
+        assertEquals(before, requireNotNull(editor.activePanel).scene.layers.size)
+    }
+
+    @Test
+    fun `panel border style changes and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        assertEquals(BorderStyle.LINE, requireNotNull(editor.activePanel).border.style)
+
+        editor.panels.setPanelBorder(BorderStyle.DOUBLE)
+
+        assertEquals(BorderStyle.DOUBLE, requireNotNull(editor.activePanel).border.style)
+        editor.undo()
+        assertEquals(BorderStyle.LINE, requireNotNull(editor.activePanel).border.style)
+    }
+
+    @Test
+    fun `reading order moves a panel earlier or later and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val first = editor.page.panels.sortedBy { it.readingOrder }.first().id
+        val before = editor.page.panels.sortedBy { it.readingOrder }.map { it.id }
+
+        editor.panels.movePanelReadingOrder(first, 1)
+
+        val moved = editor.page.panels.sortedBy { it.readingOrder }.map { it.id }
+        assertEquals(before.reversed(), moved)
+        editor.undo()
+        assertEquals(before, editor.page.panels.sortedBy { it.readingOrder }.map { it.id })
     }
 
     @Test

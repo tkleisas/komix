@@ -805,3 +805,11 @@ selection bounding-box centre, then the stroke bounds are recomputed from the
 transformed points. A cross-panel move maps each point through
 `source.sceneToPage` and `target.pageToScene`, so the ink keeps its page
 position while the target panel's camera remaps its scene coordinates.
+
+
+## Panel order and borders
+
+`ComicPage` requires unique panel ids, z-indices, and reading orders. Reading
+order controls swap the two adjacent values through `ReplacePagePanels`, which
+keeps the whole page valid and undoable. Scene layers are appended with the
+next z-index; their ids are generated independently of panel ids.

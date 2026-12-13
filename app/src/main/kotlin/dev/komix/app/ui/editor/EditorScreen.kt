@@ -79,6 +79,7 @@ fun EditorScreen(
     var showLayers by remember { mutableStateOf(false) }
     var showTour by remember { mutableStateOf(false) }
     var showLayout by remember { mutableStateOf(false) }
+    var showPanelSettings by remember { mutableStateOf(false) }
     var showSelectionTransform by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableStateOf<Int?>(null) }
@@ -299,6 +300,7 @@ fun EditorScreen(
                     onEditBubble = { showBubbleText = true },
                     onOpenLayers = { showLayers = true },
                     onOpenLayout = { showLayout = true },
+                    onOpenPanelSettings = { showPanelSettings = true },
                     onOpenSelectionTransform = { showSelectionTransform = true }
                 )
             } else {
@@ -386,6 +388,10 @@ fun EditorScreen(
 
     if (showLayout) {
         LayoutDialog(editor = editor, onDismiss = { showLayout = false })
+    }
+
+    if (showPanelSettings) {
+        PanelSettingsDialog(editor = editor, onDismiss = { showPanelSettings = false })
     }
 
     if (showSelectionTransform) {

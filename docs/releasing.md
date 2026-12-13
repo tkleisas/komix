@@ -243,13 +243,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.15.0` release adds lasso rotation and cross-panel selection moving. It
-was published by the tag workflow and installed on the connected Lenovo tablet
-as an in-place upgrade from 1.14.0. Remaining backlog: SQLDelight persistence,
-layer creation UI, hand/foot templates, scaffold lock/cache,
-coverage/architecture gates, real-device ink latency benchmark, SAF backup
-directory, crash-recovery matrix, PDF margin controls, and a wider device
-matrix.
+The `v1.16.0` release adds scene layer creation and a panel settings dialog for
+border styles and reading order. It was published by the tag workflow and
+installed on the connected Lenovo tablet as an in-place upgrade from 1.15.0.
+Remaining backlog: SQLDelight persistence, hand/foot templates, scaffold
+lock/cache, coverage/architecture gates, real-device ink latency benchmark, SAF
+backup directory, crash-recovery matrix, PDF margin controls, and a wider
+device matrix.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

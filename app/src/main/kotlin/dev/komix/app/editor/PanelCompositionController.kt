@@ -2,6 +2,7 @@ package dev.komix.app.editor
 
 import dev.komix.core.model.AddPanel
 import dev.komix.core.model.AddSceneItem
+import dev.komix.core.model.BorderStyle
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
 import dev.komix.core.model.BubbleTail
@@ -50,6 +51,7 @@ class PanelCompositionController(
     private var nextGuideId = 0
     private var nextFillId = 0
     private var nextBubbleId = 0
+    private var nextLayerId = 0
 
     fun addPanel() {
         val currentPage = page()
@@ -208,6 +210,49 @@ class PanelCompositionController(
         commit(UpdatePanel(page().id, panel, panel.copy(scene = panel.scene.copy(layers = updated))))
     }
 
+    fun addLayer(kind: LayerKind, name: String = defaultLayerName(kind)) {
+        val panel = activePanel() ?: return
+        val id = LayerId("layer-${nextLayerId++}")
+        val layer = SceneLayer(
+            id = id,
+            name = name,
+            kind = kind,
+            z = (panel.scene.layers.maxOfOrNull { it.z } ?: -1) + 1,
+            exportable = kind != LayerKind.GUIDES
+        )
+        commit(
+            UpdatePanel(
+                page().id,
+                panel,
+                panel.copy(scene = panel.scene.copy(layers = panel.scene.layers + layer))
+            )
+        )
+    }
+
+    fun setPanelBorder(style: BorderStyle) {
+        val panel = activePanel() ?: return
+        if (panel.border.style == style) return
+        updatePanel(panel) { it.copy(border = it.border.copy(style = style)) }
+    }
+
+    fun movePanelReadingOrder(panelId: PanelId, direction: Int) {
+        val currentPage = page()
+        val ordered = currentPage.panels.sortedBy { it.readingOrder }
+        val index = ordered.indexOfFirst { it.id == panelId }
+        val target = index + direction
+        if (index < 0 || target !in ordered.indices) return
+        val moving = ordered[index]
+        val swapped = ordered[target]
+        val updated = currentPage.panels.map { panel ->
+            when (panel.id) {
+                moving.id -> panel.copy(readingOrder = swapped.readingOrder)
+                swapped.id -> panel.copy(readingOrder = moving.readingOrder)
+                else -> panel
+            }
+        }
+        commit(ReplacePagePanels(currentPage.id, currentPage.panels, updated))
+    }
+
     fun applyLayout(preset: PageLayoutPreset, marginPt: Float, gutterPt: Float) {
         val currentPage = page()
         val frames = PageLayoutPresets.frames(currentPage.spec, preset, marginPt, gutterPt)
@@ -309,6 +354,15 @@ class PanelCompositionController(
             candidate = ItemId("$prefix-${next()}")
         } while (layer.items.any { it.id == candidate })
         return candidate
+    }
+
+    private fun defaultLayerName(kind: LayerKind): String = when (kind) {
+        LayerKind.GUIDES -> "Construction"
+        LayerKind.SKETCH -> "Sketch"
+        LayerKind.COLOUR -> "Colour"
+        LayerKind.TONE -> "Tone"
+        LayerKind.INK -> "Ink"
+        LayerKind.LETTERING -> "Lettering"
     }
 
     private fun defaultLayers(suffix: String): List<SceneLayer> = listOf(

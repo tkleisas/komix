@@ -28,6 +28,7 @@ import dev.komix.app.editor.EditorTool
 import dev.komix.app.ink.InkAdapter
 import dev.komix.app.settings.AppSettings
 import dev.komix.app.ui.theme.KomixTheme
+import dev.komix.core.model.BorderStyle
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
@@ -616,6 +617,55 @@ class EditorScreenTest {
                 .filterIsInstance<dev.komix.core.model.BubbleBlock>()
                 .single()
             assertEquals("Edited", bubble.text)
+        }
+    }
+
+    @Test
+    fun layersDialogAddsASketchLayer() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val before = requireNotNull(editor.activePanel).scene.layers.size
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.LAYERS).performClick()
+        compose.onNodeWithTag(EditorTestTags.LAYER_ADD).performClick()
+        compose.onNodeWithTag(EditorTestTags.layerKind(LayerKind.SKETCH.name)).performClick()
+        compose.runOnIdle {
+            val layers = requireNotNull(editor.activePanel).scene.layers
+            assertEquals(before + 1, layers.size)
+            assertEquals(LayerKind.SKETCH, layers.last().kind)
+        }
+    }
+
+    @Test
+    fun panelSettingsChangesBorderAndReadingOrder() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val first = editor.page.panels.sortedBy { it.readingOrder }.first().id
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.PANEL_SETTINGS).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.borderStyle(BorderStyle.DOUBLE.name)).performClick()
+        compose.onNodeWithTag(EditorTestTags.panelOrderDown(first.value)).performClick()
+        compose.runOnIdle {
+            assertEquals(BorderStyle.DOUBLE, requireNotNull(editor.activePanel).border.style)
+            assertEquals(first, editor.page.panels.sortedBy { it.readingOrder }.last().id)
         }
     }
 

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material.icons.outlined.ViewList
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -93,6 +94,7 @@ fun FloatingToolPalette(
     onEditBubble: () -> Unit,
     onOpenLayers: () -> Unit,
     onOpenLayout: () -> Unit,
+    onOpenPanelSettings: () -> Unit,
     onOpenSelectionTransform: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -144,6 +146,7 @@ fun FloatingToolPalette(
                     onEditBubble = onEditBubble,
                     onOpenLayers = onOpenLayers,
                     onOpenLayout = onOpenLayout,
+                    onOpenPanelSettings = onOpenPanelSettings,
                     onOpenSelectionTransform = onOpenSelectionTransform,
                     maxHeight = maxHeightDp,
                     dragModifier = Modifier.paletteDrag(
@@ -226,6 +229,7 @@ private fun ExpandedPalette(
     onEditBubble: () -> Unit,
     onOpenLayers: () -> Unit,
     onOpenLayout: () -> Unit,
+    onOpenPanelSettings: () -> Unit,
     onOpenSelectionTransform: () -> Unit,
     maxHeight: androidx.compose.ui.unit.Dp,
     dragModifier: Modifier
@@ -435,6 +439,12 @@ private fun ExpandedPalette(
                 editor.traceMode
             )
             PaletteIcon(Icons.Outlined.Layers, R.string.layers, onOpenLayers, EditorTestTags.PALETTE_LAYERS)
+            PaletteIcon(
+                Icons.Outlined.ViewList,
+                R.string.panel_settings,
+                onOpenPanelSettings,
+                EditorTestTags.PANEL_SETTINGS
+            )
             PaletteIcon(Icons.Outlined.Dashboard, R.string.layout_tool, onOpenLayout, EditorTestTags.LAYOUT_TOOL)
         }
     }

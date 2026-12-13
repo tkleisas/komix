@@ -420,4 +420,4 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-50 connected tests on the Lenovo tablet.
+52 connected tests on the Lenovo tablet.

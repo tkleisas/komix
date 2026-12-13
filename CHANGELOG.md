@@ -6,6 +6,24 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-13
+
+### Added
+
+- Scene layer creation from the Layers dialog with a labelled menu for all
+  layer kinds.
+- Panel settings dialog with border-style selection (none, line, double) and
+  reading-order controls that move panels earlier or later.
+- Layer creation, panel border, and reading-order UI tests (52 on-device tests
+  total).
+
+### Notes
+
+- Remaining backlog: SQLDelight persistence, hand/foot templates, scaffold
+  lock/cache, coverage/architecture gates, real-device ink latency benchmark,
+  SAF backup directory, crash-recovery matrix, PDF margin controls, and a wider
+  device matrix.
+
 ## [1.15.0] - 2026-12-13
 
 ### Added

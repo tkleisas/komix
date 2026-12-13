@@ -189,3 +189,16 @@ centre; ±90° buttons provide quick quarter turns. The dialog also lists the
 other panels: **Panel N** moves the selected strokes into that panel's ink
 layer, preserving their page position while remapping scene coordinates. The
 rotation and move are undoable.
+
+
+## Layer creation and panel settings
+
+The Layers dialog adds scene layers from a labelled menu covering construction,
+sketch, colour, tone, ink, and lettering. New layers are appended above the
+existing stack, become undoable immediately, and then support the existing
+reorder, visibility, and lock controls.
+
+The palette **Panels** action opens panel settings. It switches the active
+panel border between none, line, and double, and lists panels in reading order
+with earlier/later controls. Both changes are undoable and the panel selector
+reflects the new order.

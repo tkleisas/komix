@@ -1,5 +1,6 @@
 package dev.komix.app.ui.editor
 
+@Suppress("TooManyFunctions") // Flat list of test tag helpers.
 object EditorTestTags {
     const val PAGE_CANVAS = "page-canvas"
     const val SCENE_CANVAS = "scene-canvas"
@@ -62,6 +63,9 @@ object EditorTestTags {
     const val FILL_LASSO = "fill-lasso"
     const val LAYERS = "layers"
     const val PALETTE_LAYERS = "palette-layers"
+    const val LAYER_ADD = "layer-add"
+    const val PANEL_SETTINGS = "panel-settings"
+    const val PANEL_SETTINGS_MENU = "panel-settings-menu"
     const val LAYOUT_TOOL = "layout-tool"
     const val LAYOUT_APPLY = "layout-apply"
     const val LAYOUT_MARGIN = "layout-margin"
@@ -105,4 +109,12 @@ object EditorTestTags {
     fun layoutPreset(name: String): String = "layout-preset-$name"
 
     fun selectionMoveTo(panelId: String): String = "selection-move-$panelId"
+
+    fun layerKind(kind: String): String = "layer-kind-$kind"
+
+    fun borderStyle(style: String): String = "border-style-$style"
+
+    fun panelOrderUp(panelId: String): String = "panel-order-up-$panelId"
+
+    fun panelOrderDown(panelId: String): String = "panel-order-down-$panelId"
 }
