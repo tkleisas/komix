@@ -447,10 +447,23 @@ class EditorScreenTest {
             }
         }
         compose.onNodeWithTag(EditorTestTags.TOUR_TOOL).performClick()
+        compose.onNodeWithTag("${EditorTestTags.TOUR_KEYFRAME}-1").performClick()
+        val initial = editor.cameraTour.keyframes[1].focus
+        compose.onNodeWithTag(EditorTestTags.TOUR_PREVIEW).performTouchInput {
+            down(center)
+            moveTo(center + Offset(40f, 0f))
+            up()
+        }
+        compose.onNodeWithTag(EditorTestTags.TOUR_1440P).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.TOUR_FPS_60).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.TOUR_ADD_PAGE).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.TOUR_SAVE).performClick()
         compose.runOnIdle {
-            assertTrue(editor.project.settings.cameraTour != null)
+            val tour = requireNotNull(editor.project.settings.cameraTour)
+            assertEquals(2560, tour.widthPx)
+            assertEquals(1440, tour.heightPx)
+            assertEquals(60, tour.fps)
+            assertTrue(tour.keyframes[1].focus != initial)
         }
     }
 

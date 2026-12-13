@@ -274,14 +274,18 @@ Target: delivered incrementally.
 - [x] Multi-page auto tours: page intro, panel focuses, page cuts, and an outro;
   multi-page MP4 export covered by an instrumented test.
 - [x] Page-level preview at the selected tour time, with guides excluded.
-- [ ] Safe-area guides in the preview and drag-on-canvas shot adjustment.
-- [ ] 1440p/60 fps options, sharing, and an on-device golden-frame test.
+- [x] Safe-area guides in the tour preview.
+- [x] Drag-on-canvas shot adjustment: dragging the preview pans the selected
+  shot focus, clamped to the page.
+- [x] 1440p/60 fps output options in the tour editor; MP4 export uses the chosen
+  size and frame rate.
+- [ ] Sharing and an on-device golden-frame comparison.
 
 Acceptance: open the tour editor, preview the auto tour, add page/panel
 keyframes, change travel/hold/easing, reorder/delete, save, and export a
 multi-page 1920×1080 30 fps MP4. Verified by keyframe/multi-page unit tests,
-multi-page MP4 encoding, and 32 on-device tests. Safe-area guides, drag-on-canvas
-shots, 1440p/60 fps, and sharing remain follow-ups.
+multi-page MP4 encoding, and 38 on-device tests. Sharing and a golden-frame
+comparison remain follow-ups.
 
 ### 0.6.0 — construction depth
 

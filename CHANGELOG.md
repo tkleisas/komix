@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-13
+
+### Added
+
+- Drag-on-canvas shot adjustment in the tour preview; dragging pans the
+  selected keyframe focus and clamps it inside the page.
+- Safe-area guide overlay in the tour preview with a toggle.
+- 1440p and 60 fps output options in the tour editor; MP4 export uses the
+  selected resolution and frame rate.
+- Model and UI tests for shot dragging, resolution/fps persistence, and
+  safe-area controls (38 on-device tests total).
+
+### Notes
+
+- Sharing and an on-device golden-frame comparison remain follow-ups.
+
 ## [1.6.0] - 2026-12-13
 
 ### Added

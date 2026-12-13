@@ -44,6 +44,13 @@
     <string name="tour_page">Page %1$d</string>
     <string name="tour_panel">Panel %1$d</string>
     <string name="tour_time">%1$.1f s / %2$.1f s</string>
+    <string name="tour_safe_area">Safe area</string>
+    <string name="tour_output">Output</string>
+    <string name="tour_1080p">1080p</string>
+    <string name="tour_1440p">1440p</string>
+    <string name="tour_fps_30">30 fps</string>
+    <string name="tour_fps_60">60 fps</string>
+    <string name="tour_drag_hint">Drag the preview to pan the selected shot.</string>
     <string name="export_png_done">PNG exported</string>
     <string name="export_pdf_done">PDF exported</string>
     <string name="export_video_done">Silent camera tour exported</string>

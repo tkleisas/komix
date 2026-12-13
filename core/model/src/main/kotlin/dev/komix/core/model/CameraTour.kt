@@ -23,6 +23,15 @@ data class CameraKeyframe(
 
 data class CameraFrame(val pageIndex: Int, val focus: RectPt)
 
+/** Moves a shot focus by a page-space delta, clamped inside [pageBounds]. */
+fun CameraKeyframe.shiftedFocus(dxPt: Float, dyPt: Float, pageBounds: RectPt): CameraKeyframe {
+    val width = focus.width.coerceAtMost(pageBounds.width)
+    val height = focus.height.coerceAtMost(pageBounds.height)
+    val x = (focus.x + dxPt).coerceIn(pageBounds.x, pageBounds.right - width)
+    val y = (focus.y + dyPt).coerceIn(pageBounds.y, pageBounds.bottom - height)
+    return copy(focus = RectPt(x, y, width, height))
+}
+
 /** A deterministic silent camera tour over one or more project pages. */
 data class CameraTour(
     val keyframes: List<CameraKeyframe>,

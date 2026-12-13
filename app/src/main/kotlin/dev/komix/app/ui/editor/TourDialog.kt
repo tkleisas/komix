@@ -5,6 +5,7 @@ package dev.komix.app.ui.editor
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,8 +32,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -46,6 +51,7 @@ import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.Panel
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.shiftedFocus
 import dev.komix.render.PageRenderView
 import dev.komix.render.PageRenderer
 import kotlin.math.min
@@ -58,6 +64,15 @@ private const val PANEL_PADDING_PT = 12f
 private const val PREVIEW_HEIGHT_DP = 110
 private const val PREVIEW_BACKGROUND = 0xFF202020.toInt()
 private const val KEYFRAME_SELECTED_ALPHA = 0.12f
+private const val SAFE_AREA_FRACTION = 0.05f
+private const val SAFE_AREA_STROKE_DP = 1.5f
+private const val WIDTH_1080P = 1920
+private const val HEIGHT_1080P = 1080
+private const val WIDTH_1440P = 2560
+private const val HEIGHT_1440P = 1440
+private const val FPS_30 = 30
+private const val FPS_60 = 60
+private val PreviewSafeArea = Color(0xFFFFC107)
 
 @Composable
 fun TourDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
@@ -67,6 +82,7 @@ fun TourDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
     var previewMs by remember { mutableFloatStateOf(0f) }
     var addPageIndex by remember { mutableIntStateOf(0) }
     var addPanelIndex by remember { mutableIntStateOf(0) }
+    var safeArea by remember { mutableStateOf(true) }
     val selectedIndex = selected.coerceIn(0, draft.keyframes.lastIndex)
 
     Dialog(
@@ -93,7 +109,33 @@ fun TourDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        TourPreview(pages = pages, tour = draft, timeMs = previewMs.toInt())
+                        TourPreview(
+                            pages = pages,
+                            tour = draft,
+                            timeMs = previewMs.toInt(),
+                            safeArea = safeArea,
+                            onFocusDrag = { dx, dy ->
+                                val page = pages.getOrNull(draft.keyframes[selectedIndex].pageIndex)
+                                    ?: pages.first()
+                                val shifted = draft.keyframes[selectedIndex]
+                                    .shiftedFocus(dx, dy, pageRect(page))
+                                draft = draft.copy(
+                                    keyframes = draft.keyframes.toMutableList().also {
+                                        it[selectedIndex] = shifted
+                                    }
+                                )
+                            }
+                        )
+                        Text(
+                            text = stringResource(R.string.tour_drag_hint),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        FilterChip(
+                            selected = safeArea,
+                            onClick = { safeArea = !safeArea },
+                            label = { Text(stringResource(R.string.tour_safe_area)) },
+                            modifier = Modifier.testTag(EditorTestTags.TOUR_SAFE_AREA)
+                        )
                         Text(
                             stringResource(
                                 R.string.tour_time,
@@ -120,6 +162,7 @@ fun TourDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        OutputControls(tour = draft, onChange = { draft = it })
                         KeyframeEditor(
                             keyframe = draft.keyframes[selectedIndex],
                             onEdit = { edited ->
@@ -228,7 +271,13 @@ fun TourDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun TourPreview(pages: List<ComicPage>, tour: CameraTour, timeMs: Int) {
+private fun TourPreview(
+    pages: List<ComicPage>,
+    tour: CameraTour,
+    timeMs: Int,
+    safeArea: Boolean,
+    onFocusDrag: (Float, Float) -> Unit
+) {
     val frame = tour.frameAt(timeMs)
     val page = pages.getOrNull(frame.pageIndex) ?: pages.first()
     BoxWithConstraints(
@@ -239,9 +288,20 @@ private fun TourPreview(pages: List<ComicPage>, tour: CameraTour, timeMs: Int) {
     ) {
         val widthPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
         val heightPx = constraints.maxHeight.toFloat().coerceAtLeast(1f)
-        Canvas(modifier = Modifier.fillMaxWidth().height(PREVIEW_HEIGHT_DP.dp)) {
-            val focus = frame.focus
-            val scale = min(widthPx / focus.width, heightPx / focus.height)
+        val focus = frame.focus
+        val scale = min(widthPx / focus.width, heightPx / focus.height).coerceAtLeast(0.001f)
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(PREVIEW_HEIGHT_DP.dp)
+                .testTag(EditorTestTags.TOUR_PREVIEW)
+                .pointerInput(tour, timeMs, scale) {
+                    detectDragGestures { change, drag ->
+                        change.consume()
+                        onFocusDrag(-drag.x / scale, -drag.y / scale)
+                    }
+                }
+        ) {
             val offsetX = (widthPx - focus.width * scale) / 2f - focus.x * scale
             val offsetY = (heightPx - focus.height * scale) / 2f - focus.y * scale
             PageRenderer.draw(
@@ -254,7 +314,54 @@ private fun TourPreview(pages: List<ComicPage>, tour: CameraTour, timeMs: Int) {
                     showGuides = false
                 )
             )
+            if (safeArea) {
+                val inset = min(widthPx, heightPx) * SAFE_AREA_FRACTION
+                drawRect(
+                    color = PreviewSafeArea,
+                    topLeft = Offset(inset, inset),
+                    size = Size(widthPx - inset * 2, heightPx - inset * 2),
+                    style = Stroke(
+                        width = SAFE_AREA_STROKE_DP * density,
+                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                            floatArrayOf(6f * density, 4f * density)
+                        )
+                    )
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun OutputControls(tour: CameraTour, onChange: (CameraTour) -> Unit) {
+    Text(stringResource(R.string.tour_output))
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(
+            selected = tour.widthPx == WIDTH_1080P,
+            onClick = { onChange(tour.copy(widthPx = WIDTH_1080P, heightPx = HEIGHT_1080P)) },
+            label = { Text(stringResource(R.string.tour_1080p)) },
+            modifier = Modifier.testTag(EditorTestTags.TOUR_1080P)
+        )
+        FilterChip(
+            selected = tour.widthPx == WIDTH_1440P,
+            onClick = { onChange(tour.copy(widthPx = WIDTH_1440P, heightPx = HEIGHT_1440P)) },
+            label = { Text(stringResource(R.string.tour_1440p)) },
+            modifier = Modifier.testTag(EditorTestTags.TOUR_1440P)
+        )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilterChip(
+            selected = tour.fps == FPS_30,
+            onClick = { onChange(tour.copy(fps = FPS_30)) },
+            label = { Text(stringResource(R.string.tour_fps_30)) },
+            modifier = Modifier.testTag(EditorTestTags.TOUR_FPS_30)
+        )
+        FilterChip(
+            selected = tour.fps == FPS_60,
+            onClick = { onChange(tour.copy(fps = FPS_60)) },
+            label = { Text(stringResource(R.string.tour_fps_60)) },
+            modifier = Modifier.testTag(EditorTestTags.TOUR_FPS_60)
+        )
     }
 }
 
@@ -273,6 +380,7 @@ private fun KeyframePicker(keyframes: List<CameraKeyframe>, selected: Int, onSel
                         )
                     )
                     .clickable { onSelect(index) }
+                    .testTag("${EditorTestTags.TOUR_KEYFRAME}-$index")
                     .padding(horizontal = 6.dp, vertical = 4.dp)
             )
         }

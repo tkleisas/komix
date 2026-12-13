@@ -13,7 +13,8 @@ Page → Panel → Scene**, with an optional cover page per book. The app includ
 paper grain/fibre/canvas textures, Greek UI resources, accessibility labels,
 200-panel/1,000-item performance benchmarks, ten mannequin poses, anatomy and
 perspective construction aids, custom poses, planar heads, and an immersive
-full-screen focus mode for drawing. The app has independent panel scenes,
+full-screen focus mode for drawing, and drag-adjustable camera shots with
+safe-area guides and 1080p/1440p 30/60 fps video options. The app has independent panel scenes,
 pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection,
 project-level undo/redo, face/body/mannequin construction scaffolding with planar heads and custom poses, flat
 colour, bucket/lasso fills, procedural tone fills, layer visibility/lock,

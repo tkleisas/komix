@@ -67,6 +67,20 @@ class CameraTourTest {
     }
 
     @Test
+    fun `dragging a shot focus is clamped inside the page`() {
+        val page = RectPt(0f, 0f, 500f, 400f)
+        val shot = CameraKeyframe(focus = RectPt(100f, 100f, 200f, 150f))
+
+        val moved = shot.shiftedFocus(40f, -30f, page)
+        assertEquals(RectPt(140f, 70f, 200f, 150f), moved.focus)
+
+        val clamped = shot.shiftedFocus(-500f, 900f, page)
+        assertEquals(0f, clamped.focus.x)
+        assertEquals(250f, clamped.focus.y)
+        assertEquals(2560f, CameraTour(listOf(shot), fps = 60, widthPx = 2560, heightPx = 1440).widthPx.toFloat())
+    }
+
+    @Test
     fun `tour rejects empty and invalid keyframes`() {
         assertFailsWith<IllegalArgumentException> { CameraTour(emptyList()) }
         assertFailsWith<IllegalArgumentException> {
