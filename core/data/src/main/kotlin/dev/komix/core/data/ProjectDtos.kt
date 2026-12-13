@@ -29,7 +29,8 @@ internal data class PageDto(
     val heightPt: Float,
     val background: PageBackgroundDto,
     val notes: String = "",
-    val panels: List<PanelDto> = emptyList()
+    val panels: List<PanelDto> = emptyList(),
+    val pageLayers: List<LayerDto> = emptyList()
 )
 
 @Serializable

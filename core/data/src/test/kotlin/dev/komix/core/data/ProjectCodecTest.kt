@@ -140,7 +140,8 @@ class ProjectCodecTest {
                     projectId = projectId,
                     position = 0,
                     spec = PageSpec.A4Portrait,
-                    panels = listOf(firstPanel, secondPanel, thirdPanel, fourthPanel)
+                    panels = listOf(firstPanel, secondPanel, thirdPanel, fourthPanel),
+                    pageLayers = pageLayers()
                 )
             ),
             settings = ProjectSettings(
@@ -151,6 +152,25 @@ class ProjectCodecTest {
             )
         )
     }
+
+    private fun pageLayers(): List<SceneLayer> = listOf(
+        SceneLayer(
+            id = LayerId("page-lettering"),
+            name = "Page lettering",
+            kind = LayerKind.LETTERING,
+            z = 0,
+            items = listOf(
+                BubbleBlock(
+                    id = ItemId("page-caption"),
+                    z = 0,
+                    bounds = RectPt(40f, 700f, 300f, 60f),
+                    kind = BubbleKind.CAPTION,
+                    text = "Meanwhile...",
+                    tail = null
+                )
+            )
+        )
+    )
 
     private fun panel(id: PanelId, position: Int, scaffold: ScaffoldSpec): Panel {
         val frame = RectPt(10f, 10f + position * 100f, 200f, 90f)

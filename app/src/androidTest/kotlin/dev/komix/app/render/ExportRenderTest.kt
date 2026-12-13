@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import dev.komix.app.data.SampleDocument
 import dev.komix.app.export.PageExporter
+import dev.komix.core.model.BubbleBlock
+import dev.komix.core.model.BubbleKind
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ItemId
@@ -90,6 +92,38 @@ class ExportRenderTest {
                 if (bitmap.getPixel((x * exportScale).toInt(), (y * exportScale).toInt()) != WHITE) {
                     darkPixels++
                 }
+            }
+        }
+        assertTrue(darkPixels > 0)
+    }
+
+    @Test
+    fun pageScopedCaptionRendersAbovePanels() {
+        val page = SampleDocument.create()
+        val bubble = BubbleBlock(
+            id = ItemId("page-caption"),
+            z = 0,
+            bounds = RectPt(180f, 360f, 240f, 70f),
+            kind = BubbleKind.CAPTION,
+            text = "CAPTION",
+            textSizePt = 24f
+        )
+        val captioned = page.copy(
+            pageLayers = listOf(
+                SceneLayer(
+                    id = LayerId("page-lettering"),
+                    name = "Page lettering",
+                    kind = LayerKind.LETTERING,
+                    z = 0,
+                    items = listOf(bubble)
+                )
+            )
+        )
+        val bitmap = render(captioned)
+        var darkPixels = 0
+        for (x in 180 until 420 step 2) {
+            for (y in 360 until 430 step 2) {
+                if (bitmap.getPixel(x * 2, y * 2) != WHITE) darkPixels++
             }
         }
         assertTrue(darkPixels > 0)

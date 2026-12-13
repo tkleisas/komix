@@ -51,6 +51,9 @@
     <string name="bubble_title">Add bubble</string>
     <string name="bubble_text">Text</string>
     <string name="bubble_shape">Shape</string>
+    <string name="bubble_scope">Scope</string>
+    <string name="bubble_scope_panel">Panel</string>
+    <string name="bubble_scope_page">Page</string>
     <string name="bubble_speech">Speech</string>
     <string name="bubble_thought">Thought</string>
     <string name="bubble_whisper">Whisper</string>
@@ -67,6 +70,7 @@
     <string name="fill_lasso">Lasso fill</string>
     <string name="bucket_tool">Bucket</string>
     <string name="eyedropper_tool">Pick</string>
+    <string name="select_tool">Select</string>
     <string name="lasso_fill_tool">Lasso fill</string>
     <string name="layers">Layers</string>
     <string name="layer_title">Scene layers</string>

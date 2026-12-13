@@ -360,6 +360,76 @@ class EditorScreenTest {
     }
 
     @Test
+    fun pageScopeBubbleCreatesPageLettering() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_SCOPE_PAGE).performClick()
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_ADD).performClick()
+        compose.runOnIdle {
+            val layer = requireNotNull(editor.page.pageLayerOfKind(LayerKind.LETTERING))
+            assertTrue(layer.items.any { it is dev.komix.core.model.BubbleBlock })
+        }
+    }
+
+    @Test
+    fun selectToolDragsAPanelBubble() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            var collapsed by remember { mutableStateOf(false) }
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = collapsed),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = { collapsed = it },
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_ADD).performClick()
+        compose.runOnIdle {
+            editor.selectTool(EditorTool.SELECT)
+        }
+        compose.onNodeWithTag(EditorTestTags.PALETTE_COLLAPSE).performClick()
+        compose.waitForIdle()
+        val bubble = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.LETTERING)
+                ?.items
+                ?.filterIsInstance<dev.komix.core.model.BubbleBlock>()
+                ?.single()
+        )
+        val original = bubble.bounds
+        val viewport = requireNotNull(editor.viewports.sceneViewport)
+        val start = Offset(
+            viewport.offsetX + original.center.x * viewport.scale,
+            viewport.offsetY + original.center.y * viewport.scale
+        )
+        compose.onNodeWithTag(EditorTestTags.SELECT_SURFACE).performTouchInput {
+            down(start)
+            moveTo(start + Offset(40f, 20f))
+            up()
+        }
+        compose.runOnIdle {
+            val moved = requireNotNull(editor.selectedBubbleItem()).bounds
+            assertTrue(moved.x > original.x)
+            assertTrue(moved.y > original.y)
+        }
+    }
+
+    @Test
     fun layersDialogTogglesVisibility() {
         val editor = EditorStateHolder(SampleDocument.create())
         val colourLayer = requireNotNull(editor.activePanel?.scene?.layerOfKind(LayerKind.COLOUR))

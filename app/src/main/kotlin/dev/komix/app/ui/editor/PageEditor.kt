@@ -2,7 +2,10 @@ package dev.komix.app.ui.editor
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -43,6 +47,9 @@ private const val PANEL_VIEW_ALPHA = 0.55f
 private const val PANEL_VIEW_STROKE_DP = 1.5f
 private const val FRAME_FILL_ALPHA = 0.18f
 private const val FRAME_STROKE_DP = 2f
+private const val PAGE_TAIL_HIT_RADIUS_PT = 14f
+private const val SELECTION_DASH_ON = 6f
+private const val SELECTION_DASH_OFF = 4f
 
 @Suppress("MagicNumber") // Editor chrome colour token.
 private val EditorBackground = Color(0xFFD9D2C6)
@@ -52,6 +59,9 @@ private val ScenePaper = Color(0xFFF7F4EE)
 
 @Suppress("MagicNumber") // Construction-blue accent token.
 private val FrameColor = Color(0xFF2B6CB0)
+
+@Suppress("MagicNumber") // Page selection accent token.
+private val PageSelectionColor = Color(0xFFB02B6C)
 
 @Composable
 fun PageEditor(editor: EditorStateHolder, modifier: Modifier = Modifier) {
@@ -168,8 +178,95 @@ private fun PageCanvas(
                 previewPanel = null
             }
         )
+        if (editor.selectedTool == dev.komix.app.editor.EditorTool.SELECT) {
+            PageBubbleInputSurface(editor = editor, viewport = viewport)
+        }
     }
 }
+
+@Composable
+private fun PageBubbleInputSurface(editor: EditorStateHolder, viewport: PageViewport) {
+    var previewDelta by remember { mutableStateOf(Offset.Zero) }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag(EditorTestTags.PAGE_SELECT_SURFACE)
+            .pointerInput(viewport) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val pageStart = down.position.toPagePoint(viewport)
+                    down.consume()
+                    val tailDrag = editor.isNearSelectedTail(pageStart, PAGE_TAIL_HIT_RADIUS_PT)
+                    if (!tailDrag && editor.selectedBubbleItem()?.bounds?.contains(pageStart) != true) {
+                        editor.selectBubbleAtPage(pageStart)
+                    }
+                    val moving = !tailDrag &&
+                        editor.selectedBubbleItem()?.bounds?.contains(pageStart) == true
+                    if (tailDrag || moving) {
+                        var total = Offset.Zero
+                        var lastPage = pageStart
+                        drag(down.id) { change ->
+                            total += change.positionChange()
+                            lastPage = change.position.toPagePoint(viewport)
+                            previewDelta = total
+                            change.consume()
+                        }
+                        if (tailDrag) {
+                            editor.moveSelectedBubbleTail(lastPage)
+                        } else {
+                            editor.moveSelectedBubble(
+                                total.x / viewport.scale,
+                                total.y / viewport.scale
+                            )
+                        }
+                    }
+                    previewDelta = Offset.Zero
+                }
+            }
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val selection = editor.selectedBubble
+            if (selection?.panelId != null) return@Canvas
+            val bubble = editor.selectedBubbleItem() ?: return@Canvas
+            val bounds = bubble.bounds
+            val left = viewport.offsetX + bounds.x * viewport.scale + previewDelta.x
+            val top = viewport.offsetY + bounds.y * viewport.scale + previewDelta.y
+            val size = androidx.compose.ui.geometry.Size(
+                bounds.width * viewport.scale,
+                bounds.height * viewport.scale
+            )
+            drawRect(
+                color = PageSelectionColor.copy(alpha = 0.08f),
+                topLeft = Offset(left, top),
+                size = size
+            )
+            drawRect(
+                color = PageSelectionColor,
+                topLeft = Offset(left, top),
+                size = size,
+                style = Stroke(
+                    width = 2f * density,
+                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                        floatArrayOf(SELECTION_DASH_ON * density, SELECTION_DASH_OFF * density)
+                    )
+                )
+            )
+            bubble.tail?.let { tail ->
+                val anchor = Offset(
+                    viewport.offsetX + tail.anchor.x * viewport.scale + previewDelta.x,
+                    viewport.offsetY + tail.anchor.y * viewport.scale + previewDelta.y
+                )
+                drawCircle(PageSelectionColor, radius = 6f * density, center = anchor)
+                drawCircle(Color.White, radius = 3f * density, center = anchor)
+            }
+        }
+    }
+}
+
+private fun Offset.toPagePoint(viewport: PageViewport) = dev.komix.core.model.Point(
+    x = (x - viewport.offsetX) / viewport.scale,
+    y = (y - viewport.offsetY) / viewport.scale
+)
 
 @Composable
 private fun SceneCanvas(editor: EditorStateHolder, panel: Panel, viewport: PageViewport, canvasDescription: String) {

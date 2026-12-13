@@ -8,8 +8,10 @@ import dev.komix.core.model.ComicPage
 import dev.komix.core.model.PageBackground
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
+import dev.komix.core.model.PanelScene
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.SceneBackground
+import dev.komix.core.model.SceneView
 
 /** Page-scale viewport and editor/export options for a render pass. */
 data class PageRenderView(
@@ -54,6 +56,24 @@ object PageRenderer {
                 active = panel.id == view.activePanelId
             )
         }
+        drawPageLayers(canvas, page, view)
+        canvas.restore()
+    }
+
+    private fun drawPageLayers(canvas: Canvas, page: ComicPage, view: PageRenderView) {
+        if (page.pageLayers.isEmpty()) return
+        canvas.save()
+        canvas.clipRect(0f, 0f, page.spec.widthPt, page.spec.heightPt)
+        ScenePainter.drawLayers(
+            canvas = canvas,
+            scene = PanelScene(
+                background = SceneBackground.Transparent,
+                view = SceneView(),
+                layers = page.pageLayers
+            ),
+            inkScale = view.scale,
+            showGuides = view.showGuides
+        )
         canvas.restore()
     }
 

@@ -237,20 +237,23 @@ Target: delivered incrementally.
 - [x] Bubble objects: speech, thought, whisper, burst, and caption box, with
   vector shapes and a lettering layer above ink.
 - [x] Stored and rendered tails: triangle, curved, and thought chain, with base
-  width and curve parameters. Drag editing is a follow-up.
+  width and curve parameters. The Select tool drags the tail anchor in-canvas.
 - [x] Text with centre alignment, line spacing, padding, and auto-fit down to a
   minimum size. Rich runs, bold/italic, and per-run colour are follow-ups.
 - [x] Empty bubbles for hand lettering.
-- [ ] Panel-scoped and page-scoped lettering. Bubbles are panel-scoped today.
+- [x] Panel-scoped and page-scoped lettering. Page layers persist, render above
+  panel borders, cross gutters, and are included in PNG/PDF/video output.
 - [ ] Bundled OFL comic fonts and Greek coverage; the system sans font is used.
-- [ ] Bubble move/resize/tail-anchor editing and text editing after placement.
+- [x] In-canvas bubble moving and tail-anchor dragging with the Select tool.
+- [ ] Bubble resize handles and text editing after placement.
 - [ ] PDF text embedding/outline fallback.
 
-Acceptance: add speech, thought, whisper, burst, and caption bubbles to a panel,
-edit their text in the add dialog, see auto-fit rendering above ink, and export
-them. Verified by model, codec, controller, export-render, and 19 on-device
-tests. Page-scoped captions, in-canvas editing, and bundled fonts remain
-follow-ups.
+Acceptance: add speech, thought, whisper, burst, and caption bubbles to a panel
+or the page, edit their text in the add dialog, see auto-fit rendering above ink
+and panel borders, move bubbles and drag tails on canvas, and export them.
+Verified by model, page-layer command, codec, controller, export-render, and 30
+on-device tests. Rich text, bundled fonts, bubble resize, and PDF text embedding
+remain follow-ups.
 
 ### 0.5.0 — camera video
 

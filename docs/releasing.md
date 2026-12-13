@@ -243,13 +243,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.1.0` release completes the remaining 0.3 colour work: bucket masks,
-vector lasso fill, layer visibility/lock controls, eyedropper, expand/feather,
-and page-anchored tone patterns with 300/600 dpi export coverage. It was
-published by the tag workflow and installed on the test phone as an in-place
-upgrade from 1.0.0. Follow-ups including page-scoped lettering, the interactive
-tour editor, paper textures, device matrix, Greek UI, accessibility, and
-performance benchmarks are tracked in PLAN.md.
+The `v1.2.0` release adds page-scoped lettering layers, page/panel bubble scope
+selection, and in-canvas bubble moving plus tail-anchor dragging with the Select
+tool. Page layers persist cross-gutter captions and render above panel borders
+in every output. It was published by the tag workflow and installed on the test
+phone as an in-place upgrade from 1.1.0. Rich text, bundled fonts, the
+interactive tour editor, paper textures, device matrix, Greek UI, accessibility,
+and performance benchmarks remain tracked in PLAN.md.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

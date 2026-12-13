@@ -23,7 +23,8 @@ internal fun ComicPage.toDto(): PageDto = PageDto(
     heightPt = spec.heightPt,
     background = background.toDto(),
     notes = notes,
-    panels = panels.map { it.toDto() }
+    panels = panels.map { it.toDto() },
+    pageLayers = pageLayers.map { it.toDto() }
 )
 
 internal fun PageDto.toDomain(): ComicPage = ComicPage(
@@ -33,7 +34,8 @@ internal fun PageDto.toDomain(): ComicPage = ComicPage(
     spec = PageSpec(widthPt, heightPt),
     background = background.toDomain(),
     notes = notes,
-    panels = panels.map { it.toDomain() }
+    panels = panels.map { it.toDomain() },
+    pageLayers = pageLayers.map { it.toDomain() }
 )
 
 private fun PageBackground.toDto(): PageBackgroundDto = when (this) {

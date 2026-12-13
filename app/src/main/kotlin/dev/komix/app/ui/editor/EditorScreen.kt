@@ -236,7 +236,13 @@ fun EditorScreen(
 
     if (showBubble) {
         BubbleDialog(
-            onAdd = editor.panels::addBubble,
+            onAdd = { kind, text, pageScoped ->
+                if (pageScoped) {
+                    editor.addPageBubble(kind, text)
+                } else {
+                    editor.panels.addBubble(kind, text)
+                }
+            },
             onDismiss = { showBubble = false }
         )
     }

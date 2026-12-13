@@ -32,7 +32,7 @@ import dev.komix.core.model.UpdatePanel
 import kotlin.math.min
 
 /** Page-layout mutations: panels, cloning, construction guides, fills, and layers. */
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 class PanelCompositionController(
     private val page: () -> ComicPage,
     private val activePanel: () -> Panel?,
@@ -222,9 +222,16 @@ class PanelCompositionController(
             bounds = bounds,
             kind = kind,
             text = text,
-            tail = BubbleTail(
-                anchor = Point(bounds.x + width * TAIL_X_FRACTION, bounds.bottom + height * TAIL_Y_FRACTION)
-            )
+            tail = if (kind == BubbleKind.CAPTION || kind == BubbleKind.BURST) {
+                null
+            } else {
+                BubbleTail(
+                    anchor = Point(
+                        bounds.x + width * TAIL_X_FRACTION,
+                        bounds.bottom + height * TAIL_Y_FRACTION
+                    )
+                )
+            }
         )
         insertSceneItem(panel, prepared, layer, bubble)
     }

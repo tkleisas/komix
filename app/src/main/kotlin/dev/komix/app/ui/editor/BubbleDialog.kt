@@ -26,9 +26,10 @@ import dev.komix.app.R
 import dev.komix.core.model.BubbleKind
 
 @Composable
-fun BubbleDialog(onAdd: (BubbleKind, String) -> Unit, onDismiss: () -> Unit) {
+fun BubbleDialog(onAdd: (BubbleKind, String, Boolean) -> Unit, onDismiss: () -> Unit) {
     var kind by remember { mutableStateOf(BubbleKind.SPEECH) }
     var text by remember { mutableStateOf("") }
+    var pageScoped by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -48,6 +49,21 @@ fun BubbleDialog(onAdd: (BubbleKind, String) -> Unit, onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .testTag(EditorTestTags.BUBBLE_TEXT)
                 )
+                Text(stringResource(R.string.bubble_scope))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(
+                        selected = !pageScoped,
+                        onClick = { pageScoped = false },
+                        label = { Text(stringResource(R.string.bubble_scope_panel)) },
+                        modifier = Modifier.testTag(EditorTestTags.BUBBLE_SCOPE_PANEL)
+                    )
+                    FilterChip(
+                        selected = pageScoped,
+                        onClick = { pageScoped = true },
+                        label = { Text(stringResource(R.string.bubble_scope_page)) },
+                        modifier = Modifier.testTag(EditorTestTags.BUBBLE_SCOPE_PAGE)
+                    )
+                }
                 Text(stringResource(R.string.bubble_shape))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -70,7 +86,7 @@ fun BubbleDialog(onAdd: (BubbleKind, String) -> Unit, onDismiss: () -> Unit) {
         confirmButton = {
             TextButton(
                 onClick = {
-                    onAdd(kind, text)
+                    onAdd(kind, text, pageScoped)
                     onDismiss()
                 },
                 modifier = Modifier.testTag(EditorTestTags.BUBBLE_ADD)

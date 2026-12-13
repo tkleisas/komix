@@ -4,8 +4,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.komix.app.ink.InkAdapter
+import dev.komix.core.model.AddPageLayer
+import dev.komix.core.model.AddPageSceneItem
 import dev.komix.core.model.AddSceneItem
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.BubbleBlock
+import dev.komix.core.model.BubbleKind
+import dev.komix.core.model.BubbleTail
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
@@ -13,6 +18,7 @@ import dev.komix.core.model.CompositeEdit
 import dev.komix.core.model.EditPage
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
+import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.NewInkStroke
 import dev.komix.core.model.PageEdit
@@ -21,8 +27,11 @@ import dev.komix.core.model.PanelId
 import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectHistory
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
 import dev.komix.core.model.ToneFill
+import dev.komix.core.model.UpdatePageSceneItem
+import dev.komix.core.model.UpdatePanel
 import dev.komix.render.BucketMasker
 import java.time.Instant
 import kotlin.math.min
@@ -33,7 +42,8 @@ enum class EditorTool {
     LASSO,
     BUCKET,
     LASSO_FILL,
-    EYEDROPPER
+    EYEDROPPER,
+    SELECT
 }
 
 enum class EditorMode {
@@ -42,7 +52,7 @@ enum class EditorMode {
 }
 
 /** Compose-facing editor state around the pure, project-level [ProjectHistory]. */
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 class EditorStateHolder(initialProject: ComicProject) {
     constructor(initialPage: ComicPage) : this(
         ComicProject(
@@ -54,6 +64,8 @@ class EditorStateHolder(initialProject: ComicProject) {
 
     private var history = ProjectHistory(initialProject)
     private var nextStrokeId = 0
+    private var nextPageBubbleId = 0
+    private var nextPageLayerId = 0
 
     val viewports = EditorViewportState()
 
@@ -105,6 +117,9 @@ class EditorStateHolder(initialProject: ComicProject) {
     var selectedStrokeIds: Set<ItemId> by mutableStateOf(emptySet())
         private set
 
+    var selectedBubble: BubbleSelection? by mutableStateOf(null)
+        private set
+
     val selectionBounds: RectPt?
         get() = lasso.selectionBounds()
 
@@ -134,12 +149,14 @@ class EditorStateHolder(initialProject: ComicProject) {
         viewports.clearScene()
         framing = false
         clearSelection()
+        selectedBubble = null
     }
 
     fun selectTool(tool: EditorTool) {
         selectedTool = tool
         framing = false
         if (tool != EditorTool.LASSO) clearSelection()
+        if (tool != EditorTool.SELECT) selectedBubble = null
     }
 
     fun clearSelection() {
@@ -149,6 +166,7 @@ class EditorStateHolder(initialProject: ComicProject) {
     fun selectMode(newMode: EditorMode) {
         mode = newMode
         framing = false
+        selectedBubble = null
         if (newMode == EditorMode.PANEL_FOCUS) {
             viewports.clearScene()
         }
@@ -254,6 +272,126 @@ class EditorStateHolder(initialProject: ComicProject) {
         commit(edit)
     }
 
+    fun addPageBubble(kind: BubbleKind, text: String) {
+        val currentPage = page
+        val existing = currentPage.pageLayerOfKind(LayerKind.LETTERING)
+        val layer = existing ?: SceneLayer(
+            id = LayerId("page-lettering-${nextPageLayerId++}"),
+            name = "Page lettering",
+            kind = LayerKind.LETTERING,
+            z = (currentPage.pageLayers.maxOfOrNull { it.z } ?: -1) + 1
+        )
+        val width = min(currentPage.spec.widthPt * PAGE_BUBBLE_WIDTH_FRACTION, PAGE_BUBBLE_MAX_WIDTH_PT)
+        val height = min(currentPage.spec.heightPt * PAGE_BUBBLE_HEIGHT_FRACTION, PAGE_BUBBLE_MAX_HEIGHT_PT)
+        val bounds = RectPt(
+            x = (currentPage.spec.widthPt - width) / 2f,
+            y = (currentPage.spec.heightPt - height) / 2f,
+            width = width,
+            height = height
+        )
+        val bubble = BubbleBlock(
+            id = nextPageBubbleId(layer),
+            z = (layer.items.maxOfOrNull { it.z } ?: -1) + 1,
+            bounds = bounds,
+            kind = kind,
+            text = text,
+            tail = if (kind == BubbleKind.CAPTION || kind == BubbleKind.BURST) {
+                null
+            } else {
+                BubbleTail(
+                    anchor = Point(
+                        bounds.x + width * PAGE_TAIL_X_FRACTION,
+                        bounds.bottom + height * PAGE_TAIL_Y_FRACTION
+                    )
+                )
+            }
+        )
+        val edits = buildList {
+            if (existing == null) add(AddPageLayer(currentPage.id, layer))
+            add(AddPageSceneItem(currentPage.id, layer.id, bubble))
+        }
+        commit(if (edits.size == 1) edits.single() else CompositeEdit(currentPage.id, edits))
+    }
+
+    fun selectBubbleAtScene(scenePoint: Point) {
+        val panel = activePanel ?: return
+        val layer = panel.scene.layerOfKind(LayerKind.LETTERING)
+        val bubble = layer?.items
+            ?.filterIsInstance<BubbleBlock>()
+            ?.sortedByDescending { it.z }
+            ?.firstOrNull { it.bounds.contains(scenePoint) }
+        selectedBubble = bubble?.let {
+            BubbleSelection(itemId = it.id, layerId = layer.id, panelId = panel.id)
+        }
+    }
+
+    fun selectBubbleAtPage(pagePoint: Point) {
+        val bubble = page.pageLayers
+            .sortedByDescending { it.z }
+            .firstNotNullOfOrNull { layer ->
+                layer.items
+                    .filterIsInstance<BubbleBlock>()
+                    .sortedByDescending { it.z }
+                    .firstOrNull { it.bounds.contains(pagePoint) }
+                    ?.let { it to layer.id }
+            }
+        selectedBubble = bubble?.let { BubbleSelection(it.first.id, it.second, panelId = null) }
+    }
+
+    fun selectedBubbleItem(): BubbleBlock? {
+        val selection = selectedBubble ?: return null
+        val layer = if (selection.panelId != null) {
+            page.panel(selection.panelId)?.scene?.layer(selection.layerId)
+        } else {
+            page.pageLayer(selection.layerId)
+        }
+        return layer?.item(selection.itemId) as? BubbleBlock
+    }
+
+    fun selectedBubbleTailPoint(): Point? = selectedBubbleItem()?.tail?.anchor
+
+    fun isNearSelectedTail(point: Point, radiusPt: Float): Boolean {
+        val anchor = selectedBubbleTailPoint() ?: return false
+        val dx = point.x - anchor.x
+        val dy = point.y - anchor.y
+        return dx * dx + dy * dy <= radiusPt * radiusPt
+    }
+
+    fun moveSelectedBubble(dx: Float, dy: Float) {
+        val selection = selectedBubble
+        val bubble = selectedBubbleItem()
+        if (selection == null || bubble == null) return
+        if (dx == 0f && dy == 0f) return
+        val moved = bubble.copy(
+            bounds = bubble.bounds.translated(dx, dy),
+            tail = bubble.tail?.let {
+                it.copy(anchor = it.anchor.copy(x = it.anchor.x + dx, y = it.anchor.y + dy))
+            }
+        )
+        updateBubble(selection, bubble, moved)
+    }
+
+    fun moveSelectedBubbleTail(anchor: Point) {
+        val selection = selectedBubble
+        val bubble = selectedBubbleItem()
+        if (selection == null || bubble == null || bubble.tail?.anchor == anchor) return
+        updateBubble(selection, bubble, bubble.copy(tail = bubble.tail?.copy(anchor = anchor)))
+    }
+
+    private fun updateBubble(selection: BubbleSelection, old: BubbleBlock, new: BubbleBlock) {
+        if (selection.panelId != null) {
+            val panel = page.panel(selection.panelId) ?: return
+            val layer = panel.scene.layer(selection.layerId) ?: return
+            val updatedPanel = panel.withLayerItems(
+                layer.id,
+                layer.items.map { if (it.id == old.id) new else it }
+            )
+            commit(UpdatePanel(page.id, panel, updatedPanel))
+        } else {
+            commit(UpdatePageSceneItem(page.id, selection.layerId, old, new))
+        }
+    }
+
     fun restoreProject(restored: ComicProject) {
         require(restored.pages.isNotEmpty()) { "A project must have at least one page" }
         project = restored
@@ -270,6 +408,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         if (history.undo() != null) {
             project = history.current
             clearSelection()
+            selectedBubble = null
             syncHistoryState()
         }
     }
@@ -277,6 +416,7 @@ class EditorStateHolder(initialProject: ComicProject) {
     fun redo() {
         if (history.redo() != null) {
             project = history.current
+            selectedBubble = null
             syncHistoryState()
         }
     }
@@ -286,9 +426,25 @@ class EditorStateHolder(initialProject: ComicProject) {
         canRedo = history.canRedo
     }
 
+    private fun nextPageBubbleId(layer: SceneLayer): ItemId {
+        var candidate: ItemId
+        do {
+            candidate = ItemId("page-bubble-${nextPageBubbleId++}")
+        } while (layer.items.any { it.id == candidate })
+        return candidate
+    }
+
     private companion object {
         const val DEFAULT_FILL_COLOR = 0xFF1A1A1A.toInt()
+        const val PAGE_BUBBLE_WIDTH_FRACTION = 0.62f
+        const val PAGE_BUBBLE_HEIGHT_FRACTION = 0.1f
+        const val PAGE_BUBBLE_MAX_WIDTH_PT = 300f
+        const val PAGE_BUBBLE_MAX_HEIGHT_PT = 80f
+        const val PAGE_TAIL_X_FRACTION = 0.3f
+        const val PAGE_TAIL_Y_FRACTION = 0.4f
     }
+
+    data class BubbleSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId?)
 
     private fun commit(edit: PageEdit) {
         history.execute(EditPage(project.id, page.id, edit))

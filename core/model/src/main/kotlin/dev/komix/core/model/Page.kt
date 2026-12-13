@@ -12,6 +12,7 @@ data class ComicPage(
     val spec: PageSpec,
     val background: PageBackground = PageBackground.Paper(),
     val panels: List<Panel> = emptyList(),
+    val pageLayers: List<SceneLayer> = emptyList(),
     val notes: String = ""
 ) {
     init {
@@ -25,9 +26,30 @@ data class ComicPage(
         require(panels.map { it.readingOrder }.toSet().size == panels.size) {
             "Panel reading order must be unique within a page"
         }
+        require(pageLayers.map { it.id }.toSet().size == pageLayers.size) {
+            "Page layer ids must be unique within a page"
+        }
+        require(pageLayers.map { it.z }.toSet().size == pageLayers.size) {
+            "Page layer z-indices must be unique within a page"
+        }
     }
 
     fun panel(panelId: PanelId): Panel? = panels.firstOrNull { it.id == panelId }
+
+    fun pageLayer(layerId: LayerId): SceneLayer? = pageLayers.firstOrNull { it.id == layerId }
+
+    fun pageLayerOfKind(kind: LayerKind): SceneLayer? = pageLayers.firstOrNull { it.kind == kind }
+
+    fun withPageLayer(layerId: LayerId, transform: (SceneLayer) -> SceneLayer): ComicPage {
+        val index = pageLayers.indexOfFirst { it.id == layerId }
+        require(index >= 0) { "Unknown page layer $layerId on page $id" }
+        val updated = pageLayers.toMutableList()
+        updated[index] = transform(updated[index])
+        return copy(pageLayers = updated)
+    }
+
+    fun withPageLayerItems(layerId: LayerId, items: List<SceneItem>): ComicPage =
+        withPageLayer(layerId) { it.copy(items = items) }
 
     fun mapPanel(panelId: PanelId, transform: (Panel) -> Panel): ComicPage {
         val index = panels.indexOfFirst { it.id == panelId }

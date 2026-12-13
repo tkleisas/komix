@@ -6,6 +6,25 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-13
+
+### Added
+
+- Page-scoped lettering layers that persist, render above panel borders, cross
+  gutters, and appear in PNG/PDF/video output.
+- Bubble scope choice (panel/page) in the add-bubble dialog.
+- Select tool with in-canvas bubble moving and tail-anchor dragging for both
+  panel and page bubbles, with selection bounds and tail handles.
+- Page-layer commands with invertible add/update/remove operations and codec
+  round-trips.
+- Model, codec, controller, export-render, and UI coverage (30 on-device tests
+  total).
+
+### Notes
+
+- Rich text runs, bundled comic fonts, bubble resize handles, and PDF text
+  embedding/outline fallback remain follow-ups.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

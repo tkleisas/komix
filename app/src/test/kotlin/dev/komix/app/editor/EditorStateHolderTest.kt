@@ -2,6 +2,8 @@ package dev.komix.app.editor
 
 import dev.komix.app.data.SampleDocument
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.BubbleBlock
+import dev.komix.core.model.BubbleKind
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.FillShape
@@ -21,6 +23,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import org.junit.jupiter.api.Test
 
+@Suppress("LargeClass")
 class EditorStateHolderTest {
     @Test
     fun `tool selection switches between pen and eraser`() {
@@ -343,6 +346,70 @@ class EditorStateHolderTest {
         assertTrue(requireNotNull(editor.activePanel).scene.layer(colour.id)!!.locked)
         editor.undo()
         assertFalse(requireNotNull(editor.activePanel).scene.layer(colour.id)!!.locked)
+    }
+
+    @Test
+    fun `page-scoped caption creates a page layer and undoes atomically`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        assertTrue(editor.page.pageLayers.isEmpty())
+
+        editor.addPageBubble(BubbleKind.CAPTION, "Meanwhile...")
+
+        val layer = requireNotNull(editor.page.pageLayerOfKind(LayerKind.LETTERING))
+        val bubble = layer.items.filterIsInstance<BubbleBlock>().single()
+        assertEquals("Meanwhile...", bubble.text)
+        assertTrue(editor.canUndo)
+
+        editor.undo()
+        assertTrue(editor.page.pageLayers.isEmpty())
+    }
+
+    @Test
+    fun `page bubble selection moves the bubble and its tail`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.addPageBubble(BubbleKind.SPEECH, "Look!")
+        val bubble = requireNotNull(
+            editor.page.pageLayerOfKind(LayerKind.LETTERING)
+                ?.items
+                ?.filterIsInstance<BubbleBlock>()
+                ?.single()
+        )
+        val originalBounds = bubble.bounds
+        val originalTail = requireNotNull(bubble.tail).anchor
+
+        editor.selectBubbleAtPage(originalBounds.center)
+        assertEquals(bubble.id, editor.selectedBubble?.itemId)
+
+        editor.moveSelectedBubble(12f, -8f)
+        val moved = requireNotNull(editor.selectedBubbleItem())
+        assertEquals(originalBounds.translated(12f, -8f), moved.bounds)
+        assertEquals(originalTail.copy(x = originalTail.x + 12f, y = originalTail.y - 8f), moved.tail?.anchor)
+
+        val newAnchor = originalTail.copy(x = originalTail.x + 40f, y = originalTail.y + 25f)
+        editor.moveSelectedBubbleTail(newAnchor)
+        assertEquals(newAnchor, requireNotNull(editor.selectedBubbleItem()).tail?.anchor)
+    }
+
+    @Test
+    fun `panel bubble selection moves the bubble in scene space`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addBubble(BubbleKind.SPEECH, "Hello")
+        val bubble = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.LETTERING)
+                ?.items
+                ?.filterIsInstance<BubbleBlock>()
+                ?.single()
+        )
+        val original = bubble.bounds
+
+        editor.selectBubbleAtScene(original.center)
+        editor.moveSelectedBubble(5f, 7f)
+
+        assertEquals(original.translated(5f, 7f), requireNotNull(editor.selectedBubbleItem()).bounds)
+        editor.undo()
+        editor.selectBubbleAtScene(original.center)
+        assertEquals(original, requireNotNull(editor.selectedBubbleItem()).bounds)
     }
 
     @Test

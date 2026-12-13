@@ -136,6 +136,7 @@ private fun EditorTool.labelRes(): Int = when (this) {
     EditorTool.BUCKET -> R.string.bucket_tool
     EditorTool.LASSO_FILL -> R.string.lasso_fill_tool
     EditorTool.EYEDROPPER -> R.string.eyedropper_tool
+    EditorTool.SELECT -> R.string.select_tool
 }
 
 @Composable
@@ -254,6 +255,12 @@ private fun ExpandedPalette(
                 selected = editor.selectedTool == EditorTool.EYEDROPPER,
                 onClick = { editor.selectTool(EditorTool.EYEDROPPER) },
                 label = { Text(stringResource(R.string.eyedropper_tool)) }
+            )
+            FilterChip(
+                selected = editor.selectedTool == EditorTool.SELECT,
+                onClick = { editor.selectTool(EditorTool.SELECT) },
+                label = { Text(stringResource(R.string.select_tool)) },
+                modifier = Modifier.testTag(EditorTestTags.SELECT_TOOL)
             )
             TextButton(
                 onClick = onOpenMannequin,
