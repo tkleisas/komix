@@ -6,6 +6,23 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
+### Added
+
+- Direct joint adjustment for the mannequin: torso lean, left/right arm swing,
+  and left/right knee bend sliders layered on top of any preset.
+- Joint adjustments are stored in the mannequin scaffold, included in codec
+  round-trips, and covered by scaffold tests.
+- Kneeling pose preset (nine presets total).
+- Mannequin dialog remains scrollable with the expanded controls.
+
+### Notes
+
+- Screen-space joint handles, custom pose storage, a lying pose, planar head
+  mode, anatomy overlays, and perspective matching remain follow-ups.
+- 20 on-device tests continue to pass.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

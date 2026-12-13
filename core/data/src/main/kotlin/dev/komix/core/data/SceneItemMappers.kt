@@ -7,6 +7,7 @@ import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LoomisView
 import dev.komix.core.model.MannequinBodyType
+import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.ScaffoldBlock
@@ -130,6 +131,9 @@ private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec)
         heightHeadUnits = current.heightHeadUnits,
         showCrossContours = current.showCrossContours,
         showGroundGrid = current.showGroundGrid,
+        jointAdjustments = current.jointAdjustments.map { (joint, degrees) ->
+            JointAdjustmentDto(joint.name, degrees)
+        },
         transform = transform.toDto(),
         style = style.toDto()
     )
@@ -164,7 +168,10 @@ private fun ScaffoldDto.mannequinSpec(): ScaffoldSpec.Mannequin3D = ScaffoldSpec
     rollDegrees = rollDegrees ?: 0f,
     heightHeadUnits = heightHeadUnits ?: ScaffoldSpec.Mannequin3D.DEFAULT_HEIGHT_HEAD_UNITS,
     showCrossContours = showCrossContours ?: true,
-    showGroundGrid = showGroundGrid ?: true
+    showGroundGrid = showGroundGrid ?: true,
+    jointAdjustments = jointAdjustments.associate {
+        enumValue<MannequinJoint>(it.joint, "mannequin joint") to it.degrees
+    }
 )
 
 private fun ScaffoldTransform.toDto(): ScaffoldTransformDto = ScaffoldTransformDto(

@@ -186,9 +186,13 @@ internal data class ScaffoldDto(
     val heightHeadUnits: Float? = null,
     val showCrossContours: Boolean? = null,
     val showGroundGrid: Boolean? = null,
+    val jointAdjustments: List<JointAdjustmentDto> = emptyList(),
     val transform: ScaffoldTransformDto,
     val style: ScaffoldStyleDto
 )
+
+@Serializable
+internal data class JointAdjustmentDto(val joint: String, val degrees: Float)
 
 @Serializable
 internal data class ScaffoldTransformDto(

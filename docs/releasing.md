@@ -243,13 +243,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v0.5.0` release adds deterministic auto camera tours and silent
-1920×1080 30 fps H.264 MP4 export through `MediaCodec`/`MediaMuxer`, with
-progress and cancellation-safe playback. It builds on the 0.1.x
-drawing/panel/archive foundation, the 0.2.0 3D mannequin, 0.3.0 colour/tone
-fills, and 0.4.0 lettering. It was published by the tag workflow and installed
-on the test phone. An interactive tour editor, multi-page tours, preview, and
-1440p/60 fps options are follow-ups; construction-depth work starts 0.6.0.
+The `v0.6.0` release adds direct mannequin joint adjustments (torso, arms, and
+knees), persistence for those adjustments, and a kneeling preset. It builds on
+the 0.1.x drawing/panel/archive foundation, 0.2.0 3D mannequin, 0.3.0
+colour/tone fills, 0.4.0 lettering, and 0.5.0 silent camera-tour video. It was
+published by the tag workflow and installed on the test phone. Screen-space
+handles, custom pose storage, planar head mode, and perspective matching are
+follow-ups; print/stability starts 0.7.0.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

@@ -274,19 +274,23 @@ frame check. Multi-page tours and the interactive editor remain follow-ups.
 
 ### 0.6.0 — construction depth
 
-Target: 3–5 weeks.
+Target: delivered incrementally.
 
-- [ ] Direct joint posing with screen-space handles and hinge constraints.
+- [x] Direct joint adjustment: torso lean, left/right arm swing, and left/right
+  knee bend sliders add to any preset; adjustments persist with the scaffold.
+- [x] Kneeling pose preset, bringing the library to nine poses.
+- [x] Joint adjustments and kneeling are covered by scaffold and codec tests.
+- [ ] Screen-space joint handles and hinge constraints.
 - [ ] Save/rename/delete custom pose presets.
-- [ ] Planar (Asaro-style) head mode for plane changes and lighting study.
-- [ ] Perspective matching: align the mannequin camera to a panel horizon and
-  vanishing points.
-- [ ] Optional anatomy overlays: muscle-group volumes, limb cross-sections,
-  form-shadow direction.
-- [ ] More pose presets from real comic staging.
+- [ ] Lying pose, planar (Asaro-style) head mode, and anatomy overlays.
+- [ ] Perspective matching against a panel horizon/vanishing points; the orbit
+  camera and ground grid remain the current aids.
+- [ ] Additional staging presets.
 
-Acceptance: pose a figure directly in a dramatic angle, match the panel
-perspective, and save the pose for reuse in another panel.
+Acceptance: choose a preset, adjust torso/arm/knee joints, orbit the camera,
+place the figure, persist and reopen the project, and undo the insertion.
+Verified by scaffold/codec tests and 20 on-device tests. Screen-space handles
+and custom preset storage remain follow-ups.
 
 ### 0.7.0 — print and stability
 

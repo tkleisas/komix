@@ -21,7 +21,21 @@ enum class MannequinPose {
     SIT,
     CROUCH,
     REACH,
-    PUNCH
+    PUNCH,
+    KNEELING
+}
+
+enum class MannequinJoint {
+    TORSO_LEAN,
+    TORSO_TWIST,
+    ARM_SWING_L,
+    ARM_SWING_R,
+    ELBOW_BEND_L,
+    ELBOW_BEND_R,
+    HIP_SWING_L,
+    HIP_SWING_R,
+    KNEE_BEND_L,
+    KNEE_BEND_R
 }
 
 enum class MannequinBodyType {
@@ -68,7 +82,8 @@ sealed interface ScaffoldSpec {
         val rollDegrees: Float = 0f,
         val heightHeadUnits: Float = 8f,
         val showCrossContours: Boolean = true,
-        val showGroundGrid: Boolean = true
+        val showGroundGrid: Boolean = true,
+        val jointAdjustments: Map<MannequinJoint, Float> = emptyMap()
     ) : ScaffoldSpec {
         init {
             require(yawDegrees.isFinite() && pitchDegrees.isFinite() && rollDegrees.isFinite()) {
@@ -78,6 +93,14 @@ sealed interface ScaffoldSpec {
                 "Mannequin height must be between $MIN_HEIGHT_HEAD_UNITS and " +
                     "$MAX_HEIGHT_HEAD_UNITS head units"
             }
+            require(
+                jointAdjustments.values.all {
+                    it.isFinite() && it in -MAX_JOINT_ADJUSTMENT..MAX_JOINT_ADJUSTMENT
+                }
+            ) {
+                "Joint adjustments must be finite and between -$MAX_JOINT_ADJUSTMENT and " +
+                    "$MAX_JOINT_ADJUSTMENT degrees"
+            }
         }
 
         override val kind: ScaffoldKind = ScaffoldKind.MANNEQUIN_3D
@@ -86,6 +109,7 @@ sealed interface ScaffoldSpec {
             const val MIN_HEIGHT_HEAD_UNITS: Float = 4f
             const val MAX_HEIGHT_HEAD_UNITS: Float = 10f
             const val DEFAULT_HEIGHT_HEAD_UNITS: Float = 8f
+            const val MAX_JOINT_ADJUSTMENT: Float = 180f
         }
     }
 }

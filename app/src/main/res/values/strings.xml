@@ -90,6 +90,14 @@
     <string name="pose_crouch">crouch</string>
     <string name="pose_reach">reach</string>
     <string name="pose_punch">punch</string>
+    <string name="pose_kneeling">kneeling</string>
+    <string name="mannequin_joints">Joint adjustments</string>
+    <string name="joint_torso">Torso lean %1$d°</string>
+    <string name="joint_arm_l">Left arm swing %1$d°</string>
+    <string name="joint_arm_r">Right arm swing %1$d°</string>
+    <string name="joint_knee_l">Left knee bend %1$d°</string>
+    <string name="joint_knee_r">Right knee bend %1$d°</string>
+    <string name="mannequin_joint_hint">Joint sliders add to the selected preset; zero keeps the preset.</string>
     <string name="project_archive">Project archive and backups</string>
     <string name="export_archive">Export .komix</string>
     <string name="import_archive">Import .komix</string>

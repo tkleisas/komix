@@ -17,7 +17,7 @@ import kotlin.math.sqrt
 object MannequinScaffold {
     fun build(spec: ScaffoldSpec.Mannequin3D): ScaffoldDisplayList {
         val proportions = proportions(spec.bodyType, spec.heightHeadUnits)
-        val pose = MannequinPoses.angles(spec.pose)
+        val pose = MannequinPoses.angles(spec.pose).adjusted(spec.jointAdjustments)
         val camera = Camera(
             yawDegrees = spec.yawDegrees,
             pitchDegrees = spec.pitchDegrees,

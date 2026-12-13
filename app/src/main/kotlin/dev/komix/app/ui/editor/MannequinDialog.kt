@@ -25,8 +25,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.core.model.MannequinBodyType
+import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.ScaffoldSpec
+import kotlin.math.abs
 
 private const val YAW_RANGE_DEGREES = 180f
 private const val PITCH_RANGE_DEGREES = 60f
@@ -35,6 +37,8 @@ private const val MAX_HEIGHT_HEAD_UNITS = 9f
 private const val DEFAULT_YAW_DEGREES = 25f
 private const val DEFAULT_PITCH_DEGREES = -5f
 private const val DEFAULT_HEIGHT_HEAD_UNITS = 8f
+private const val JOINT_RANGE_DEGREES = 60f
+private const val JOINT_EPSILON = 0.5f
 
 @Composable
 fun MannequinDialog(onAdd: (ScaffoldSpec.Mannequin3D) -> Unit, onDismiss: () -> Unit) {
@@ -43,6 +47,11 @@ fun MannequinDialog(onAdd: (ScaffoldSpec.Mannequin3D) -> Unit, onDismiss: () -> 
     var yaw by remember { mutableFloatStateOf(DEFAULT_YAW_DEGREES) }
     var pitch by remember { mutableFloatStateOf(DEFAULT_PITCH_DEGREES) }
     var height by remember { mutableFloatStateOf(DEFAULT_HEIGHT_HEAD_UNITS) }
+    var torsoLean by remember { mutableFloatStateOf(0f) }
+    var armSwingLeft by remember { mutableFloatStateOf(0f) }
+    var armSwingRight by remember { mutableFloatStateOf(0f) }
+    var kneeBendLeft by remember { mutableFloatStateOf(0f) }
+    var kneeBendRight by remember { mutableFloatStateOf(0f) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -98,6 +107,36 @@ fun MannequinDialog(onAdd: (ScaffoldSpec.Mannequin3D) -> Unit, onDismiss: () -> 
                     valueRange = MIN_HEIGHT_HEAD_UNITS..MAX_HEIGHT_HEAD_UNITS,
                     modifier = Modifier.fillMaxWidth()
                 )
+                Text(stringResource(R.string.mannequin_joints))
+                JointSlider(
+                    label = stringResource(R.string.joint_torso, torsoLean.toInt()),
+                    value = torsoLean,
+                    onChange = { torsoLean = it }
+                )
+                JointSlider(
+                    label = stringResource(R.string.joint_arm_l, armSwingLeft.toInt()),
+                    value = armSwingLeft,
+                    onChange = { armSwingLeft = it }
+                )
+                JointSlider(
+                    label = stringResource(R.string.joint_arm_r, armSwingRight.toInt()),
+                    value = armSwingRight,
+                    onChange = { armSwingRight = it }
+                )
+                JointSlider(
+                    label = stringResource(R.string.joint_knee_l, kneeBendLeft.toInt()),
+                    value = kneeBendLeft,
+                    onChange = { kneeBendLeft = it }
+                )
+                JointSlider(
+                    label = stringResource(R.string.joint_knee_r, kneeBendRight.toInt()),
+                    value = kneeBendRight,
+                    onChange = { kneeBendRight = it }
+                )
+                Text(
+                    text = stringResource(R.string.mannequin_joint_hint),
+                    style = MaterialTheme.typography.bodySmall
+                )
                 Text(
                     text = stringResource(R.string.mannequin_hint),
                     style = MaterialTheme.typography.bodySmall
@@ -113,7 +152,14 @@ fun MannequinDialog(onAdd: (ScaffoldSpec.Mannequin3D) -> Unit, onDismiss: () -> 
                             bodyType = bodyType,
                             yawDegrees = yaw,
                             pitchDegrees = pitch,
-                            heightHeadUnits = height
+                            heightHeadUnits = height,
+                            jointAdjustments = mapOf(
+                                MannequinJoint.TORSO_LEAN to torsoLean,
+                                MannequinJoint.ARM_SWING_L to armSwingLeft,
+                                MannequinJoint.ARM_SWING_R to armSwingRight,
+                                MannequinJoint.KNEE_BEND_L to kneeBendLeft,
+                                MannequinJoint.KNEE_BEND_R to kneeBendRight
+                            ).filterValues { abs(it) > JOINT_EPSILON }
                         )
                     )
                     onDismiss()
@@ -131,6 +177,17 @@ fun MannequinDialog(onAdd: (ScaffoldSpec.Mannequin3D) -> Unit, onDismiss: () -> 
     )
 }
 
+@Composable
+private fun JointSlider(label: String, value: Float, onChange: (Float) -> Unit) {
+    Text(label)
+    Slider(
+        value = value,
+        onValueChange = onChange,
+        valueRange = -JOINT_RANGE_DEGREES..JOINT_RANGE_DEGREES,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
 private fun MannequinBodyType.labelRes(): Int = when (this) {
     MannequinBodyType.NEUTRAL -> R.string.body_neutral
     MannequinBodyType.MASCULINE -> R.string.body_masculine
@@ -138,13 +195,16 @@ private fun MannequinBodyType.labelRes(): Int = when (this) {
     MannequinBodyType.CHILD -> R.string.body_child
 }
 
-private fun MannequinPose.labelRes(): Int = when (this) {
-    MannequinPose.STANDING -> R.string.pose_standing
-    MannequinPose.CONTRAPPOSTO -> R.string.pose_contrapposto
-    MannequinPose.WALK -> R.string.pose_walk
-    MannequinPose.RUN -> R.string.pose_run
-    MannequinPose.SIT -> R.string.pose_sit
-    MannequinPose.CROUCH -> R.string.pose_crouch
-    MannequinPose.REACH -> R.string.pose_reach
-    MannequinPose.PUNCH -> R.string.pose_punch
-}
+private val POSE_LABELS = mapOf(
+    MannequinPose.STANDING to R.string.pose_standing,
+    MannequinPose.CONTRAPPOSTO to R.string.pose_contrapposto,
+    MannequinPose.WALK to R.string.pose_walk,
+    MannequinPose.RUN to R.string.pose_run,
+    MannequinPose.SIT to R.string.pose_sit,
+    MannequinPose.CROUCH to R.string.pose_crouch,
+    MannequinPose.REACH to R.string.pose_reach,
+    MannequinPose.PUNCH to R.string.pose_punch,
+    MannequinPose.KNEELING to R.string.pose_kneeling
+)
+
+private fun MannequinPose.labelRes(): Int = requireNotNull(POSE_LABELS[this]) { "No label for $this" }

@@ -3,6 +3,7 @@ package dev.komix.scaffold
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LoomisView
 import dev.komix.core.model.MannequinBodyType
+import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
@@ -201,6 +202,37 @@ class ScaffoldEngineTest {
 
         assertTrue(head.center.y < display.bounds.center.y)
         assertTrue(lowestLine > head.center.y + display.bounds.height * 0.5f)
+    }
+
+    @Test
+    fun `kneeling pose and direct joint adjustments change the rig`() {
+        val standing = ScaffoldEngine.build(block(ScaffoldSpec.Mannequin3D()))
+        val kneeling = ScaffoldEngine.build(
+            block(ScaffoldSpec.Mannequin3D(pose = MannequinPose.KNEELING))
+        )
+        val adjusted = ScaffoldEngine.build(
+            block(
+                ScaffoldSpec.Mannequin3D(
+                    jointAdjustments = mapOf(
+                        MannequinJoint.ARM_SWING_L to 45f,
+                        MannequinJoint.KNEE_BEND_R to 30f
+                    )
+                )
+            )
+        )
+
+        assertTrue(standing != kneeling)
+        assertTrue(standing != adjusted)
+        assertTrue(kneeling.primitives.isNotEmpty())
+    }
+
+    @Test
+    fun `joint adjustments are range-checked`() {
+        assertFailsWith<IllegalArgumentException> {
+            ScaffoldSpec.Mannequin3D(
+                jointAdjustments = mapOf(MannequinJoint.TORSO_LEAN to 181f)
+            )
+        }
     }
 
     @Test

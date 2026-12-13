@@ -2,6 +2,7 @@
 
 package dev.komix.scaffold
 
+import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 
 internal data class PoseAngles(
@@ -18,20 +19,39 @@ internal data class PoseAngles(
     val hipSwingR: Float = 0f,
     val kneeBendL: Float = 0f,
     val kneeBendR: Float = 0f
-)
+) {
+    fun adjusted(adjustments: Map<MannequinJoint, Float>): PoseAngles {
+        fun value(joint: MannequinJoint, base: Float): Float = base + (adjustments[joint] ?: 0f)
+        return copy(
+            torsoLean = value(MannequinJoint.TORSO_LEAN, torsoLean),
+            torsoTwist = value(MannequinJoint.TORSO_TWIST, torsoTwist),
+            armSwingL = value(MannequinJoint.ARM_SWING_L, armSwingL),
+            armSwingR = value(MannequinJoint.ARM_SWING_R, armSwingR),
+            elbowBendL = value(MannequinJoint.ELBOW_BEND_L, elbowBendL),
+            elbowBendR = value(MannequinJoint.ELBOW_BEND_R, elbowBendR),
+            hipSwingL = value(MannequinJoint.HIP_SWING_L, hipSwingL),
+            hipSwingR = value(MannequinJoint.HIP_SWING_R, hipSwingR),
+            kneeBendL = value(MannequinJoint.KNEE_BEND_L, kneeBendL),
+            kneeBendR = value(MannequinJoint.KNEE_BEND_R, kneeBendR)
+        )
+    }
+}
 
 /** Preset joint-angle tables. Direct joint posing arrives in 0.6. */
 internal object MannequinPoses {
-    fun angles(pose: MannequinPose): PoseAngles = when (pose) {
-        MannequinPose.STANDING -> standing()
-        MannequinPose.CONTRAPPOSTO -> contrapposto()
-        MannequinPose.WALK -> walk()
-        MannequinPose.RUN -> run()
-        MannequinPose.SIT -> sit()
-        MannequinPose.CROUCH -> crouch()
-        MannequinPose.REACH -> reach()
-        MannequinPose.PUNCH -> punch()
-    }
+    fun angles(pose: MannequinPose): PoseAngles = requireNotNull(PRESETS[pose]) { "No preset for $pose" }.invoke()
+
+    private val PRESETS: Map<MannequinPose, () -> PoseAngles> = mapOf(
+        MannequinPose.STANDING to ::standing,
+        MannequinPose.CONTRAPPOSTO to ::contrapposto,
+        MannequinPose.WALK to ::walk,
+        MannequinPose.RUN to ::run,
+        MannequinPose.SIT to ::sit,
+        MannequinPose.CROUCH to ::crouch,
+        MannequinPose.REACH to ::reach,
+        MannequinPose.PUNCH to ::punch,
+        MannequinPose.KNEELING to ::kneeling
+    )
 
     private fun standing() = PoseAngles(
         shoulderLiftL = -8f,
@@ -112,6 +132,19 @@ internal object MannequinPoses {
         hipSwingR = 5f,
         torsoLean = -5f,
         torsoTwist = 8f
+    )
+
+    private fun kneeling() = PoseAngles(
+        rootDrop = -1.1f,
+        armSwingL = -18f,
+        armSwingR = 18f,
+        elbowBendL = 30f,
+        elbowBendR = 30f,
+        hipSwingL = 48f,
+        hipSwingR = 48f,
+        kneeBendL = 96f,
+        kneeBendR = 96f,
+        torsoLean = 10f
     )
 
     private fun punch() = PoseAngles(

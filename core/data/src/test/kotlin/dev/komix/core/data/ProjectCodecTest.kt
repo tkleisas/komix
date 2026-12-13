@@ -15,6 +15,7 @@ import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.LoomisView
+import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.PageId
 import dev.komix.core.model.PageSpec
@@ -67,7 +68,11 @@ class ProjectCodecTest {
                 yawDegrees = 35f,
                 pitchDegrees = -10f,
                 heightHeadUnits = 7.5f,
-                showGroundGrid = false
+                showGroundGrid = false,
+                jointAdjustments = mapOf(
+                    MannequinJoint.ARM_SWING_L to 20f,
+                    MannequinJoint.KNEE_BEND_R to -15f
+                )
             ),
             fourthScaffold = ScaffoldSpec.BodyProportions(headUnits = 6)
         )
