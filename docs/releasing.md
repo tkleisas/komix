@@ -243,12 +243,11 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.11.0` release adds rich text runs (bold, italic, per-run colour) to
-bubbles, persists run/font metadata, and bundles the OFL Comic Neue comic font
-with its license. It was published by the tag workflow and installed on the
-connected Lenovo tablet as an in-place upgrade from 1.10.0. Long-session memory
-checks, a manual hardware TalkBack traversal, bubble resizing, and PDF font
-embedding remain tracked in PLAN.md.
+The `v1.12.0` release adds four-corner bubble resizing and post-placement text
+editing with bold/italic controls. It was published by the tag workflow and
+installed on the connected Lenovo tablet as an in-place upgrade from 1.11.0.
+PDF font embedding/outline fallback, long-session memory checks, and a manual
+hardware TalkBack traversal remain tracked in PLAN.md.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

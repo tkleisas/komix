@@ -13,8 +13,8 @@ Page → Panel → Scene**, with an optional cover page per book. The app includ
 paper grain/fibre/canvas textures, Greek UI resources, accessibility labels,
 200-panel/1,000-item performance benchmarks, thirteen mannequin poses, numeric IK joint dragging,
 anatomy and perspective construction aids, custom poses, planar heads, rich
-text bubbles with a bundled Comic Neue font, and an immersive full-screen focus
-mode for drawing, and drag-adjustable camera shots with
+text bubbles with a bundled Comic Neue font, in-canvas bubble resizing and text
+editing, and an immersive full-screen focus mode for drawing, and drag-adjustable camera shots with
 safe-area guides, 1080p/1440p 30/60 fps video options, PNG/PDF/MP4 sharing,
 archive fuzzing, Greek resources, accessibility labels, and large-font layout
 coverage. The app has independent panel scenes,

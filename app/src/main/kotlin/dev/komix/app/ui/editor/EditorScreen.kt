@@ -75,6 +75,7 @@ fun EditorScreen(
     var showMannequin by remember { mutableStateOf(false) }
     var showFill by remember { mutableStateOf(false) }
     var showBubble by remember { mutableStateOf(false) }
+    var showBubbleText by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
     var showTour by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
@@ -292,7 +293,8 @@ fun EditorScreen(
                     onCollapsedChange = onPaletteCollapsed,
                     onOpenMannequin = { showMannequin = true },
                     onOpenFill = { showFill = true },
-                    onOpenBubble = { showBubble = true }
+                    onOpenBubble = { showBubble = true },
+                    onEditBubble = { showBubbleText = true }
                 )
             } else {
                 TextButton(
@@ -339,6 +341,21 @@ fun EditorScreen(
             },
             onDismiss = { showFill = false }
         )
+    }
+
+    if (showBubbleText) {
+        val bubble = editor.selectedBubbleItem()
+        if (bubble != null) {
+            BubbleTextDialog(
+                initialText = bubble.text,
+                initialBold = bubble.runs.firstOrNull()?.bold ?: false,
+                initialItalic = bubble.runs.firstOrNull()?.italic ?: false,
+                onApply = { text, bold, italic ->
+                    editor.updateSelectedBubbleText(text, bold, italic)
+                },
+                onDismiss = { showBubbleText = false }
+            )
+        }
     }
 
     if (showBubble) {

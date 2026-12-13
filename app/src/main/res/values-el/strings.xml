@@ -106,6 +106,9 @@
     <string name="bubble_burst">Έκρηξη</string>
     <string name="bubble_caption">Λεζάντα</string>
     <string name="bubble_hint">Τα συννεφάκια παραμένουν επεξεργάσιμα και βρίσκονται πάνω από το μελάνι. Τα κενά συννεφάκια είναι έτοιμα για χειρόγραφη γραφή.</string>
+    <string name="edit_bubble_text">Επεξεργασία κειμένου</string>
+    <string name="bubble_text_title">Κείμενο συννεφιού</string>
+    <string name="apply">Εφαρμογή</string>
     <string name="fill_title">Χρώμα και τόνος</string>
     <string name="fill_colour">Επίπεδο χρώμα</string>
     <string name="fill_apply">Γέμισμα καρέ</string>

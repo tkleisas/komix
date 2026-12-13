@@ -24,6 +24,7 @@ import androidx.ink.authoring.compose.InProgressStrokes
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
 import dev.komix.app.ink.InkAdapter
+import dev.komix.core.model.BubbleResizeCorner
 import dev.komix.core.model.PageViewport
 import dev.komix.core.model.Panel
 import dev.komix.core.model.Point
@@ -58,24 +59,35 @@ private fun SelectInputSurface(editor: EditorStateHolder, sceneViewport: PageVie
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val sceneStart = down.position.toScenePoint(sceneViewport)
                     down.consume()
-                    val handle = editor.selectedMannequinHandles().firstOrNull { (_, point) ->
-                        val dx = point.x - sceneStart.x
-                        val dy = point.y - sceneStart.y
-                        dx * dx + dy * dy <= HANDLE_HIT_RADIUS_PT * HANDLE_HIT_RADIUS_PT
-                    }
-                    val tailDrag = handle == null &&
-                        editor.isNearSelectedTail(sceneStart, TAIL_HIT_RADIUS_PT)
-                    if (handle == null && !tailDrag &&
-                        editor.selectedBubbleItem()?.bounds?.contains(sceneStart) != true
+                    val resizeCorner = editor.selectedBubbleItem()
+                        ?.takeIf { editor.selectedBubble?.panelId != null }
+                        ?.let { cornerAt(it.bounds, sceneStart, HANDLE_HIT_RADIUS_PT) }
+                    val handle = if (resizeCorner !=
+                        null
                     ) {
+                        null
+                    } else {
+                        editor.selectedMannequinHandles().firstOrNull { (_, point) ->
+                            val dx = point.x - sceneStart.x
+                            val dy = point.y - sceneStart.y
+                            dx * dx + dy * dy <= HANDLE_HIT_RADIUS_PT * HANDLE_HIT_RADIUS_PT
+                        }
+                    }
+                    val noDirectDrag = handle == null && resizeCorner == null &&
+                        !editor.isNearSelectedTail(sceneStart, TAIL_HIT_RADIUS_PT)
+                    val tailDrag = !noDirectDrag &&
+                        editor.isNearSelectedTail(sceneStart, TAIL_HIT_RADIUS_PT)
+                    val bubbleContainsStart =
+                        editor.selectedBubbleItem()?.bounds?.contains(sceneStart) == true
+                    if (noDirectDrag && !bubbleContainsStart) {
                         editor.selectBubbleAtScene(sceneStart)
                     }
-                    if (handle == null && !tailDrag && editor.selectedBubbleItem() == null) {
+                    if (noDirectDrag && editor.selectedBubbleItem() == null) {
                         editor.selectScaffoldAtScene(sceneStart)
                     }
-                    val moving = handle == null && !tailDrag &&
+                    val moving = noDirectDrag &&
                         editor.selectedBubbleItem()?.bounds?.contains(sceneStart) == true
-                    if (handle != null || tailDrag || moving) {
+                    if (!noDirectDrag || moving) {
                         var total = Offset.Zero
                         var lastScene = sceneStart
                         drag(down.id) { change ->
@@ -391,6 +403,20 @@ private fun LassoInputSurface(
             }
         }
     }
+}
+
+private fun cornerAt(bounds: RectPt, point: Point, radius: Float): BubbleResizeCorner? {
+    val corners = listOf(
+        BubbleResizeCorner.TOP_LEFT to Point(bounds.x, bounds.y),
+        BubbleResizeCorner.TOP_RIGHT to Point(bounds.right, bounds.y),
+        BubbleResizeCorner.BOTTOM_LEFT to Point(bounds.x, bounds.bottom),
+        BubbleResizeCorner.BOTTOM_RIGHT to Point(bounds.right, bounds.bottom)
+    )
+    return corners.firstOrNull { (_, corner) ->
+        val dx = corner.x - point.x
+        val dy = corner.y - point.y
+        dx * dx + dy * dy <= radius * radius
+    }?.first
 }
 
 private fun screenPathBounds(path: List<Offset>, viewport: PageViewport): RectPt? {

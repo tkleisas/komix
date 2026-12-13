@@ -10,6 +10,7 @@ import dev.komix.core.model.AddSceneItem
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
+import dev.komix.core.model.BubbleResizeCorner
 import dev.komix.core.model.BubbleTail
 import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ColorFill
@@ -531,6 +532,27 @@ class EditorStateHolder(initialProject: ComicProject) {
         val dx = point.x - anchor.x
         val dy = point.y - anchor.y
         return dx * dx + dy * dy <= radiusPt * radiusPt
+    }
+
+    fun resizeSelectedBubble(corner: BubbleResizeCorner, dx: Float, dy: Float) {
+        val selection = selectedBubble
+        val bubble = selectedBubbleItem()
+        if (selection == null || bubble == null) return
+        if (dx == 0f && dy == 0f) return
+        updateBubble(selection, bubble, bubble.resized(corner, dx, dy))
+    }
+
+    fun updateSelectedBubbleText(text: String, bold: Boolean, italic: Boolean) {
+        val selection = selectedBubble
+        val bubble = selectedBubbleItem()
+        if (selection == null || bubble == null) return
+        val runs = if (text.isBlank()) {
+            emptyList()
+        } else {
+            listOf(TextRun(text = text, bold = bold, italic = italic))
+        }
+        if (bubble.text == text && bubble.runs == runs) return
+        updateBubble(selection, bubble, bubble.copy(text = text, runs = runs))
     }
 
     fun moveSelectedBubble(dx: Float, dy: Float) {

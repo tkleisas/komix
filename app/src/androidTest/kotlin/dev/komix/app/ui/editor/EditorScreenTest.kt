@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
@@ -567,6 +568,47 @@ class EditorScreenTest {
         compose.onNodeWithTag(EditorTestTags.UNDO).assertIsDisplayed()
         compose.onNodeWithTag(EditorTestTags.PANEL_SELECTOR).assertIsDisplayed()
         compose.onNodeWithTag(EditorTestTags.PEN_TOOL).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun selectedBubbleTextCanBeEditedAfterPlacement() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_TEXT).performTextReplacement("First")
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_ADD).performClick()
+        compose.runOnIdle {
+            val bubble = requireNotNull(
+                editor.activePanel?.scene
+                    ?.layerOfKind(LayerKind.LETTERING)
+                    ?.items
+                    ?.filterIsInstance<dev.komix.core.model.BubbleBlock>()
+                    ?.single()
+            )
+            editor.selectBubbleAtScene(bubble.bounds.center)
+        }
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_TEXT_EDIT).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_TEXT).performTextReplacement("Edited")
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_TEXT_APPLY).performClick()
+        compose.runOnIdle {
+            val bubble = requireNotNull(editor.activePanel)
+                .scene
+                .layerOfKind(LayerKind.LETTERING)!!
+                .items
+                .filterIsInstance<dev.komix.core.model.BubbleBlock>()
+                .single()
+            assertEquals("Edited", bubble.text)
+        }
     }
 
     @Test

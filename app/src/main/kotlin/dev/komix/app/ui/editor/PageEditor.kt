@@ -31,8 +31,10 @@ import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.app.editor.EditorMode
 import dev.komix.app.editor.EditorStateHolder
+import dev.komix.core.model.BubbleResizeCorner
 import dev.komix.core.model.PageViewport
 import dev.komix.core.model.Panel
+import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.render.PageRenderView
 import dev.komix.render.PageRenderer
@@ -50,6 +52,8 @@ private const val FRAME_STROKE_DP = 2f
 private const val PAGE_TAIL_HIT_RADIUS_PT = 14f
 private const val SELECTION_DASH_ON = 6f
 private const val SELECTION_DASH_OFF = 4f
+private const val CORNER_HANDLE_HALF_DP = 4f
+private const val CORNER_HANDLE_SIZE_DP = 8f
 
 @Suppress("MagicNumber") // Editor chrome colour token.
 private val EditorBackground = Color(0xFFD9D2C6)
@@ -196,13 +200,19 @@ private fun PageBubbleInputSurface(editor: EditorStateHolder, viewport: PageView
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val pageStart = down.position.toPagePoint(viewport)
                     down.consume()
-                    val tailDrag = editor.isNearSelectedTail(pageStart, PAGE_TAIL_HIT_RADIUS_PT)
-                    if (!tailDrag && editor.selectedBubbleItem()?.bounds?.contains(pageStart) != true) {
+                    val resizeCorner = editor.selectedBubbleItem()
+                        ?.takeIf { editor.selectedBubble?.panelId == null }
+                        ?.let { pageCornerAt(it.bounds, pageStart, PAGE_TAIL_HIT_RADIUS_PT) }
+                    val tailDrag = resizeCorner == null &&
+                        editor.isNearSelectedTail(pageStart, PAGE_TAIL_HIT_RADIUS_PT)
+                    if (resizeCorner == null && !tailDrag &&
+                        editor.selectedBubbleItem()?.bounds?.contains(pageStart) != true
+                    ) {
                         editor.selectBubbleAtPage(pageStart)
                     }
-                    val moving = !tailDrag &&
+                    val moving = resizeCorner == null && !tailDrag &&
                         editor.selectedBubbleItem()?.bounds?.contains(pageStart) == true
-                    if (tailDrag || moving) {
+                    if (resizeCorner != null || tailDrag || moving) {
                         var total = Offset.Zero
                         var lastPage = pageStart
                         drag(down.id) { change ->
@@ -211,10 +221,16 @@ private fun PageBubbleInputSurface(editor: EditorStateHolder, viewport: PageView
                             previewDelta = total
                             change.consume()
                         }
-                        if (tailDrag) {
-                            editor.moveSelectedBubbleTail(lastPage)
-                        } else {
-                            editor.moveSelectedBubble(
+                        when {
+                            resizeCorner != null -> editor.resizeSelectedBubble(
+                                resizeCorner,
+                                total.x / viewport.scale,
+                                total.y / viewport.scale
+                            )
+
+                            tailDrag -> editor.moveSelectedBubbleTail(lastPage)
+
+                            else -> editor.moveSelectedBubble(
                                 total.x / viewport.scale,
                                 total.y / viewport.scale
                             )
@@ -259,8 +275,37 @@ private fun PageBubbleInputSurface(editor: EditorStateHolder, viewport: PageView
                 drawCircle(PageSelectionColor, radius = 6f * density, center = anchor)
                 drawCircle(Color.White, radius = 3f * density, center = anchor)
             }
+            listOf(
+                Offset(left, top),
+                Offset(left + size.width, top),
+                Offset(left, top + size.height),
+                Offset(left + size.width, top + size.height)
+            ).forEach { corner ->
+                drawRect(
+                    color = PageSelectionColor,
+                    topLeft = corner - Offset(CORNER_HANDLE_HALF_DP * density, CORNER_HANDLE_HALF_DP * density),
+                    size = androidx.compose.ui.geometry.Size(
+                        CORNER_HANDLE_SIZE_DP * density,
+                        CORNER_HANDLE_SIZE_DP * density
+                    )
+                )
+            }
         }
     }
+}
+
+private fun pageCornerAt(bounds: RectPt, point: Point, radius: Float): BubbleResizeCorner? {
+    val corners = listOf(
+        BubbleResizeCorner.TOP_LEFT to Point(bounds.x, bounds.y),
+        BubbleResizeCorner.TOP_RIGHT to Point(bounds.right, bounds.y),
+        BubbleResizeCorner.BOTTOM_LEFT to Point(bounds.x, bounds.bottom),
+        BubbleResizeCorner.BOTTOM_RIGHT to Point(bounds.right, bounds.bottom)
+    )
+    return corners.firstOrNull { (_, corner) ->
+        val dx = corner.x - point.x
+        val dy = corner.y - point.y
+        dx * dx + dy * dy <= radius * radius
+    }?.first
 }
 
 private fun Offset.toPagePoint(viewport: PageViewport) = dev.komix.core.model.Point(

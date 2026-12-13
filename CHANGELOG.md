@@ -6,6 +6,20 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-13
+
+### Added
+
+- Four corner resize handles for selected panel- and page-scoped bubbles.
+- Post-placement bubble text editing from the palette, with bold and italic
+  controls; edits update runs and remain undoable.
+- Bubble resize/text update tests (44 on-device tests total).
+
+### Notes
+
+- PDF font embedding/outline fallback, long-session memory checks, and a manual
+  hardware TalkBack traversal remain follow-ups.
+
 ## [1.11.0] - 2026-12-13
 
 ### Added

@@ -39,6 +39,22 @@ class BubbleTest {
     }
 
     @Test
+    fun `bubble resize corners respect the minimum size`() {
+        val bubble = BubbleBlock(
+            id = ItemId("bubble"),
+            z = 0,
+            bounds = RectPt(10f, 20f, 100f, 60f)
+        )
+
+        assertEquals(RectPt(20f, 30f, 90f, 50f), bubble.resized(BubbleResizeCorner.TOP_LEFT, 10f, 10f).bounds)
+        assertEquals(RectPt(10f, 20f, 80f, 40f), bubble.resized(BubbleResizeCorner.BOTTOM_RIGHT, -20f, -20f).bounds)
+        assertEquals(
+            RectPt(10f, 20f, 100f, BubbleBlock.MIN_SIZE_PT),
+            bubble.resized(BubbleResizeCorner.BOTTOM_RIGHT, 0f, -500f).bounds
+        )
+    }
+
+    @Test
     fun `bubble text size and tail geometry are validated`() {
         assertFailsWith<IllegalArgumentException> {
             BubbleBlock(

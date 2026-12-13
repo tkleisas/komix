@@ -65,6 +65,7 @@ fun FloatingToolPalette(
     onOpenMannequin: () -> Unit,
     onOpenFill: () -> Unit,
     onOpenBubble: () -> Unit,
+    onEditBubble: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -112,6 +113,7 @@ fun FloatingToolPalette(
                     onOpenMannequin = onOpenMannequin,
                     onOpenFill = onOpenFill,
                     onOpenBubble = onOpenBubble,
+                    onEditBubble = onEditBubble,
                     maxHeight = maxHeightDp,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
@@ -190,6 +192,7 @@ private fun ExpandedPalette(
     onOpenMannequin: () -> Unit,
     onOpenFill: () -> Unit,
     onOpenBubble: () -> Unit,
+    onEditBubble: () -> Unit,
     maxHeight: androidx.compose.ui.unit.Dp,
     dragModifier: Modifier
 ) {
@@ -292,7 +295,10 @@ private fun ExpandedPalette(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             FilterChip(
                 selected = editor.mode == EditorMode.PAGE_LAYOUT,
                 onClick = { editor.selectMode(EditorMode.PAGE_LAYOUT) },
@@ -305,6 +311,14 @@ private fun ExpandedPalette(
                 label = { Text(stringResource(R.string.panel_focus)) },
                 modifier = Modifier.testTag(EditorTestTags.PANEL_MODE)
             )
+            if (editor.selectedBubble != null) {
+                TextButton(
+                    onClick = onEditBubble,
+                    modifier = Modifier.testTag(EditorTestTags.BUBBLE_TEXT_EDIT)
+                ) {
+                    Text(stringResource(R.string.edit_bubble_text))
+                }
+            }
             if (editor.mode == EditorMode.PAGE_LAYOUT) {
                 TextButton(
                     onClick = editor.panels::addPanel,

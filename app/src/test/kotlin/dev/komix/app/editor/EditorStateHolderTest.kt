@@ -4,6 +4,7 @@ import dev.komix.app.data.SampleDocument
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
+import dev.komix.core.model.BubbleResizeCorner
 import dev.komix.core.model.CameraKeyframe
 import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ColorFill
@@ -548,6 +549,34 @@ class EditorStateHolderTest {
             .filterIsInstance<BubbleBlock>()
             .single()
         assertEquals(runs, bubble.runs)
+    }
+
+    @Test
+    fun `selected bubble text and resize edits are undoable`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addBubble(BubbleKind.SPEECH, "Hello")
+        val bubble = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.LETTERING)
+                ?.items
+                ?.filterIsInstance<BubbleBlock>()
+                ?.single()
+        )
+        editor.selectBubbleAtScene(bubble.bounds.center)
+        val originalBounds = bubble.bounds
+
+        editor.updateSelectedBubbleText("Changed", bold = true, italic = false)
+        val edited = requireNotNull(editor.selectedBubbleItem())
+        assertEquals("Changed", edited.text)
+        assertTrue(edited.runs.single().bold)
+
+        editor.resizeSelectedBubble(BubbleResizeCorner.BOTTOM_RIGHT, 20f, 10f)
+        val resized = requireNotNull(editor.selectedBubbleItem()).bounds
+        assertEquals(originalBounds.width + 20f, resized.width)
+        assertEquals(originalBounds.height + 10f, resized.height)
+        editor.undo()
+        editor.selectBubbleAtScene(originalBounds.center)
+        assertEquals(originalBounds.width, requireNotNull(editor.selectedBubbleItem()).bounds.width)
     }
 
     @Test

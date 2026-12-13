@@ -106,6 +106,9 @@
     <string name="bubble_burst">Burst</string>
     <string name="bubble_caption">Caption</string>
     <string name="bubble_hint">Bubbles stay editable and sit above ink. Empty bubbles are ready for hand lettering.</string>
+    <string name="edit_bubble_text">Edit text</string>
+    <string name="bubble_text_title">Bubble text</string>
+    <string name="apply">Apply</string>
     <string name="fill_title">Colour and tone</string>
     <string name="fill_colour">Flat colour</string>
     <string name="fill_apply">Fill panel</string>

@@ -52,6 +52,8 @@ object EditorTestTags {
     const val BUBBLE_TOOL = "bubble-tool"
     const val BUBBLE_ADD = "bubble-add"
     const val BUBBLE_TEXT = "bubble-text"
+    const val BUBBLE_TEXT_EDIT = "bubble-text-edit"
+    const val BUBBLE_TEXT_APPLY = "bubble-text-apply"
     const val BUBBLE_SCOPE_PANEL = "bubble-scope-panel"
     const val BUBBLE_SCOPE_PAGE = "bubble-scope-page"
     const val SELECT_TOOL = "select-tool"
