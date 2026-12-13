@@ -6,6 +6,23 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-13
+
+### Added
+
+- Rich text runs in bubble text with bold, italic, and per-run colour.
+- Persistence and codec round-trips for bubble runs and font ids.
+- Bubble editor toggles for bold and italic, creating a styled run.
+- Bundled Comic Neue regular font under the SIL Open Font License, registered
+  with the renderer and included in third-party notices.
+- Rich-run rendering, persistence, and bundled-font tests (43 on-device tests
+  total).
+
+### Notes
+
+- Bubble resizing, PDF font embedding/outline fallback, long-session memory
+  checks, and a manual hardware TalkBack traversal remain follow-ups.
+
 ## [1.10.0] - 2026-12-13
 
 ### Added

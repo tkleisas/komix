@@ -48,3 +48,12 @@ fonts must be OFL or GPL-compatible and must cover Latin and Greek before 1.0.
 - No analytics, ad, or telemetry SDK is included.
 - Model weights, if ever added, must be opt-in, checksum-verified, and
   licence-attributed; the core APK does not bundle them.
+
+
+## Comic Neue
+
+Bundled comic lettering font. Copyright © 2014–2024 Comic Neue authors
+(Craig Rozynski and contributors). Licensed under the SIL Open Font License,
+Version 1.1. The full license text is in
+`app/src/main/assets/licenses/ComicNeue-OFL.txt`.
+Source: https://github.com/google/fonts/tree/main/ofl/comicneue

@@ -26,6 +26,7 @@ import dev.komix.core.model.ScaffoldStyle
 import dev.komix.core.model.ScaffoldTransform
 import dev.komix.core.model.SceneItem
 import dev.komix.core.model.SceneLayer
+import dev.komix.core.model.TextRun
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneSpec
 import dev.komix.core.model.UpdatePanel
@@ -201,7 +202,7 @@ class PanelCompositionController(
         commit(UpdatePanel(page().id, panel, panel.withLayer(layerId, transform)))
     }
 
-    fun addBubble(kind: BubbleKind, text: String) {
+    fun addBubble(kind: BubbleKind, text: String, runs: List<TextRun> = emptyList()) {
         val panel = activePanel() ?: return
         val prepared = panel.withLetteringLayer()
         val layer = requireNotNull(prepared.scene.layerOfKind(LayerKind.LETTERING)) {
@@ -222,6 +223,7 @@ class PanelCompositionController(
             bounds = bounds,
             kind = kind,
             text = text,
+            runs = runs,
             tail = if (kind == BubbleKind.CAPTION || kind == BubbleKind.BURST) {
                 null
             } else {

@@ -23,6 +23,22 @@ class BubbleTest {
     }
 
     @Test
+    fun `rich text runs and font ids are retained`() {
+        val bubble = BubbleBlock(
+            id = ItemId("bubble"),
+            z = 0,
+            bounds = RectPt(0f, 0f, 100f, 50f),
+            text = "Hello!",
+            runs = listOf(TextRun("Hello", bold = true), TextRun("!", italic = true)),
+            style = BubbleStyle(fontId = "comic-neue")
+        )
+
+        assertEquals(2, bubble.runs.size)
+        assertEquals(true, bubble.runs.first().bold)
+        assertEquals("comic-neue", bubble.style.fontId)
+    }
+
+    @Test
     fun `bubble text size and tail geometry are validated`() {
         assertFailsWith<IllegalArgumentException> {
             BubbleBlock(

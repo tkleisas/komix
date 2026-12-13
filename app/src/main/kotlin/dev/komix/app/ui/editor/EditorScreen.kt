@@ -343,11 +343,11 @@ fun EditorScreen(
 
     if (showBubble) {
         BubbleDialog(
-            onAdd = { kind, text, pageScoped ->
+            onAdd = { kind, text, pageScoped, runs ->
                 if (pageScoped) {
-                    editor.addPageBubble(kind, text)
+                    editor.addPageBubble(kind, text, runs)
                 } else {
-                    editor.panels.addBubble(kind, text)
+                    editor.panels.addBubble(kind, text, runs)
                 }
             },
             onDismiss = { showBubble = false }

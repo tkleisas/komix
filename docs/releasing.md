@@ -243,13 +243,12 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.10.0` release adds numeric IK for dragged mannequin joint handles,
-thirteen staging presets including leaning/kick/falling, and the accumulated
-tour-editor sharing/golden-frame/accessibility/archive-fuzz work through
-v1.9.0. It was published by the tag workflow and installed on the connected
-Lenovo tablet as an in-place upgrade from 1.9.0. Long-session memory checks, a
-manual hardware TalkBack traversal, rich text, and bundled fonts remain tracked
-in PLAN.md.
+The `v1.11.0` release adds rich text runs (bold, italic, per-run colour) to
+bubbles, persists run/font metadata, and bundles the OFL Comic Neue comic font
+with its license. It was published by the tag workflow and installed on the
+connected Lenovo tablet as an in-place upgrade from 1.10.0. Long-session memory
+checks, a manual hardware TalkBack traversal, bubble resizing, and PDF font
+embedding remain tracked in PLAN.md.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

@@ -46,6 +46,7 @@ import dev.komix.core.model.SceneView
 import dev.komix.core.model.Story
 import dev.komix.core.model.StoryId
 import dev.komix.core.model.StrokePayload
+import dev.komix.core.model.TextRun
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneGradient
 import dev.komix.core.model.ToneKind
@@ -345,6 +346,10 @@ class ProjectCodecTest {
                 kind = BubbleKind.BURST,
                 text = "Boom!",
                 textSizePt = 22f,
+                runs = listOf(
+                    TextRun("Boom", bold = true, colorArgb = 0xFFCC0000.toInt()),
+                    TextRun("!", italic = true)
+                ),
                 tail = BubbleTail(
                     anchor = Point(40f, 110f),
                     baseWidthPt = 20f,

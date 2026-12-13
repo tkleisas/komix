@@ -36,6 +36,7 @@ import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
+import dev.komix.core.model.TextRun
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.UpdatePageBackground
 import dev.komix.core.model.UpdatePageSceneItem
@@ -358,7 +359,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         commit(edit)
     }
 
-    fun addPageBubble(kind: BubbleKind, text: String) {
+    fun addPageBubble(kind: BubbleKind, text: String, runs: List<TextRun> = emptyList()) {
         val currentPage = page
         val existing = currentPage.pageLayerOfKind(LayerKind.LETTERING)
         val layer = existing ?: SceneLayer(
@@ -381,6 +382,7 @@ class EditorStateHolder(initialProject: ComicProject) {
             bounds = bounds,
             kind = kind,
             text = text,
+            runs = runs,
             tail = if (kind == BubbleKind.CAPTION || kind == BubbleKind.BURST) {
                 null
             } else {

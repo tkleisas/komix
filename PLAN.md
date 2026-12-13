@@ -239,11 +239,14 @@ Target: delivered incrementally.
 - [x] Stored and rendered tails: triangle, curved, and thought chain, with base
   width and curve parameters. The Select tool drags the tail anchor in-canvas.
 - [x] Text with centre alignment, line spacing, padding, and auto-fit down to a
-  minimum size. Rich runs, bold/italic, and per-run colour are follow-ups.
+  minimum size.
+- [x] Rich text runs with bold, italic, and per-run colour; styles persist and
+  render through `StaticLayout` spans.
 - [x] Empty bubbles for hand lettering.
 - [x] Panel-scoped and page-scoped lettering. Page layers persist, render above
   panel borders, cross gutters, and are included in PNG/PDF/video output.
-- [ ] Bundled OFL comic fonts and Greek coverage; the system sans font is used.
+- [x] Bundled Comic Neue (OFL) regular font with license and stable font id.
+  Greek coverage remains a font-substitution follow-up.
 - [x] In-canvas bubble moving and tail-anchor dragging with the Select tool.
 - [ ] Bubble resize handles and text editing after placement.
 - [ ] PDF text embedding/outline fallback.
@@ -251,9 +254,8 @@ Target: delivered incrementally.
 Acceptance: add speech, thought, whisper, burst, and caption bubbles to a panel
 or the page, edit their text in the add dialog, see auto-fit rendering above ink
 and panel borders, move bubbles and drag tails on canvas, and export them.
-Verified by model, page-layer command, codec, controller, export-render, and 30
-on-device tests. Rich text, bundled fonts, bubble resize, and PDF text embedding
-remain follow-ups.
+Verified by model, page-layer command, codec, controller, export-render, and 43
+on-device tests. Bubble resize and PDF font embedding remain follow-ups.
 
 ### 0.5.0 — camera video
 
@@ -353,7 +355,7 @@ TalkBack audit remain follow-ups.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 41 on-device tests pass.
+- [x] Full `check`, JVM tests, and 43 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.

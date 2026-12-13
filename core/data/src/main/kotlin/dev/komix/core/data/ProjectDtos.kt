@@ -158,7 +158,16 @@ internal data class BubbleDto(
     val text: String = "",
     val textSizePt: Float = 18f,
     val style: BubbleStyleDto = BubbleStyleDto(),
-    val tail: BubbleTailDto? = null
+    val tail: BubbleTailDto? = null,
+    val runs: List<TextRunDto> = emptyList()
+)
+
+@Serializable
+internal data class TextRunDto(
+    val text: String,
+    val bold: Boolean = false,
+    val italic: Boolean = false,
+    val colorArgb: Int? = null
 )
 
 @Serializable
@@ -167,7 +176,8 @@ internal data class BubbleStyleDto(
     val outlineArgb: Int = 0xFF111111.toInt(),
     val outlineWidthPt: Float = 2f,
     val textColorArgb: Int = 0xFF111111.toInt(),
-    val dashedOutline: Boolean = false
+    val dashedOutline: Boolean = false,
+    val fontId: String = "comic-neue"
 )
 
 @Serializable

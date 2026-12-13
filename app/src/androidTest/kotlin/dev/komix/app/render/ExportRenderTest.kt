@@ -22,6 +22,7 @@ import dev.komix.core.model.ProjectId
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
+import dev.komix.core.model.TextRun
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneKind
 import dev.komix.core.model.ToneSpec
@@ -149,6 +150,35 @@ class ExportRenderTest {
             }
         }
         assertTrue(differences > 0)
+    }
+
+    @Test
+    fun richTextRunsRenderWithTheirOwnColour() {
+        val page = SampleDocument.create()
+        val panel = page.panels.first()
+        val lettering = requireNotNull(panel.scene.layerOfKind(LayerKind.LETTERING))
+        val bubble = dev.komix.core.model.BubbleBlock(
+            id = ItemId("rich-bubble"),
+            z = 0,
+            bounds = RectPt(60f, 40f, 180f, 100f),
+            text = "RICH",
+            textSizePt = 30f,
+            runs = listOf(TextRun("RICH", bold = true, colorArgb = 0xFFFF0000.toInt()))
+        )
+        val rendered = page.mapPanel(panel.id) { it.withLayerItems(lettering.id, listOf(bubble)) }
+        val bitmap = render(rendered)
+        val frame = panel.frame
+        var redPixels = 0
+        for (x in (frame.x + 60f).toInt() until (frame.x + 240f).toInt()) {
+            for (y in (frame.y + 40f).toInt() until (frame.y + 140f).toInt()) {
+                val pixel = bitmap.getPixel((x * exportScale).toInt(), (y * exportScale).toInt())
+                val red = (pixel shr 16) and 0xFF
+                val green = (pixel shr 8) and 0xFF
+                val blue = pixel and 0xFF
+                if (red > 180 && green < 100 && blue < 100) redPixels++
+            }
+        }
+        assertTrue(redPixels > 0)
     }
 
     @Test

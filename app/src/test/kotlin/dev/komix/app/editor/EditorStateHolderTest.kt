@@ -21,6 +21,7 @@ import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.StrokePayload
+import dev.komix.core.model.TextRun
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneSpec
 import java.time.Instant
@@ -531,6 +532,22 @@ class EditorStateHolderTest {
         val solved = editor.selectedScaffoldItem()?.spec as? ScaffoldSpec.Mannequin3D
         assertTrue(solved?.jointAdjustments?.isNotEmpty() == true)
         editor.undo()
+    }
+
+    @Test
+    fun `bubble placement keeps rich text runs`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val runs = listOf(TextRun("Bold", bold = true), TextRun(" italic", italic = true))
+
+        editor.panels.addBubble(BubbleKind.SPEECH, "Bold italic", runs)
+
+        val bubble = requireNotNull(editor.activePanel)
+            .scene
+            .layerOfKind(LayerKind.LETTERING)!!
+            .items
+            .filterIsInstance<BubbleBlock>()
+            .single()
+        assertEquals(runs, bubble.runs)
     }
 
     @Test

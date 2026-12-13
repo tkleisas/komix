@@ -95,6 +95,8 @@
     <string name="bubble_title">Add bubble</string>
     <string name="bubble_text">Text</string>
     <string name="bubble_shape">Shape</string>
+    <string name="bubble_bold">Bold</string>
+    <string name="bubble_italic">Italic</string>
     <string name="bubble_scope">Scope</string>
     <string name="bubble_scope_panel">Panel</string>
     <string name="bubble_scope_page">Page</string>

@@ -24,12 +24,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.core.model.BubbleKind
+import dev.komix.core.model.TextRun
 
 @Composable
-fun BubbleDialog(onAdd: (BubbleKind, String, Boolean) -> Unit, onDismiss: () -> Unit) {
+fun BubbleDialog(onAdd: (BubbleKind, String, Boolean, List<TextRun>) -> Unit, onDismiss: () -> Unit) {
     var kind by remember { mutableStateOf(BubbleKind.SPEECH) }
     var text by remember { mutableStateOf("") }
     var pageScoped by remember { mutableStateOf(false) }
+    var bold by remember { mutableStateOf(false) }
+    var italic by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -64,6 +67,18 @@ fun BubbleDialog(onAdd: (BubbleKind, String, Boolean) -> Unit, onDismiss: () -> 
                         modifier = Modifier.testTag(EditorTestTags.BUBBLE_SCOPE_PAGE)
                     )
                 }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(
+                        selected = bold,
+                        onClick = { bold = !bold },
+                        label = { Text(stringResource(R.string.bubble_bold)) }
+                    )
+                    FilterChip(
+                        selected = italic,
+                        onClick = { italic = !italic },
+                        label = { Text(stringResource(R.string.bubble_italic)) }
+                    )
+                }
                 Text(stringResource(R.string.bubble_shape))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -86,7 +101,12 @@ fun BubbleDialog(onAdd: (BubbleKind, String, Boolean) -> Unit, onDismiss: () -> 
         confirmButton = {
             TextButton(
                 onClick = {
-                    onAdd(kind, text, pageScoped)
+                    val runs = if (text.isBlank()) {
+                        emptyList()
+                    } else {
+                        listOf(TextRun(text = text, bold = bold, italic = italic))
+                    }
+                    onAdd(kind, text, pageScoped, runs)
                     onDismiss()
                 },
                 modifier = Modifier.testTag(EditorTestTags.BUBBLE_ADD)

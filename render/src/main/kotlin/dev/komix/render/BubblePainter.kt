@@ -6,9 +6,14 @@ import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Typeface
 import android.text.Layout
+import android.text.Spannable
+import android.text.SpannableStringBuilder
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
 import dev.komix.core.model.BubbleStyle
@@ -131,10 +136,11 @@ object BubblePainter {
     }
 
     private fun drawText(canvas: Canvas, bubble: BubbleBlock) {
-        if (bubble.text.isBlank()) return
+        val text = bubbleText(bubble)
+        if (text.isEmpty()) return
         val padding = min(bubble.bounds.width, bubble.bounds.height) * TEXT_PADDING_FRACTION
         val layoutWidth = (bubble.bounds.width - padding * 2f).toInt().coerceAtLeast(1)
-        val layout = layoutText(bubble, layoutWidth, bubble.bounds.height - padding * 2f)
+        val layout = layoutText(bubble, text, layoutWidth, bubble.bounds.height - padding * 2f)
         canvas.save()
         canvas.translate(
             bubble.bounds.centerX - layoutWidth / 2f,
@@ -144,21 +150,51 @@ object BubblePainter {
         canvas.restore()
     }
 
-    private fun layoutText(bubble: BubbleBlock, width: Int, maxHeight: Float): StaticLayout {
+    private fun layoutText(bubble: BubbleBlock, text: CharSequence, width: Int, maxHeight: Float): StaticLayout {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = bubble.style.textColorArgb
             textAlign = Paint.Align.CENTER
+            typeface = BubbleFonts.typeface(bubble.style.fontId) ?: Typeface.DEFAULT
         }
         var size = bubble.textSizePt
-        var layout = buildLayout(bubble.text, paint, width, size)
+        var layout = buildLayout(text, paint, width, size)
         while (layout.height > maxHeight && size > MIN_TEXT_SIZE_PT) {
             size -= TEXT_SIZE_STEP_PT
-            layout = buildLayout(bubble.text, paint, width, size)
+            layout = buildLayout(text, paint, width, size)
         }
         return layout
     }
 
-    private fun buildLayout(text: String, paint: TextPaint, width: Int, size: Float): StaticLayout {
+    private fun bubbleText(bubble: BubbleBlock): CharSequence {
+        if (bubble.runs.isEmpty()) return bubble.text
+        val builder = SpannableStringBuilder()
+        bubble.runs.forEach { appendRun(builder, it) }
+        return builder
+    }
+
+    private fun appendRun(builder: SpannableStringBuilder, run: dev.komix.core.model.TextRun) {
+        val start = builder.length
+        builder.append(run.text)
+        val end = builder.length
+        if (run.bold || run.italic) {
+            val style = when {
+                run.bold && run.italic -> Typeface.BOLD_ITALIC
+                run.bold -> Typeface.BOLD
+                else -> Typeface.ITALIC
+            }
+            builder.setSpan(StyleSpan(style), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        run.colorArgb?.let { color ->
+            builder.setSpan(
+                ForegroundColorSpan(color),
+                start,
+                end,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+    }
+
+    private fun buildLayout(text: CharSequence, paint: TextPaint, width: Int, size: Float): StaticLayout {
         paint.textSize = size
         return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)

@@ -7,6 +7,7 @@ import dev.komix.core.model.BubbleTail
 import dev.komix.core.model.BubbleTailStyle
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.Point
+import dev.komix.core.model.TextRun
 
 internal fun BubbleBlock.bubbleDto(): ItemDto = ItemDto(
     type = "bubble",
@@ -21,7 +22,8 @@ internal fun BubbleBlock.bubbleDto(): ItemDto = ItemDto(
         style = style.toDto(),
         tail = tail?.let {
             BubbleTailDto(it.anchor.x, it.anchor.y, it.baseWidthPt, it.curve, it.style.name)
-        }
+        },
+        runs = runs.map { TextRunDto(it.text, it.bold, it.italic, it.colorArgb) }
     )
 )
 
@@ -43,7 +45,8 @@ internal fun ItemDto.bubbleItem(): BubbleBlock {
                 curve = it.curve,
                 style = enumValue<BubbleTailStyle>(it.style, "bubble tail style")
             )
-        }
+        },
+        runs = dto.runs.map { TextRun(it.text, it.bold, it.italic, it.colorArgb) }
     )
 }
 
@@ -52,7 +55,8 @@ private fun BubbleStyle.toDto(): BubbleStyleDto = BubbleStyleDto(
     outlineArgb = outlineArgb,
     outlineWidthPt = outlineWidthPt,
     textColorArgb = textColorArgb,
-    dashedOutline = dashedOutline
+    dashedOutline = dashedOutline,
+    fontId = fontId
 )
 
 private fun BubbleStyleDto.toDomain(): BubbleStyle = BubbleStyle(
@@ -60,5 +64,6 @@ private fun BubbleStyleDto.toDomain(): BubbleStyle = BubbleStyle(
     outlineArgb = outlineArgb,
     outlineWidthPt = outlineWidthPt,
     textColorArgb = textColorArgb,
-    dashedOutline = dashedOutline
+    dashedOutline = dashedOutline,
+    fontId = fontId
 )

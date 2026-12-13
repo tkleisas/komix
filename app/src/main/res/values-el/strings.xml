@@ -95,6 +95,8 @@
     <string name="bubble_title">Προσθήκη συννεφιού</string>
     <string name="bubble_text">Κείμενο</string>
     <string name="bubble_shape">Σχήμα</string>
+    <string name="bubble_bold">Έντονα</string>
+    <string name="bubble_italic">Πλάγια</string>
     <string name="bubble_scope">Εμβέλεια</string>
     <string name="bubble_scope_panel">Καρέ</string>
     <string name="bubble_scope_page">Σελίδα</string>
