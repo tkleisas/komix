@@ -32,4 +32,14 @@
     <string name="frame_scene">Frame</string>
     <string name="clone_panel">Clone</string>
     <string name="guides">Guides</string>
+    <string name="project_archive">Project archive and backups</string>
+    <string name="export_archive">Export .komix</string>
+    <string name="import_archive">Import .komix</string>
+    <string name="restore_latest_backup">Restore latest backup</string>
+    <string name="backup_hint">A rotating local backup is saved while you draw. Export a .komix file for safekeeping or moving to another device.</string>
+    <string name="archive_exported">Project archive exported</string>
+    <string name="archive_imported">Project archive imported</string>
+    <string name="archive_failed">Project archive operation failed</string>
+    <string name="backup_restored">Latest backup restored</string>
+    <string name="backup_failed">No local backup available</string>
 </resources>

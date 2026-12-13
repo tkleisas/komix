@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -18,7 +19,14 @@ import dev.komix.app.settings.OrientationLock
 import dev.komix.app.ui.editor.EditorTestTags
 
 @Composable
-fun SettingsDialog(settings: AppSettings, onOrientationChange: (OrientationLock) -> Unit, onDismiss: () -> Unit) {
+fun SettingsDialog(
+    settings: AppSettings,
+    onOrientationChange: (OrientationLock) -> Unit,
+    onExportArchive: () -> Unit,
+    onImportArchive: () -> Unit,
+    onRestoreLatestBackup: () -> Unit,
+    onDismiss: () -> Unit
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings)) },
@@ -47,7 +55,24 @@ fun SettingsDialog(settings: AppSettings, onOrientationChange: (OrientationLock)
                 }
                 Text(
                     text = stringResource(R.string.orientation_hint),
-                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                Text(stringResource(R.string.project_archive))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onExportArchive) {
+                        Text(stringResource(R.string.export_archive))
+                    }
+                    TextButton(onClick = onImportArchive) {
+                        Text(stringResource(R.string.import_archive))
+                    }
+                }
+                TextButton(onClick = onRestoreLatestBackup) {
+                    Text(stringResource(R.string.restore_latest_backup))
+                }
+                Text(
+                    text = stringResource(R.string.backup_hint),
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
         },

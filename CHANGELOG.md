@@ -6,6 +6,25 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
+### Added
+
+- Portable `.komix` archive v1 (manifest + versioned project JSON, bounded
+  entry/archive sizes).
+- Export/import `.komix` through the Storage Access Framework.
+- Rotating local backups (last 5, at most once every 2 minutes), with a
+  restore-latest-backup action in Settings.
+- Corrupt-save preservation and archive/backup tests.
+- Settings dialog project-archive and backup actions.
+
+### Notes
+
+- SQLDelight remains a planned technical upgrade; the walking-skeleton JSON
+  store and portable archive are intentionally decoupled.
+- Automatic backups currently live in app-private storage; a user-selected SAF
+  directory is a follow-up.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

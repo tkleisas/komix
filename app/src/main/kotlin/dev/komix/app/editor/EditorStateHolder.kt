@@ -50,7 +50,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         )
     )
 
-    private val history = ProjectHistory(initialProject)
+    private var history = ProjectHistory(initialProject)
     private var nextStrokeId = 0
     private var nextCloneId = 0
 
@@ -190,6 +190,16 @@ class EditorStateHolder(initialProject: ComicProject) {
         }
     }
 
+    private fun nextStrokeNumber(restored: ComicProject): Int = restored.pages
+        .flatMap { it.panels }
+        .flatMap { it.scene.layers }
+        .flatMap { it.items }
+        .filterIsInstance<InkStroke>()
+        .mapNotNull { it.id.value.removePrefix("stroke-").toIntOrNull() }
+        .maxOrNull()
+        ?.plus(1)
+        ?: 0
+
     fun eraseInk(panelId: PanelId, points: List<Point>, radiusPt: Float = DEFAULT_ERASER_RADIUS_PT) {
         if (points.isEmpty()) return
         require(radiusPt.isFinite() && radiusPt >= 0f) { "Eraser radius must be finite and non-negative" }
@@ -242,6 +252,19 @@ class EditorStateHolder(initialProject: ComicProject) {
         }
         val edit: PageEdit = if (edits.size == 1) edits.single() else CompositeEdit(page.id, edits)
         commit(edit)
+    }
+
+    fun restoreProject(restored: ComicProject) {
+        require(restored.pages.isNotEmpty()) { "A project must have at least one page" }
+        project = restored
+        history = ProjectHistory(restored)
+        activePanelId = restored.pages.first().panels.first().id
+        viewports.clearScene()
+        mode = EditorMode.PANEL_FOCUS
+        framing = false
+        nextStrokeId = nextStrokeNumber(restored)
+        nextCloneId = 0
+        syncHistoryState()
     }
 
     fun undo() {

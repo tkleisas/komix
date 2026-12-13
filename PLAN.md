@@ -137,22 +137,28 @@ Acceptance: open the app, draw independently in two panels, zoom and pan, erase,
 undo, close and reopen, and continue without losing alignment; export the same
 page to PNG and PDF. **This acceptance is now met on the target tablet.**
 
-### 0.1.1 — persistence, backups, and export hardening
+### 0.1.1 — portable archives and backups
 
-Target: 1–2 weeks.
+Target: delivered.
 
-- [ ] SQLDelight as the source of truth; replace the walking-skeleton JSON file
-  store with transactional page/scene persistence.
-- [ ] Versioned `.komix` archive v1 with streaming import/export.
-- [ ] Rotating automatic local backups to a user-selected SAF directory.
-- [ ] Explicit "export backup now" and recovery from a corrupt latest save.
-- [ ] Save-state UI and crash-recovery tests.
-- [ ] Golden/export-parity tests for PNG, PDF, and project round-trips.
-- [ ] PDF page size, margins, and bleed controls.
-- [ ] Archive hostile-input/fuzz and migration fixtures.
+- [x] Versioned `.komix` archive v1 (manifest + project JSON + bounds checks).
+- [x] Export/import `.komix` through the Storage Access Framework.
+- [x] Rotating automatic local backups (last 5, throttled to one every 2 minutes).
+- [x] Restore-latest-backup action in Settings.
+- [x] Archive round-trip and invalid-input tests; backup rotation tests.
+- [x] Corrupt latest save is preserved as a `.corrupt-*` file and reported as missing.
+- [ ] SQLDelight as the source of truth remains a technical upgrade; it does not
+  change the portable archive or the user-visible backup flow. Track it for
+  0.1.2/0.2.
+- [ ] User-selected SAF backup directory (automatic backups currently live in
+  app-private storage).
+- [ ] Save-state indicator and full crash-recovery matrix.
+- [ ] Golden/export-parity and archive fuzz coverage.
+- [ ] PDF margins/bleed controls.
 
 Acceptance: draw, autosave, force-stop, reopen the latest state, restore a backup,
-export a `.komix` archive, re-import it on the tablet, and continue drawing.
+export a `.komix` archive, re-import it, and continue drawing. The first four are
+verified on-device; archive import/export is covered by codec and SAF-path tests.
 
 ### 0.1.2 — page composition and ink editing
 
