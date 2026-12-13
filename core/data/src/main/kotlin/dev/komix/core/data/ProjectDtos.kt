@@ -254,6 +254,8 @@ internal data class ScaffoldDto(
     val showCrossContours: Boolean? = null,
     val showGroundGrid: Boolean? = null,
     val jointAdjustments: List<JointAdjustmentDto> = emptyList(),
+    val showAnatomy: Boolean? = null,
+    val showPerspectiveGrid: Boolean? = null,
     val planarView: String? = null,
     val showPlanes: Boolean? = null,
     val transform: ScaffoldTransformDto,

@@ -280,6 +280,34 @@ class ScaffoldEngineTest {
     }
 
     @Test
+    fun `lying pose and anatomy overlays enrich the rig`() {
+        val standing = ScaffoldEngine.build(block(ScaffoldSpec.Mannequin3D()))
+        val lying = ScaffoldEngine.build(
+            block(ScaffoldSpec.Mannequin3D(pose = MannequinPose.LYING))
+        )
+        val anatomy = ScaffoldEngine.build(
+            block(ScaffoldSpec.Mannequin3D(showAnatomy = true))
+        )
+        val perspective = ScaffoldEngine.build(
+            block(ScaffoldSpec.Mannequin3D(showPerspectiveGrid = true))
+        )
+
+        assertTrue(standing != lying)
+        assertTrue(lying.primitives.isNotEmpty())
+        assertTrue(anatomy.primitives.size > standing.primitives.size)
+        assertTrue(perspective.primitives.size > standing.primitives.size)
+    }
+
+    @Test
+    fun `joint limits clamp hinge angles`() {
+        val pose = MannequinPoses.angles(MannequinPose.STANDING).adjusted(
+            mapOf(MannequinJoint.ELBOW_BEND_L to 400f)
+        )
+
+        assertTrue(pose.elbowBendL <= MannequinJoint.ELBOW_BEND_L.maxDegrees)
+    }
+
+    @Test
     fun `empty scaffold lists are rejected`() {
         assertFailsWith<IllegalArgumentException> { ScaffoldDisplayList(emptyList()) }
     }

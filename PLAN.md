@@ -297,18 +297,20 @@ Target: delivered incrementally.
   codec round-trip, and undo.
 - [x] Planar (Asaro-style) head mode with front, 3/4, and profile views plus a
   plane-facet toggle, insertable from the figure dialog.
-- [x] Kneeling pose and nine preset poses.
-- [ ] Lying pose and anatomy overlays (muscle volumes, cross-sections, lighting).
-- [ ] Hinge constraints and IK-safe handle motion.
-- [ ] Perspective matching against a panel horizon/vanishing points; the orbit
-  camera and ground grid remain the current aids.
+- [x] Ten preset poses including kneeling and lying.
+- [x] Lying pose and anatomy overlays (muscle-group ellipses).
+- [x] Hinge constraints: per-joint minimum/maximum limits clamp final pose angles.
+- [x] Perspective matching aid: horizon, centreline, and converging ground rays
+  driven by the mannequin orbit camera.
 - [ ] Additional staging presets.
+- [ ] Full IK solve for dragged handles (current handles adjust bounded joints).
 
 Acceptance: insert a mannequin, select it with the Select tool, drag joint
-handles, save/rename/delete a custom pose, insert a planar head in all views,
-persist and reopen the project, and undo each edit. Verified by scaffold,
-codec, model, controller, and 33 on-device tests. Lying pose, anatomy overlays,
-constraints, and perspective matching remain follow-ups.
+handles, use the lying pose, enable anatomy and perspective aids, save/rename/
+delete a custom pose, insert a planar head in all views, persist and reopen the
+project, and undo each edit. Verified by scaffold, codec, model, controller, and
+38 on-device tests. Additional staging presets and a full IK solve remain
+follow-ups.
 
 ### 0.7.0 — print and stability
 
@@ -330,6 +332,8 @@ Target: delivered incrementally.
 - [x] Publication hierarchy: Book/issue → Story → Page → Panel → Scene, with an
   optional cover page and legacy-project normalization.
 - [ ] Expanded migration/archive fuzz and long-session memory checks.
+- [x] Full-screen immersive focus mode that hides editor chrome and system bars
+  while drawing, with an exit affordance.
 - [ ] Full TalkBack traversal audit and dynamic-type review.
 
 Acceptance: apply and persist paper grain, run the 200-panel and 1,000-item
@@ -343,7 +347,7 @@ TalkBack audit remain follow-ups.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 37 on-device tests pass.
+- [x] Full `check`, JVM tests, and 38 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.

@@ -152,3 +152,12 @@ Before adding colour and lettering complexity:
 
 The UX flow is considered validated when an artist can complete the three flows
 above on the target tablet without a tutorial.
+
+
+## Full-screen focus mode
+
+The **Focus** action removes the top app bar, panel selector, and floating
+palette, hides the Android system bars, and expands the drawing canvas to the
+whole display. A single **Exit focus** button remains in the top-right corner.
+The mode is editor UI state, not document data, and leaving the editor restores
+the system bars. This supports uninterrupted stylus drawing on tablets.

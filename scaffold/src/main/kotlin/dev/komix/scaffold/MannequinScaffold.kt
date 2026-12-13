@@ -122,7 +122,7 @@ object MannequinScaffold {
         val rightLeg = leg(hipR, pose.hipSwingR, pose.kneeBendR, 3f)
 
         fun scaled(point: Vec3): Vec3 = Vec3(point.x, point.y * height, point.z * height)
-        return Skeleton(
+        val raw = Skeleton(
             pelvis = scaled(pelvis),
             chest = scaled(chest),
             neck = scaled(neck),
@@ -141,6 +141,37 @@ object MannequinScaffold {
             ankleR = scaled(rightLeg.third),
             height = 8f * height,
             proportions = proportions
+        )
+        return raw.oriented(pose.rootPitch)
+    }
+
+    private fun Skeleton.oriented(pitchDegrees: Float): Skeleton {
+        if (pitchDegrees == 0f) return this
+        val pivot = pelvis
+        fun rotate(point: Vec3): Vec3 = pivot + (point - pivot).rotateX(pitchDegrees)
+        val points = listOf(
+            pelvis, chest, neck, head, shoulderL, shoulderR, elbowL, elbowR,
+            wristL, wristR, hipL, hipR, kneeL, kneeR, ankleL, ankleR
+        ).map(::rotate)
+        val minY = points.minOf { it.y }
+        fun lift(point: Vec3): Vec3 = Vec3(point.x, point.y - minY, point.z)
+        return copy(
+            pelvis = lift(points[0]),
+            chest = lift(points[1]),
+            neck = lift(points[2]),
+            head = lift(points[3]),
+            shoulderL = lift(points[4]),
+            shoulderR = lift(points[5]),
+            elbowL = lift(points[6]),
+            elbowR = lift(points[7]),
+            wristL = lift(points[8]),
+            wristR = lift(points[9]),
+            hipL = lift(points[10]),
+            hipR = lift(points[11]),
+            kneeL = lift(points[12]),
+            kneeR = lift(points[13]),
+            ankleL = lift(points[14]),
+            ankleR = lift(points[15])
         )
     }
 
@@ -197,8 +228,14 @@ object MannequinScaffold {
                 ),
                 showCrossContours = spec.showCrossContours
             )
+            if (spec.showAnatomy) {
+                drawing.anatomy(this)
+            }
             if (spec.showGroundGrid) {
                 drawing.groundGuide()
+            }
+            if (spec.showPerspectiveGrid) {
+                drawing.perspectiveGuide()
             }
         }
     }
@@ -302,6 +339,32 @@ object MannequinScaffold {
                 line(Vec3(-extent, y, x), Vec3(extent, y, x), GuideRole.MEASUREMENT)
             }
         }
+
+        fun anatomy(skeleton: Skeleton) {
+            val chest = skeleton.chest
+            val pelvis = skeleton.pelvis
+            bodyEllipse(chest, 0.5f, 0.28f, GuideRole.LANDMARK)
+            bodyEllipse(pelvis, 0.38f, 0.24f, GuideRole.LANDMARK)
+            bodyEllipse(midpoint(skeleton.shoulderL, skeleton.elbowL), 0.16f, 0.3f, GuideRole.LANDMARK)
+            bodyEllipse(midpoint(skeleton.shoulderR, skeleton.elbowR), 0.16f, 0.3f, GuideRole.LANDMARK)
+            bodyEllipse(midpoint(skeleton.hipL, skeleton.kneeL), 0.22f, 0.45f, GuideRole.LANDMARK)
+            bodyEllipse(midpoint(skeleton.hipR, skeleton.kneeR), 0.22f, 0.45f, GuideRole.LANDMARK)
+            bodyEllipse(midpoint(skeleton.kneeL, skeleton.ankleL), 0.15f, 0.3f, GuideRole.LANDMARK)
+            bodyEllipse(midpoint(skeleton.kneeR, skeleton.ankleR), 0.15f, 0.3f, GuideRole.LANDMARK)
+        }
+
+        fun perspectiveGuide() {
+            line(Vec3(-8f, 4f, -12f), Vec3(8f, 4f, -12f), GuideRole.MEASUREMENT)
+            line(Vec3(0f, 0f, -12f), Vec3(0f, 8f, -12f), GuideRole.MEASUREMENT)
+            line(Vec3(-4f, 0f, -8f), Vec3(-8f, 4f, -12f), GuideRole.MEASUREMENT)
+            line(Vec3(4f, 0f, -8f), Vec3(8f, 4f, -12f), GuideRole.MEASUREMENT)
+        }
+
+        private fun midpoint(a: Vec3, b: Vec3): Vec3 = Vec3(
+            (a.x + b.x) / 2f,
+            (a.y + b.y) / 2f,
+            (a.z + b.z) / 2f
+        )
 
         fun primitives(): List<GuidePrimitive> =
             entries.sortedWith(compareByDescending { it.depth }).map { it.primitive }

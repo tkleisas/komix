@@ -8,10 +8,12 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.5.0 is released. Projects are organized as **Book/issue → Story →
-Page → Panel → Scene**, with an optional cover page per book. The release also
-adds paper grain/fibre/canvas textures, Greek UI resources, accessibility
-labels, and 200-panel/1,000-item performance benchmarks. The app has independent panel scenes,
+**Status:** 1.6.0 is released. Projects are organized as **Book/issue → Story →
+Page → Panel → Scene**, with an optional cover page per book. The app includes
+paper grain/fibre/canvas textures, Greek UI resources, accessibility labels,
+200-panel/1,000-item performance benchmarks, ten mannequin poses, anatomy and
+perspective construction aids, custom poses, planar heads, and an immersive
+full-screen focus mode for drawing. The app has independent panel scenes,
 pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection,
 project-level undo/redo, face/body/mannequin construction scaffolding with planar heads and custom poses, flat
 colour, bucket/lasso fills, procedural tone fills, layer visibility/lock,

@@ -7,6 +7,7 @@ import dev.komix.core.model.MannequinPose
 
 internal data class PoseAngles(
     val rootDrop: Float = 0f,
+    val rootPitch: Float = 0f,
     val torsoLean: Float = 0f,
     val torsoTwist: Float = 0f,
     val armSwingL: Float = 0f,
@@ -21,7 +22,8 @@ internal data class PoseAngles(
     val kneeBendR: Float = 0f
 ) {
     fun adjusted(adjustments: Map<MannequinJoint, Float>): PoseAngles {
-        fun value(joint: MannequinJoint, base: Float): Float = base + (adjustments[joint] ?: 0f)
+        fun value(joint: MannequinJoint, base: Float): Float = (base + (adjustments[joint] ?: 0f))
+            .coerceIn(joint.minDegrees, joint.maxDegrees)
         return copy(
             torsoLean = value(MannequinJoint.TORSO_LEAN, torsoLean),
             torsoTwist = value(MannequinJoint.TORSO_TWIST, torsoTwist),
@@ -38,6 +40,7 @@ internal data class PoseAngles(
 }
 
 /** Preset joint-angle tables. Direct joint posing arrives in 0.6. */
+@Suppress("TooManyFunctions")
 internal object MannequinPoses {
     fun angles(pose: MannequinPose): PoseAngles = requireNotNull(PRESETS[pose]) { "No preset for $pose" }.invoke()
 
@@ -50,7 +53,8 @@ internal object MannequinPoses {
         MannequinPose.CROUCH to ::crouch,
         MannequinPose.REACH to ::reach,
         MannequinPose.PUNCH to ::punch,
-        MannequinPose.KNEELING to ::kneeling
+        MannequinPose.KNEELING to ::kneeling,
+        MannequinPose.LYING to ::lying
     )
 
     private fun standing() = PoseAngles(
@@ -132,6 +136,19 @@ internal object MannequinPoses {
         hipSwingR = 5f,
         torsoLean = -5f,
         torsoTwist = 8f
+    )
+
+    private fun lying() = PoseAngles(
+        rootPitch = 82f,
+        armSwingL = -32f,
+        armSwingR = 28f,
+        elbowBendL = 18f,
+        elbowBendR = 22f,
+        hipSwingL = -10f,
+        hipSwingR = 8f,
+        kneeBendL = 12f,
+        kneeBendR = 18f,
+        torsoLean = 2f
     )
 
     private fun kneeling() = PoseAngles(

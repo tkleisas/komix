@@ -6,6 +6,23 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-13
+
+### Added
+
+- Lying pose preset, bringing the mannequin library to ten poses.
+- Optional anatomy overlay with muscle-group ellipses.
+- Per-joint hinge limits that clamp final pose angles.
+- Perspective-matching aid with a horizon, centreline, and converging ground
+  rays driven by the mannequin camera.
+- Full-screen immersive focus mode that hides editor chrome and system bars
+  while drawing, with an in-canvas exit control.
+- Scaffold, codec, and focus-mode UI tests (38 on-device tests total).
+
+### Notes
+
+- Additional staging presets and a full IK solve remain follow-ups.
+
 ## [1.5.0] - 2026-12-13
 
 ### Added

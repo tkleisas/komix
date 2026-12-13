@@ -153,6 +153,7 @@
     <string name="pose_reach">άπλωμα</string>
     <string name="pose_punch">γροθιά</string>
     <string name="pose_kneeling">γονάτισμα</string>
+    <string name="pose_lying">ξάπλωμα</string>
     <string name="mannequin_joints">Ρυθμίσεις αρθρώσεων</string>
     <string name="joint_torso">Κλίση κορμού %1$d°</string>
     <string name="joint_arm_l">Αριστερό χέρι %1$d°</string>
@@ -160,6 +161,10 @@
     <string name="joint_knee_l">Αριστερό γόνατο %1$d°</string>
     <string name="joint_knee_r">Δεξί γόνατο %1$d°</string>
     <string name="mannequin_joint_hint">Οι ρυθμίσεις αρθρώσεων προστίθενται στην επιλεγμένη πόζα· το μηδέν διατηρεί την πόζα.</string>
+    <string name="mannequin_anatomy">Επικάλυψη ανατομίας</string>
+    <string name="mannequin_perspective">Πλέγμα προοπτικής</string>
+    <string name="focus_mode">Εστίαση</string>
+    <string name="exit_focus">Έξοδος εστίασης</string>
     <string name="project_archive">Αρχείο έργου και αντίγραφα ασφαλείας</string>
     <string name="export_archive">Εξαγωγή .komix</string>
     <string name="import_archive">Εισαγωγή .komix</string>

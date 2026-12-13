@@ -1,5 +1,8 @@
 package dev.komix.app.ui.editor
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +29,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,9 +40,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
@@ -66,6 +75,7 @@ fun EditorScreen(
     var showBubble by remember { mutableStateOf(false) }
     var showLayers by remember { mutableStateOf(false) }
     var showTour by remember { mutableStateOf(false) }
+    var focusMode by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableStateOf<Int?>(null) }
     var pendingPngDpi by remember { mutableIntStateOf(PageExporter.DEFAULT_DPI) }
     var pendingPdfOptions by remember { mutableStateOf(PdfExportOptions()) }
@@ -74,6 +84,7 @@ fun EditorScreen(
     val exportFailedMessage = stringResource(R.string.export_failed)
     val videoDoneMessage = stringResource(R.string.export_video_done)
     val videoFailedMessage = stringResource(R.string.export_video_failed)
+    SystemBarsEffect(focusMode)
 
     val pngLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("image/png")
@@ -144,55 +155,65 @@ fun EditorScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.editor_title)) },
-                actions = {
-                    TextButton(
-                        onClick = editor::undo,
-                        enabled = editor.canUndo,
-                        modifier = Modifier.testTag(EditorTestTags.UNDO)
-                    ) {
-                        Text(stringResource(R.string.undo))
+            if (!focusMode) {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.editor_title)) },
+                    actions = {
+                        TextButton(
+                            onClick = editor::undo,
+                            enabled = editor.canUndo,
+                            modifier = Modifier.testTag(EditorTestTags.UNDO)
+                        ) {
+                            Text(stringResource(R.string.undo))
+                        }
+                        TextButton(
+                            onClick = editor::redo,
+                            enabled = editor.canRedo,
+                            modifier = Modifier.testTag(EditorTestTags.REDO)
+                        ) {
+                            Text(stringResource(R.string.redo))
+                        }
+                        TextButton(
+                            onClick = { focusMode = true },
+                            modifier = Modifier.testTag(EditorTestTags.FOCUS_TOGGLE)
+                        ) {
+                            Text(stringResource(R.string.focus_mode))
+                        }
+                        TextButton(
+                            onClick = { showTour = true },
+                            modifier = Modifier.testTag(EditorTestTags.TOUR_TOOL)
+                        ) {
+                            Text(stringResource(R.string.tour_tool))
+                        }
+                        ExportMenu(
+                            onExportPng = { dpi ->
+                                pendingPngDpi = dpi
+                                pngLauncher.launch("komix-page-$dpi-dpi.png")
+                            },
+                            onExportPdf = { options ->
+                                pendingPdfOptions = options
+                                pdfLauncher.launch("komix-page-print.pdf")
+                            },
+                            onExportVideo = { videoLauncher.launch("komix-tour.mp4") }
+                        )
+                        TextButton(
+                            onClick = onOpenSettings,
+                            modifier = Modifier.testTag(EditorTestTags.SETTINGS)
+                        ) {
+                            Text(stringResource(R.string.settings))
+                        }
                     }
-                    TextButton(
-                        onClick = editor::redo,
-                        enabled = editor.canRedo,
-                        modifier = Modifier.testTag(EditorTestTags.REDO)
-                    ) {
-                        Text(stringResource(R.string.redo))
-                    }
-                    TextButton(
-                        onClick = { showTour = true },
-                        modifier = Modifier.testTag(EditorTestTags.TOUR_TOOL)
-                    ) {
-                        Text(stringResource(R.string.tour_tool))
-                    }
-                    ExportMenu(
-                        onExportPng = { dpi ->
-                            pendingPngDpi = dpi
-                            pngLauncher.launch("komix-page-$dpi-dpi.png")
-                        },
-                        onExportPdf = { options ->
-                            pendingPdfOptions = options
-                            pdfLauncher.launch("komix-page-print.pdf")
-                        },
-                        onExportVideo = { videoLauncher.launch("komix-tour.mp4") }
-                    )
-                    TextButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier.testTag(EditorTestTags.SETTINGS)
-                    ) {
-                        Text(stringResource(R.string.settings))
-                    }
-                }
-            )
+                )
+            }
         },
         bottomBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 3.dp
-            ) {
-                PanelSelector(editor = editor, onOpenLayers = { showLayers = true })
+            if (!focusMode) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 3.dp
+                ) {
+                    PanelSelector(editor = editor, onOpenLayers = { showLayers = true })
+                }
             }
         }
     ) { innerPadding ->
@@ -202,17 +223,29 @@ fun EditorScreen(
                 .fillMaxSize()
         ) {
             PageEditor(editor = editor, modifier = Modifier.fillMaxSize())
-            FloatingToolPalette(
-                editor = editor,
-                paletteX = settings.paletteX,
-                paletteY = settings.paletteY,
-                collapsed = settings.paletteCollapsed,
-                onPlacement = onPalettePlacement,
-                onCollapsedChange = onPaletteCollapsed,
-                onOpenMannequin = { showMannequin = true },
-                onOpenFill = { showFill = true },
-                onOpenBubble = { showBubble = true }
-            )
+            if (!focusMode) {
+                FloatingToolPalette(
+                    editor = editor,
+                    paletteX = settings.paletteX,
+                    paletteY = settings.paletteY,
+                    collapsed = settings.paletteCollapsed,
+                    onPlacement = onPalettePlacement,
+                    onCollapsedChange = onPaletteCollapsed,
+                    onOpenMannequin = { showMannequin = true },
+                    onOpenFill = { showFill = true },
+                    onOpenBubble = { showBubble = true }
+                )
+            } else {
+                TextButton(
+                    onClick = { focusMode = false },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(16.dp)
+                        .testTag(EditorTestTags.FOCUS_EXIT)
+                ) {
+                    Text(stringResource(R.string.exit_focus))
+                }
+            }
         }
     }
 
@@ -286,6 +319,41 @@ fun EditorScreen(
             confirmButton = {}
         )
     }
+}
+
+@Composable
+private fun SystemBarsEffect(focusMode: Boolean) {
+    val view = LocalView.current
+    val context = LocalContext.current
+    val window = context.findActivity()?.window
+    LaunchedEffect(focusMode, window, view) {
+        if (window == null) return@LaunchedEffect
+        val controller = WindowCompat.getInsetsController(window, view)
+        if (focusMode) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            if (window != null) {
+                WindowCompat.getInsetsController(window, view)
+                    .show(WindowInsetsCompat.Type.systemBars())
+            }
+        }
+    }
+}
+
+private fun Context.findActivity(): Activity? {
+    var current = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return current as? Activity
 }
 
 private const val PERCENT_SCALE = 100

@@ -84,7 +84,9 @@ class ProjectCodecTest {
                 jointAdjustments = mapOf(
                     MannequinJoint.ARM_SWING_L to 20f,
                     MannequinJoint.KNEE_BEND_R to -15f
-                )
+                ),
+                showAnatomy = true,
+                showPerspectiveGrid = true
             ),
             fourthScaffold = ScaffoldSpec.BodyProportions(headUnits = 6),
             fifthScaffold = ScaffoldSpec.PlanarHead(PlanarHeadView.THREE_QUARTER, showPlanes = false)

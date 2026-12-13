@@ -243,13 +243,12 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.5.0` release adds publication structure (Book/issue → Story → Page →
-Panel → Scene with optional cover pages), paper grain/fibre/canvas textures,
-200-panel and 1,000-item render benchmarks, full Greek resources, and
-accessibility labels for colour, layer, and palette controls. It was published
-by the tag workflow and installed on the connected Lenovo tablet as an in-place
-upgrade from 1.4.0. Archive fuzzing, a full TalkBack traversal audit, the
-remaining construction follow-ups, drag-on-canvas tour shots, safe-area guides,
+The `v1.6.0` release adds a lying pose, anatomy overlays, hinge limits,
+perspective-matching aids, and an immersive full-screen focus mode that hides
+editor chrome and system bars while drawing. It was published by the tag
+workflow and installed on the connected Lenovo tablet as an in-place upgrade
+from 1.5.0. Archive fuzzing, a full TalkBack traversal audit, a full IK solve,
+additional staging presets, drag-on-canvas tour shots, safe-area guides,
 1440p/60 fps, sharing, rich text, and bundled fonts remain tracked in PLAN.md.
 
 The signed test key is stored outside the repository; its passwords live only in

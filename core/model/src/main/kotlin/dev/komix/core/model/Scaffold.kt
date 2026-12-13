@@ -23,20 +23,22 @@ enum class MannequinPose {
     CROUCH,
     REACH,
     PUNCH,
-    KNEELING
+    KNEELING,
+    LYING
 }
 
-enum class MannequinJoint {
-    TORSO_LEAN,
-    TORSO_TWIST,
-    ARM_SWING_L,
-    ARM_SWING_R,
-    ELBOW_BEND_L,
-    ELBOW_BEND_R,
-    HIP_SWING_L,
-    HIP_SWING_R,
-    KNEE_BEND_L,
-    KNEE_BEND_R
+@Suppress("MagicNumber")
+enum class MannequinJoint(val minDegrees: Float, val maxDegrees: Float) {
+    TORSO_LEAN(-45f, 45f),
+    TORSO_TWIST(-60f, 60f),
+    ARM_SWING_L(-180f, 180f),
+    ARM_SWING_R(-180f, 180f),
+    ELBOW_BEND_L(0f, 160f),
+    ELBOW_BEND_R(0f, 160f),
+    HIP_SWING_L(-120f, 120f),
+    HIP_SWING_R(-120f, 120f),
+    KNEE_BEND_L(0f, 160f),
+    KNEE_BEND_R(0f, 160f)
 }
 
 enum class MannequinBodyType {
@@ -90,7 +92,9 @@ sealed interface ScaffoldSpec {
         val heightHeadUnits: Float = 8f,
         val showCrossContours: Boolean = true,
         val showGroundGrid: Boolean = true,
-        val jointAdjustments: Map<MannequinJoint, Float> = emptyMap()
+        val jointAdjustments: Map<MannequinJoint, Float> = emptyMap(),
+        val showAnatomy: Boolean = false,
+        val showPerspectiveGrid: Boolean = false
     ) : ScaffoldSpec {
         init {
             require(yawDegrees.isFinite() && pitchDegrees.isFinite() && rollDegrees.isFinite()) {

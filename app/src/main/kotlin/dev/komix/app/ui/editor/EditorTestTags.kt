@@ -16,6 +16,8 @@ object EditorTestTags {
     const val SELECT_SURFACE = "select-surface"
     const val PAGE_SELECT_SURFACE = "page-select-surface"
     const val TOUR_TOOL = "tour-tool"
+    const val FOCUS_TOGGLE = "focus-toggle"
+    const val FOCUS_EXIT = "focus-exit"
     const val TOUR_ADD_PAGE = "tour-add-page"
     const val TOUR_ADD_PANEL = "tour-add-panel"
     const val TOUR_SAVE = "tour-save"

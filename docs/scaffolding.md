@@ -737,3 +737,16 @@ Performance budgets on the Lenovo Tab Plus:
   procedurally or author a low-poly asset.
 - Should a perspective grid be page-level so it can span panels? Scene-level is
   simpler for v1; page-level is a plausible 0.6 addition.
+
+
+## 1.6 construction additions
+
+- **Ten preset poses** including kneeling and lying; the lying pose orients the
+  whole rig around the pelvis and places it on the ground plane.
+- **Anatomy overlay** draws muscle-group ellipses over the primitive volumes.
+- **Hinge limits** clamp final joint angles: elbows and knees 0–160°, torso
+  lean ±45°, torso twist ±60°, hips ±120°, arms ±180°.
+- **Perspective aid** draws a horizon, centreline, and converging ground rays
+  from the same orbit camera used for the mannequin.
+- **Screen joint handles** expose chest, wrist, elbow, and knee adjustments;
+  dragging updates the bounded joint and remains a single undo step.

@@ -75,6 +75,8 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
     var kneeBendLeft by remember { mutableFloatStateOf(0f) }
     var kneeBendRight by remember { mutableFloatStateOf(0f) }
     var extraAdjustments by remember { mutableStateOf<Map<MannequinJoint, Float>>(emptyMap()) }
+    var showAnatomy by remember { mutableStateOf(false) }
+    var showPerspective by remember { mutableStateOf(false) }
     var customName by remember { mutableStateOf("") }
     var selectedCustomId by remember { mutableStateOf<String?>(null) }
 
@@ -93,7 +95,9 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
         yawDegrees = yaw,
         pitchDegrees = pitch,
         heightHeadUnits = height,
-        jointAdjustments = currentAdjustments()
+        jointAdjustments = currentAdjustments(),
+        showAnatomy = showAnatomy,
+        showPerspectiveGrid = showPerspective
     )
 
     fun applyCustom(custom: CustomPose) {
@@ -229,6 +233,16 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                         text = stringResource(R.string.mannequin_joint_hint),
                         style = MaterialTheme.typography.bodySmall
                     )
+                    FilterChip(
+                        selected = showAnatomy,
+                        onClick = { showAnatomy = !showAnatomy },
+                        label = { Text(stringResource(R.string.mannequin_anatomy)) }
+                    )
+                    FilterChip(
+                        selected = showPerspective,
+                        onClick = { showPerspective = !showPerspective },
+                        label = { Text(stringResource(R.string.mannequin_perspective)) }
+                    )
                     Text(stringResource(R.string.custom_poses))
                     Row(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -351,7 +365,8 @@ private val POSE_LABELS = mapOf(
     MannequinPose.CROUCH to R.string.pose_crouch,
     MannequinPose.REACH to R.string.pose_reach,
     MannequinPose.PUNCH to R.string.pose_punch,
-    MannequinPose.KNEELING to R.string.pose_kneeling
+    MannequinPose.KNEELING to R.string.pose_kneeling,
+    MannequinPose.LYING to R.string.pose_lying
 )
 
 private fun MannequinPose.labelRes(): Int = requireNotNull(POSE_LABELS[this]) { "No label for $this" }

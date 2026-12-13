@@ -135,6 +135,8 @@ private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec)
         jointAdjustments = current.jointAdjustments.map { (joint, degrees) ->
             JointAdjustmentDto(joint.name, degrees)
         },
+        showAnatomy = current.showAnatomy,
+        showPerspectiveGrid = current.showPerspectiveGrid,
         transform = transform.toDto(),
         style = style.toDto()
     )
@@ -175,6 +177,7 @@ private fun ScaffoldDto.planarHeadSpec(): ScaffoldSpec.PlanarHead = ScaffoldSpec
     showPlanes = showPlanes ?: true
 )
 
+@Suppress("CyclomaticComplexMethod")
 private fun ScaffoldDto.mannequinSpec(): ScaffoldSpec.Mannequin3D = ScaffoldSpec.Mannequin3D(
     pose = enumValue(mannequinPose ?: MannequinPose.STANDING.name, "mannequin pose"),
     bodyType = enumValue(bodyType ?: MannequinBodyType.NEUTRAL.name, "body type"),
@@ -186,7 +189,9 @@ private fun ScaffoldDto.mannequinSpec(): ScaffoldSpec.Mannequin3D = ScaffoldSpec
     showGroundGrid = showGroundGrid ?: true,
     jointAdjustments = jointAdjustments.associate {
         enumValue<MannequinJoint>(it.joint, "mannequin joint") to it.degrees
-    }
+    },
+    showAnatomy = showAnatomy ?: false,
+    showPerspectiveGrid = showPerspectiveGrid ?: false
 )
 
 private fun ScaffoldTransform.toDto(): ScaffoldTransformDto = ScaffoldTransformDto(

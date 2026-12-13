@@ -507,6 +507,26 @@ class EditorScreenTest {
     }
 
     @Test
+    fun focusModeHidesChromeAndCanBeExited() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.FOCUS_TOGGLE).performClick()
+        compose.onNodeWithTag(EditorTestTags.FOCUS_EXIT).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.FOCUS_EXIT).performClick()
+        compose.onNodeWithTag(EditorTestTags.UNDO).assertIsDisplayed()
+    }
+
+    @Test
     fun layersDialogTogglesVisibility() {
         val editor = EditorStateHolder(SampleDocument.create())
         val colourLayer = requireNotNull(editor.activePanel?.scene?.layerOfKind(LayerKind.COLOUR))
