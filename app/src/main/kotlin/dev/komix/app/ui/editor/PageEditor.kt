@@ -132,22 +132,40 @@ private fun PageCanvas(
     viewport: PageViewport,
     canvasDescription: String
 ) {
-    Canvas(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag(EditorTestTags.PAGE_CANVAS)
-            .semantics { contentDescription = canvasDescription }
-    ) {
-        PageRenderer.draw(
-            canvas = drawContext.canvas.nativeCanvas,
-            page = page,
-            view = PageRenderView(
-                scale = viewport.scale,
-                offsetX = viewport.offsetX,
-                offsetY = viewport.offsetY,
-                showGuides = editor.showGuides,
-                activePanelId = editor.activePanelId
+    var previewPanel by remember(page.id) { mutableStateOf<Panel?>(null) }
+    val displayPage = previewPanel?.let { preview ->
+        page.mapPanel(preview.id) { preview }
+    } ?: page
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag(EditorTestTags.PAGE_CANVAS)
+                .semantics { contentDescription = canvasDescription }
+        ) {
+            PageRenderer.draw(
+                canvas = drawContext.canvas.nativeCanvas,
+                page = displayPage,
+                view = PageRenderView(
+                    scale = viewport.scale,
+                    offsetX = viewport.offsetX,
+                    offsetY = viewport.offsetY,
+                    showGuides = editor.showGuides,
+                    activePanelId = editor.activePanelId
+                )
             )
+        }
+        PageLayoutOverlay(
+            editor = editor,
+            page = displayPage,
+            viewport = viewport,
+            onPreview = { previewPanel = it },
+            onCommit = { preview ->
+                val original = editor.page.panel(preview.id) ?: preview
+                editor.panels.updateFrame(original, preview.frame)
+                previewPanel = null
+            }
         )
     }
 }

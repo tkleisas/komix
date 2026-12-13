@@ -37,6 +37,8 @@ data class RectPt(val x: Float, val y: Float, val width: Float, val height: Floa
 
     fun translated(dx: Float, dy: Float): RectPt = copy(x = x + dx, y = y + dy)
 
+    fun intersects(other: RectPt): Boolean = x < other.right && right > other.x && y < other.bottom && bottom > other.y
+
     fun expanded(amount: Float): RectPt {
         require(amount.isFinite() && amount >= 0f) { "Expansion must be finite and non-negative" }
         return RectPt(

@@ -4,10 +4,12 @@ import androidx.ink.brush.Brush
 import androidx.ink.brush.StockBrushes
 import androidx.ink.storage.decode
 import androidx.ink.storage.encode
+import androidx.ink.strokes.MutableStrokeInputBatch
 import androidx.ink.strokes.Stroke
 import androidx.ink.strokes.StrokeInputBatch
 import dev.komix.core.model.BrushFamilyId
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.InkStroke
 import dev.komix.core.model.NewInkStroke
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.StrokePayload
@@ -57,6 +59,30 @@ object InkAdapter {
             y = minY - padding / 2f,
             width = width,
             height = height
+        )
+    }
+
+    fun translate(stroke: InkStroke, dx: Float, dy: Float): InkStroke {
+        val batch = StrokeInputBatch.decode(ByteArrayInputStream(stroke.input.toByteArray()))
+        val translated = MutableStrokeInputBatch()
+        for (index in 0 until batch.size) {
+            val point = batch[index]
+            translated.add(
+                point.toolType,
+                point.x + dx,
+                point.y + dy,
+                point.elapsedTimeMillis,
+                point.strokeUnitLengthCm,
+                point.pressure,
+                point.tiltRadians,
+                point.orientationRadians
+            )
+        }
+        val output = ByteArrayOutputStream()
+        translated.encode(output)
+        return stroke.copy(
+            input = StrokePayload.of(output.toByteArray()),
+            bounds = stroke.bounds.translated(dx, dy)
         )
     }
 

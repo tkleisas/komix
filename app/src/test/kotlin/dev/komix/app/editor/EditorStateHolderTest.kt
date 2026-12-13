@@ -54,7 +54,7 @@ class EditorStateHolderTest {
         val editor = EditorStateHolder(pageWithStrokes(first, second))
         val panelId = editor.page.panels.first().id
 
-        editor.eraseInk(
+        editor.lasso.eraseInk(
             panelId = panelId,
             points = listOf(Point(15f, 15f), Point(105f, 105f)),
             radiusPt = 2f
@@ -75,7 +75,7 @@ class EditorStateHolderTest {
         val editor = EditorStateHolder(pageWithStrokes(locked, distant))
         val panelId = editor.page.panels.first().id
 
-        editor.eraseInk(panelId, points = listOf(Point(15f, 15f), Point(50f, 50f)), radiusPt = 2f)
+        editor.lasso.eraseInk(panelId, points = listOf(Point(15f, 15f), Point(50f, 50f)), radiusPt = 2f)
 
         assertEquals(setOf("locked", "distant"), inkItems(editor.page).map { it.id.value }.toSet())
         assertFalse(editor.canUndo)
@@ -99,7 +99,7 @@ class EditorStateHolderTest {
         val editor = EditorStateHolder(SampleDocument.create())
         val original = requireNotNull(editor.activePanel)
 
-        editor.cloneActivePanel()
+        editor.panels.cloneActivePanel()
 
         assertEquals(3, editor.page.panels.size)
         assertTrue(editor.activePanelId != original.id)
@@ -127,10 +127,66 @@ class EditorStateHolderTest {
     }
 
     @Test
+    fun `panels can be added removed and moved as undoable edits`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val originalId = editor.activePanelId
+        editor.selectMode(EditorMode.PAGE_LAYOUT)
+
+        editor.panels.addPanel()
+        assertEquals(3, editor.page.panels.size)
+        assertTrue(editor.canUndo)
+        editor.undo()
+        assertEquals(2, editor.page.panels.size)
+
+        val active = requireNotNull(editor.activePanel)
+        val moved = active.frame.translated(10f, 10f)
+        editor.panels.updateFrame(active, moved)
+        assertEquals(moved, requireNotNull(editor.page.panel(active.id)).frame)
+        editor.undo()
+        assertEquals(active.frame, requireNotNull(editor.page.panel(active.id)).frame)
+
+        editor.selectPanel(originalId)
+        editor.panels.deleteActivePanel()
+        assertEquals(1, editor.page.panels.size)
+        editor.undo()
+        assertEquals(2, editor.page.panels.size)
+    }
+
+    @Test
+    fun `lasso selects and deletes intersected strokes as one undo step`() {
+        val first = stroke("first", 0, RectPt(10f, 10f, 20f, 20f))
+        val second = stroke("second", 1, RectPt(100f, 100f, 20f, 20f))
+        val editor = EditorStateHolder(pageWithStrokes(first, second))
+        val panelId = editor.page.panels.first().id
+
+        editor.lasso.selectStrokesIn(panelId, RectPt(5f, 5f, 40f, 40f))
+        assertEquals(setOf(ItemId("first")), editor.selectedStrokeIds)
+        editor.lasso.deleteSelection()
+        assertEquals(setOf("second"), inkItems(editor.page).map { it.id.value }.toSet())
+        editor.undo()
+        assertEquals(setOf("first", "second"), inkItems(editor.page).map { it.id.value }.toSet())
+    }
+
+    @Test
+    fun `construction guides can be added to the active panel`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val panel = requireNotNull(editor.activePanel)
+        val guidesBefore = requireNotNull(panel.scene.layerOfKind(LayerKind.GUIDES)).items.size
+
+        editor.panels.addGuide(dev.komix.core.model.ScaffoldSpec.FaceGrid())
+
+        val guidesAfter = requireNotNull(
+            requireNotNull(editor.page.panel(panel.id)).scene.layerOfKind(LayerKind.GUIDES)
+        ).items.size
+        assertEquals(guidesBefore + 1, guidesAfter)
+        assertTrue(editor.canUndo)
+    }
+
+    @Test
     fun `empty erase gesture does not change history`() {
         val editor = EditorStateHolder(pageWithStrokes(stroke("first", 0, RectPt(10f, 10f, 20f, 20f))))
 
-        editor.eraseInk(editor.page.panels.first().id, points = emptyList())
+        editor.lasso.eraseInk(editor.page.panels.first().id, points = emptyList())
 
         assertFalse(editor.canUndo)
         assertEquals(1, inkItems(editor.page).size)

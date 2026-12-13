@@ -97,6 +97,74 @@ class EditorScreenTest {
         }
     }
 
+    @Test
+    fun addingAPanelFromPageLayoutUpdatesThePage() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.PAGE_MODE).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(EditorTestTags.ADD_PANEL).assertIsDisplayed().performClick()
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertEquals(3, editor.page.panels.size)
+        }
+    }
+
+    @Test
+    fun lassoDeletesSelectedInkAndUndoRestoresIt() {
+        val editor = EditorStateHolder(pageWithStroke())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.LASSO_TOOL).performClick()
+        compose.onNodeWithTag(EditorTestTags.LASSO_SURFACE).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.LASSO_SURFACE).performTouchInput {
+            val viewport = requireNotNull(editor.viewports.sceneViewport)
+            fun point(x: Float, y: Float) = Offset(
+                viewport.offsetX + x * viewport.scale,
+                viewport.offsetY + y * viewport.scale
+            )
+            down(point(5f, 5f))
+            advanceEventTime(20)
+            moveTo(point(40f, 5f))
+            advanceEventTime(20)
+            moveTo(point(40f, 40f))
+            advanceEventTime(20)
+            moveTo(point(5f, 40f))
+            advanceEventTime(20)
+            up()
+        }
+        compose.runOnIdle {
+            assertEquals(1, editor.selectedStrokeIds.size)
+        }
+        compose.onNodeWithTag(EditorTestTags.DELETE_SELECTION).performClick()
+        compose.runOnIdle {
+            assertTrue(inkItems(editor.page).isEmpty())
+        }
+        compose.onNodeWithTag(EditorTestTags.UNDO).performClick()
+        compose.runOnIdle {
+            assertEquals(1, inkItems(editor.page).size)
+        }
+    }
+
     private fun pageWithStroke(): ComicPage {
         val page = SampleDocument.create()
         val panel = page.panels.first()

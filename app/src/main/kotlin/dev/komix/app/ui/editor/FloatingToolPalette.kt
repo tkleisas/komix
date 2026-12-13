@@ -46,6 +46,7 @@ import dev.komix.app.R
 import dev.komix.app.editor.EditorMode
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
+import dev.komix.core.model.ScaffoldSpec
 import kotlin.math.roundToInt
 
 private const val DRAG_HANDLE_LINES = 3
@@ -198,6 +199,14 @@ private fun ExpandedPalette(editor: EditorStateHolder, onCollapse: () -> Unit, d
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(
+                        selected = editor.selectedTool == EditorTool.LASSO,
+                        onClick = { editor.selectTool(EditorTool.LASSO) },
+                        label = { Text(stringResource(R.string.lasso_tool)) },
+                        modifier = Modifier.testTag(EditorTestTags.LASSO_TOOL)
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(
                         selected = editor.mode == EditorMode.PAGE_LAYOUT,
                         onClick = { editor.selectMode(EditorMode.PAGE_LAYOUT) },
                         label = { Text(stringResource(R.string.page_layout)) },
@@ -212,19 +221,52 @@ private fun ExpandedPalette(editor: EditorStateHolder, onCollapse: () -> Unit, d
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                FilterChip(
-                    selected = editor.framing,
-                    onClick = { editor.toggleFraming() },
-                    label = { Text(stringResource(R.string.frame_scene)) },
-                    modifier = Modifier.testTag(EditorTestTags.FRAME_TOOL)
-                )
+                if (editor.mode == EditorMode.PANEL_FOCUS) {
+                    FilterChip(
+                        selected = editor.framing,
+                        onClick = { editor.toggleFraming() },
+                        label = { Text(stringResource(R.string.frame_scene)) },
+                        modifier = Modifier.testTag(EditorTestTags.FRAME_TOOL)
+                    )
+                } else {
+                    TextButton(
+                        onClick = editor.panels::addPanel,
+                        modifier = Modifier.testTag(EditorTestTags.ADD_PANEL)
+                    ) {
+                        Text(stringResource(R.string.add_panel))
+                    }
+                    TextButton(
+                        onClick = editor.panels::deleteActivePanel,
+                        enabled = editor.page.panels.size > 1,
+                        modifier = Modifier.testTag(EditorTestTags.DELETE_PANEL)
+                    ) {
+                        Text(stringResource(R.string.delete_panel))
+                    }
+                }
                 FilterChip(
                     selected = editor.showGuides,
                     onClick = editor::toggleGuides,
                     label = { Text(stringResource(R.string.guides)) },
                     modifier = Modifier.testTag(EditorTestTags.GUIDES)
                 )
-                TextButton(onClick = editor::cloneActivePanel) {
+                if (editor.mode == EditorMode.PANEL_FOCUS) {
+                    if (editor.selectedStrokeIds.isEmpty()) {
+                        TextButton(
+                            onClick = { editor.panels.addGuide(ScaffoldSpec.FaceGrid()) },
+                            modifier = Modifier.testTag(EditorTestTags.GUIDE_TOOL)
+                        ) {
+                            Text(stringResource(R.string.guide_tool))
+                        }
+                    } else {
+                        TextButton(
+                            onClick = editor.lasso::deleteSelection,
+                            modifier = Modifier.testTag(EditorTestTags.DELETE_SELECTION)
+                        ) {
+                            Text(stringResource(R.string.delete_selection))
+                        }
+                    }
+                }
+                TextButton(onClick = editor.panels::cloneActivePanel) {
                     Text(stringResource(R.string.clone_panel))
                 }
             }

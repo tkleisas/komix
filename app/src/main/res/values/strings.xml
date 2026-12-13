@@ -10,6 +10,11 @@
     <string name="panel_selector">Active panel</string>
     <string name="pen_tool">Pen</string>
     <string name="eraser_tool">Eraser</string>
+    <string name="lasso_tool">Lasso</string>
+    <string name="add_panel">Add panel</string>
+    <string name="delete_panel">Delete panel</string>
+    <string name="guide_tool">Guide</string>
+    <string name="delete_selection">Delete selection</string>
     <string name="editor_canvas">Comic page canvas</string>
     <string name="draw_in_panel">Draw in the selected panel</string>
     <string name="export">Export</string>

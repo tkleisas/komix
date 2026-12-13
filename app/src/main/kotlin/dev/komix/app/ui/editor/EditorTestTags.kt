@@ -10,8 +10,14 @@ object EditorTestTags {
     const val PALETTE_COLLAPSE = "palette-collapse"
     const val INK_SURFACE = "ink-surface"
     const val ERASER_SURFACE = "eraser-surface"
+    const val LASSO_SURFACE = "lasso-surface"
     const val PEN_TOOL = "pen-tool"
     const val ERASER_TOOL = "eraser-tool"
+    const val LASSO_TOOL = "lasso-tool"
+    const val ADD_PANEL = "add-panel"
+    const val DELETE_PANEL = "delete-panel"
+    const val GUIDE_TOOL = "guide-tool"
+    const val DELETE_SELECTION = "delete-selection"
     const val PAGE_MODE = "page-mode"
     const val PANEL_MODE = "panel-mode"
     const val FRAME_TOOL = "frame-tool"
@@ -25,4 +31,8 @@ object EditorTestTags {
     const val ORIENTATION_LANDSCAPE = "orientation-landscape"
 
     fun panelChip(panelId: String): String = "panel-chip-$panelId"
+
+    fun panelOverlay(panelId: String): String = "panel-overlay-$panelId"
+
+    fun panelResize(panelId: String): String = "panel-resize-$panelId"
 }

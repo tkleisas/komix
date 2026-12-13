@@ -6,6 +6,17 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-13
+
+### Added
+
+- Page-layout panel drag-to-move and resize handles with undo.
+- Panel add/delete actions and independent panel cloning.
+- Lasso tool for selecting, moving, and deleting ink in the active panel.
+- Face-grid guide insertion from the tool palette.
+- Project-level undo coverage for panel layout, guide, and selection edits.
+- Additional editor unit tests and on-device UI tests (12 total).
+
 ## [0.1.1] - 2026-12-13
 
 ### Added

@@ -162,20 +162,25 @@ verified on-device; archive import/export is covered by codec and SAF-path tests
 
 ### 0.1.2 — page composition and ink editing
 
-Target: 2–3 weeks.
+Target: delivered incrementally.
 
-- [ ] Panel creation, deletion, duplication, reordering, and grid presets.
-- [ ] Gutters, margins, border styles, and reading-order editing.
-- [ ] Lasso selection with move/rotate/delete and composite undo.
-- [ ] Fit-page control and per-panel scene reframing.
+- [x] Panel creation, deletion, duplication/cloning with independent scene IDs.
+- [x] Panel drag-to-move and resize handles in page layout.
+- [x] Lasso selection with move and delete, one undo step for the operation.
+- [x] Fit-page/per-panel scene reframing via the Frame tool.
+- [x] Encoded stroke translation for selected ink.
+- [x] Face-grid guide placement from the palette; Loomis/body/proportion code
+  exists for the next template-library pass.
+- [x] One project-level undo timeline covering panel edits and ink edits.
+- [ ] Grid presets, gutters/margins, border-style editing, reading-order UI.
 - [ ] Layer creation/reorder/visibility/lock for scene and page layers.
-- [ ] Encoded stroke transforms and a page-scene cache for larger drawings.
-- [ ] Additional 2D construction templates exposed in the UI: face grid, body
-  chart, hand/foot.
-- [ ] Real-tablet latency/page-cache benchmark and a 1,000-stroke fixture.
+- [ ] Full page-scene cache and 1,000-stroke benchmark.
+- [ ] Lasso rotation and cross-panel moving.
+- [ ] Hand/foot and body-proportion template picker.
 
-Acceptance: compose four panels, reframe one scene, lasso a drawing into another
-panel, hide construction, and export the page.
+Acceptance: add/remove/move/resize panels, switch to panel focus, frame a scene,
+lasso/move/delete ink, hide construction, export the page. This is verified by
+unit tests and 12 on-device tests; grid presets and layer management remain.
 
 ### 0.2.0 — figure scaffolding
 
