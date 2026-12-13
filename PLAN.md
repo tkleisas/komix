@@ -294,13 +294,24 @@ and custom preset storage remain follow-ups.
 
 ### 0.7.0 — print and stability
 
-- [ ] 300/600 dpi PDF export with bleed, crop marks, and physical page sizes.
+Target: delivered incrementally.
+
+- [x] PNG 300/600 dpi export presets and print-oriented PDF at physical page
+  size with configurable bleed and crop marks.
+- [x] Export menu presents PNG 300 dpi, PNG 600 dpi, PDF print (bleed + crop),
+  and silent video choices.
+- [x] CMYK decision documented: RGB sRGB print guidance for 1.0, CMYK
+  separation deferred with tone-channel metadata retained.
 - [ ] Page background paper textures and optional grain.
-- [ ] Export presets for print, web, and video.
-- [ ] Performance: 200-panel project, 1,000-stroke scene, long-session memory.
-- [ ] Project migration and archive round-trip coverage.
-- [ ] Accessibility pass, Greek UI, release signing, and licence notices.
-- [ ] CMYK/ICC decision: implement separation or document RGB print guidance.
+- [ ] 200-panel/1,000-stroke performance benchmarks and long-session memory
+  checks.
+- [ ] Expanded migration/archive fuzz and cross-version round-trip coverage.
+- [ ] Accessibility pass, Greek UI, and completed licence notices.
+
+Acceptance: export a 300 dpi PNG, a 600 dpi PNG, and a print PDF with 9 pt bleed
+and crop marks; confirm the shared compositor excludes guides by default.
+Verified by export tests and 21 on-device tests. Paper textures, stress
+benchmarks, localization, and accessibility remain follow-ups.
 
 ### 1.0.0 — stable release
 

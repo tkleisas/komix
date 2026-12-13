@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.export.PageExporter
+import dev.komix.app.export.PdfExportOptions
 import dev.komix.app.export.VideoExporter
 import dev.komix.app.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +64,8 @@ fun EditorScreen(
     var showFill by remember { mutableStateOf(false) }
     var showBubble by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableStateOf<Int?>(null) }
+    var pendingPngDpi by remember { mutableIntStateOf(PageExporter.DEFAULT_DPI) }
+    var pendingPdfOptions by remember { mutableStateOf(PdfExportOptions()) }
     val pngDoneMessage = stringResource(R.string.export_png_done)
     val pdfDoneMessage = stringResource(R.string.export_pdf_done)
     val exportFailedMessage = stringResource(R.string.export_failed)
@@ -75,7 +79,7 @@ fun EditorScreen(
             scope.launch {
                 val message = runCatching {
                     withContext(Dispatchers.IO) {
-                        PageExporter.writePng(context.contentResolver, uri, editor.page)
+                        PageExporter.writePng(context.contentResolver, uri, editor.page, pendingPngDpi)
                     }
                 }.fold(
                     onSuccess = { pngDoneMessage },
@@ -93,7 +97,7 @@ fun EditorScreen(
             scope.launch {
                 val message = runCatching {
                     withContext(Dispatchers.IO) {
-                        PageExporter.writePdf(context.contentResolver, uri, editor.page)
+                        PageExporter.writePdf(context.contentResolver, uri, editor.page, pendingPdfOptions)
                     }
                 }.fold(
                     onSuccess = { pdfDoneMessage },
@@ -153,8 +157,14 @@ fun EditorScreen(
                         Text(stringResource(R.string.redo))
                     }
                     ExportMenu(
-                        onExportPng = { pngLauncher.launch("komix-page.png") },
-                        onExportPdf = { pdfLauncher.launch("komix-page.pdf") },
+                        onExportPng = { dpi ->
+                            pendingPngDpi = dpi
+                            pngLauncher.launch("komix-page-$dpi-dpi.png")
+                        },
+                        onExportPdf = { options ->
+                            pendingPdfOptions = options
+                            pdfLauncher.launch("komix-page-print.pdf")
+                        },
                         onExportVideo = { videoLauncher.launch("komix-tour.mp4") }
                     )
                     TextButton(
@@ -236,9 +246,11 @@ fun EditorScreen(
 }
 
 private const val PERCENT_SCALE = 100
+private const val SIX_HUNDRED_DPI = 600
+private const val PRINT_BLEED_PT = 9f
 
 @Composable
-private fun ExportMenu(onExportPng: () -> Unit, onExportPdf: () -> Unit, onExportVideo: () -> Unit) {
+private fun ExportMenu(onExportPng: (Int) -> Unit, onExportPdf: (PdfExportOptions) -> Unit, onExportVideo: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { expanded = true }) {
@@ -249,17 +261,24 @@ private fun ExportMenu(onExportPng: () -> Unit, onExportPdf: () -> Unit, onExpor
             onDismissRequest = { expanded = false }
         ) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.export_png)) },
+                text = { Text(stringResource(R.string.export_png_300)) },
                 onClick = {
                     expanded = false
-                    onExportPng()
+                    onExportPng(PageExporter.DEFAULT_DPI)
                 }
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.export_pdf)) },
+                text = { Text(stringResource(R.string.export_png_600)) },
                 onClick = {
                     expanded = false
-                    onExportPdf()
+                    onExportPng(SIX_HUNDRED_DPI)
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.export_pdf_print)) },
+                onClick = {
+                    expanded = false
+                    onExportPdf(PdfExportOptions(bleedPt = PRINT_BLEED_PT, cropMarks = true))
                 }
             )
             DropdownMenuItem(

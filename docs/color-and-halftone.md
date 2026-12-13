@@ -237,6 +237,13 @@ that is a separate "texture" fill mode, not the default halftone.
 
 ### CMYK/ICC
 
+**Decision (0.7.0):** Komix ships RGB, print-oriented PDF/PNG at 300 dpi default
+and 600 dpi on request, with the sRGB working space documented for print shops.
+True CMYK separation is deferred until after 1.0 because Android `PdfDocument`
+is RGB-oriented and no GPL-compatible CMYK PDF stack is bundled yet. The tone
+channel metadata remains in the model so a later separation pass does not
+change documents.
+
 - True CMYK separation requires a PDF library or a custom PDF writer with ICC
   colour management. Android's `PdfDocument` is RGB-oriented.
 - The data model carries tone channel metadata and a working profile id so a

@@ -19,7 +19,10 @@
     <string name="draw_in_panel">Draw in the selected panel</string>
     <string name="export">Export</string>
     <string name="export_png">PNG</string>
+    <string name="export_png_300">PNG 300 dpi</string>
+    <string name="export_png_600">PNG 600 dpi</string>
     <string name="export_pdf">PDF</string>
+    <string name="export_pdf_print">PDF print (bleed + crop)</string>
     <string name="export_video">Silent video</string>
     <string name="export_png_done">PNG exported</string>
     <string name="export_pdf_done">PDF exported</string>

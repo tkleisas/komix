@@ -53,6 +53,19 @@ class PageExporterTest {
     }
 
     @Test
+    fun pdfPrintOptionsAddBleedAndCropMarks() {
+        val page = SampleDocument.create()
+        val plain = PageExporter.renderPdf(page)
+        val print = PageExporter.renderPdf(
+            page,
+            PdfExportOptions(bleedPt = 9f, cropMarks = true)
+        )
+
+        assertTrue("Print PDF should be larger than the plain PDF", print.size > plain.size)
+        assertEquals("%PDF", String(print, 0, 4, Charsets.US_ASCII))
+    }
+
+    @Test
     fun pngCanBeWrittenToAStream() {
         val output = ByteArrayOutputStream()
         PageExporter.writePng(SampleDocument.create(), output, dpi = 72)

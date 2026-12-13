@@ -6,6 +6,24 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-13
+
+### Added
+
+- Export presets in the Export menu: PNG 300 dpi, PNG 600 dpi, and PDF print
+  with 9 pt bleed and crop marks.
+- `PdfExportOptions` for bleed, crop marks, and optional construction guides.
+- PDF print pages use physical page size plus bleed, with crop marks drawn
+  outside the trim.
+- Documented RGB/sRGB print guidance and the decision to defer CMYK separation
+  until after 1.0 while retaining tone-channel metadata.
+- Export test for bleed/crop-mark PDF output (21 on-device tests total).
+
+### Notes
+
+- Paper textures/grain, 200-panel and 1,000-stroke benchmarks, broader archive
+  fuzzing, Greek UI, and the accessibility pass remain follow-ups.
+
 ## [0.6.0] - 2026-12-13
 
 ### Added
