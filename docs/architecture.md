@@ -341,7 +341,9 @@ round-trip/unknown-type/corrupt-file tests, and is replaced by SQLDelight in
   chrome) live in DataStore and are not document data.
 - Items are ordered by `z` within a layer; layers are ordered by `z` within a
   scene or page. Payloads are versioned CBOR. Bounds are validated caches.
-- Rotating local backups to a user-selected SAF directory are a core feature.
+- Rotating local backups remain the fallback; a user-selected SAF tree receives
+  a second rotating backup set when persistable read/write permission is
+  granted. SAF retention keeps the newest five `.komix` documents.
 - Images, colour masks, and imported references are content-addressed files
   under `files/assets/<prefix>/<sha256>.<ext>`, referenced by hash.
 - Writes happen per command in a transaction; no per-point database writes.

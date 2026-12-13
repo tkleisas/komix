@@ -243,13 +243,12 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.17.0` release adds hand/foot/body construction templates, scaffold
-lock/edit controls, and a bounded scaffold display-list cache. It was published
-by the tag workflow and installed on the connected Lenovo tablet as an in-place
-upgrade from 1.16.0. Remaining backlog: SQLDelight persistence, full page-scene
-cache, coverage/architecture gates, real-device ink latency benchmark, SAF
-backup directory, crash-recovery matrix, PDF margin controls, and a wider
-device matrix.
+The `v1.18.0` release adds user-selected SAF backup folders, a live save-state
+indicator, and the crash-recovery matrix. It was published by the tag workflow
+and installed on the connected Lenovo tablet as an in-place upgrade from
+1.17.0. Remaining backlog: SQLDelight persistence, full page-scene cache,
+coverage/architecture gates, real-device ink latency benchmark, PDF margin
+controls, and a wider device matrix.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

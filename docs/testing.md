@@ -420,7 +420,7 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-56 connected tests on the Lenovo tablet.
+60 connected tests on the Lenovo tablet.
 
 
 ## Scaffold render cache
@@ -428,3 +428,12 @@ undo restores the source panel. Together with the existing editor suite this is
 A render-module test asserts that unchanged scaffold geometry returns the same
 cached display-list instance, while a pose or transform change yields a fresh
 one. The cache is bounded to 64 entries and cleared by tests.
+
+
+## Crash-recovery matrix
+
+On-device tests cover a clean save/load round-trip, a corrupt main file that is
+preserved as `.corrupt-*`, a valid temporary file recovered after an interrupted
+save, a corrupt main file falling back to a valid temporary file, and an invalid
+temporary file being ignored. Backup rotation is tested as a pure retention
+policy shared by local and SAF storage.

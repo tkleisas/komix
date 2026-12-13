@@ -19,5 +19,6 @@ data class AppSettings(
     val orientationLock: OrientationLock = OrientationLock.AUTO,
     val paletteX: Float = 0.72f,
     val paletteY: Float = 0.02f,
-    val paletteCollapsed: Boolean = true
+    val paletteCollapsed: Boolean = true,
+    val backupTreeUri: String? = null
 )

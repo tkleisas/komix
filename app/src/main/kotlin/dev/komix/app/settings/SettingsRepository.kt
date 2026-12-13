@@ -19,7 +19,8 @@ class SettingsRepository(private val context: Context) {
                 ?: OrientationLock.AUTO,
             paletteX = preferences[PALETTE_X_KEY] ?: 0.72f,
             paletteY = preferences[PALETTE_Y_KEY] ?: 0.02f,
-            paletteCollapsed = preferences[PALETTE_COLLAPSED_KEY] ?: true
+            paletteCollapsed = preferences[PALETTE_COLLAPSED_KEY] ?: true,
+            backupTreeUri = preferences[BACKUP_TREE_URI_KEY]
         )
     }
 
@@ -42,10 +43,21 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    suspend fun setBackupTreeUri(uri: String?) {
+        context.settingsDataStore.edit { preferences ->
+            if (uri == null) {
+                preferences.remove(BACKUP_TREE_URI_KEY)
+            } else {
+                preferences[BACKUP_TREE_URI_KEY] = uri
+            }
+        }
+    }
+
     private companion object {
         val ORIENTATION_KEY = stringPreferencesKey("orientation_lock")
         val PALETTE_X_KEY = floatPreferencesKey("palette_x")
         val PALETTE_Y_KEY = floatPreferencesKey("palette_y")
         val PALETTE_COLLAPSED_KEY = booleanPreferencesKey("palette_collapsed")
+        val BACKUP_TREE_URI_KEY = stringPreferencesKey("backup_tree_uri")
     }
 }

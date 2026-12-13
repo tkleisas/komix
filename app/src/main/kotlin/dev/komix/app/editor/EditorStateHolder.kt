@@ -67,6 +67,13 @@ enum class EditorMode {
     PANEL_FOCUS
 }
 
+enum class SaveState {
+    SAVED,
+    UNSAVED,
+    SAVING,
+    FAILED
+}
+
 /** Compose-facing editor state around the pure, project-level [ProjectHistory]. */
 @Suppress("TooManyFunctions", "LargeClass")
 class EditorStateHolder(initialProject: ComicProject) {
@@ -132,6 +139,9 @@ class EditorStateHolder(initialProject: ComicProject) {
         private set
 
     var canRedo: Boolean by mutableStateOf(false)
+        private set
+
+    var saveState: SaveState by mutableStateOf(SaveState.SAVED)
         private set
 
     var selectedStrokeIds: Set<ItemId> by mutableStateOf(emptySet())
@@ -651,6 +661,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         mode = EditorMode.PANEL_FOCUS
         framing = false
         nextStrokeId = nextStrokeNumber(restored)
+        saveState = SaveState.SAVED
         syncHistoryState()
     }
 
@@ -660,6 +671,7 @@ class EditorStateHolder(initialProject: ComicProject) {
             clearSelection()
             selectedBubble = null
             selectedScaffold = null
+            saveState = SaveState.UNSAVED
             syncHistoryState()
         }
     }
@@ -669,8 +681,21 @@ class EditorStateHolder(initialProject: ComicProject) {
             project = history.current
             selectedBubble = null
             selectedScaffold = null
+            saveState = SaveState.UNSAVED
             syncHistoryState()
         }
+    }
+
+    fun markSaving() {
+        if (saveState != SaveState.FAILED) saveState = SaveState.SAVING
+    }
+
+    fun markSaved() {
+        saveState = SaveState.SAVED
+    }
+
+    fun markSaveFailed() {
+        saveState = SaveState.FAILED
     }
 
     private fun syncHistoryState() {
@@ -709,6 +734,7 @@ class EditorStateHolder(initialProject: ComicProject) {
     private fun commitProject(edit: dev.komix.core.model.ProjectEdit) {
         history.execute(edit)
         project = history.current
+        saveState = SaveState.UNSAVED
         syncHistoryState()
     }
 

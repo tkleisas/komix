@@ -51,6 +51,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
+import dev.komix.app.editor.SaveState
 import dev.komix.app.export.PageExporter
 import dev.komix.app.export.PdfExportOptions
 import dev.komix.app.export.ShareExporter
@@ -218,7 +219,16 @@ fun EditorScreen(
         topBar = {
             if (!focusMode) {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.editor_title)) },
+                    title = {
+                        Column {
+                            Text(stringResource(R.string.editor_title))
+                            Text(
+                                text = stringResource(editor.saveState.labelRes()),
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.testTag(EditorTestTags.SAVE_STATE)
+                            )
+                        }
+                    },
                     actions = {
                         TextButton(
                             onClick = editor::undo,
@@ -560,4 +570,11 @@ private fun PanelSelector(editor: EditorStateHolder, onOpenLayers: () -> Unit) {
             Text(stringResource(R.string.layers))
         }
     }
+}
+
+private fun SaveState.labelRes(): Int = when (this) {
+    SaveState.SAVED -> R.string.save_saved
+    SaveState.UNSAVED -> R.string.save_unsaved
+    SaveState.SAVING -> R.string.save_saving
+    SaveState.FAILED -> R.string.save_failed
 }

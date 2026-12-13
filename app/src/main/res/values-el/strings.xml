@@ -255,4 +255,15 @@
     <string name="archive_failed">Η λειτουργία αρχείου έργου απέτυχε</string>
     <string name="backup_restored">Το τελευταίο αντίγραφο επαναφέρθηκε</string>
     <string name="backup_failed">Δεν υπάρχει διαθέσιμο τοπικό αντίγραφο</string>
+    <string name="save_saved">Αποθηκεύτηκε</string>
+    <string name="save_unsaved">Μη αποθηκευμένες αλλαγές</string>
+    <string name="save_saving">Αποθήκευση…</string>
+    <string name="save_failed">Αποτυχία αποθήκευσης</string>
+    <string name="backup_folder">Φάκελος αυτόματου αντιγράφου</string>
+    <string name="backup_folder_none">Ιδιωτικός χώρος εφαρμογής</string>
+    <string name="backup_folder_selected">Επιλεγμένος φάκελος</string>
+    <string name="choose_backup_folder">Επιλογή φακέλου</string>
+    <string name="clear_backup_folder">Χρήση χώρου εφαρμογής</string>
+    <string name="backup_folder_failed">Δεν ήταν δυνατή η εγγραφή στον επιλεγμένο φάκελο</string>
+    <string name="backup_folder_saved">Ο φάκελος αντιγράφων ενημερώθηκε</string>
 </resources>

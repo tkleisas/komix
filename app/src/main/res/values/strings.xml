@@ -255,4 +255,15 @@
     <string name="archive_failed">Project archive operation failed</string>
     <string name="backup_restored">Latest backup restored</string>
     <string name="backup_failed">No local backup available</string>
+    <string name="save_saved">Saved</string>
+    <string name="save_unsaved">Unsaved changes</string>
+    <string name="save_saving">Saving…</string>
+    <string name="save_failed">Save failed</string>
+    <string name="backup_folder">Automatic backup folder</string>
+    <string name="backup_folder_none">App-private storage</string>
+    <string name="backup_folder_selected">Selected folder</string>
+    <string name="choose_backup_folder">Choose folder</string>
+    <string name="clear_backup_folder">Use app storage</string>
+    <string name="backup_folder_failed">Could not write to the selected backup folder</string>
+    <string name="backup_folder_saved">Backup folder updated</string>
 </resources>

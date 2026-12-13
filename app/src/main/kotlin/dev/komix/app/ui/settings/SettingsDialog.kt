@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,9 @@ fun SettingsDialog(
     onExportArchive: () -> Unit,
     onImportArchive: () -> Unit,
     onRestoreLatestBackup: () -> Unit,
+    backupFolderSelected: Boolean,
+    onChooseBackupFolder: () -> Unit,
+    onClearBackupFolder: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val paper = pageBackground as? PageBackground.Paper
@@ -41,7 +45,10 @@ fun SettingsDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Text(stringResource(R.string.screen_orientation))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OrientationChip(
@@ -117,6 +124,33 @@ fun SettingsDialog(
                 }
                 TextButton(onClick = onRestoreLatestBackup) {
                     Text(stringResource(R.string.restore_latest_backup))
+                }
+                Text(stringResource(R.string.backup_folder))
+                Text(
+                    text = stringResource(
+                        if (backupFolderSelected) {
+                            R.string.backup_folder_selected
+                        } else {
+                            R.string.backup_folder_none
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
+                        onClick = onChooseBackupFolder,
+                        modifier = Modifier.testTag(EditorTestTags.BACKUP_FOLDER_CHOOSE)
+                    ) {
+                        Text(stringResource(R.string.choose_backup_folder))
+                    }
+                    if (backupFolderSelected) {
+                        TextButton(
+                            onClick = onClearBackupFolder,
+                            modifier = Modifier.testTag(EditorTestTags.BACKUP_FOLDER_CLEAR)
+                        ) {
+                            Text(stringResource(R.string.clear_backup_folder))
+                        }
+                    }
                 }
                 Text(
                     text = stringResource(R.string.backup_hint),

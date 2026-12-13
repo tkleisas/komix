@@ -1,5 +1,7 @@
 package dev.komix.app.ui
 
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.komix.app.R
 import dev.komix.app.data.ProjectArchiveStore
 import dev.komix.app.data.ProjectFileStore
+import dev.komix.app.data.SafBackupStore
 import dev.komix.app.data.SampleDocument
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.settings.AppSettings
@@ -47,6 +50,8 @@ fun KomixApp(settingsRepository: SettingsRepository) {
     val archiveFailedMessage = stringResource(R.string.archive_failed)
     val backupRestoredMessage = stringResource(R.string.backup_restored)
     val backupFailedMessage = stringResource(R.string.backup_failed)
+    val backupFolderSavedMessage = stringResource(R.string.backup_folder_saved)
+    val backupFolderFailedMessage = stringResource(R.string.backup_folder_failed)
 
     val exportArchive = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip")
@@ -96,13 +101,52 @@ fun KomixApp(settingsRepository: SettingsRepository) {
         }
     }
 
-    LaunchedEffect(editor.project) {
-        delay(AUTOSAVE_DEBOUNCE_MS)
-        withContext(Dispatchers.IO) {
+    val chooseBackupFolder = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) {
             runCatching {
-                ProjectFileStore.save(context, editor.project)
-                ProjectArchiveStore.backupIfDue(context, editor.project)
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
             }
+            scope.launch {
+                settingsRepository.setBackupTreeUri(uri.toString())
+                val success = withContext(Dispatchers.IO) {
+                    runCatching {
+                        SafBackupStore.write(context.contentResolver, uri, editor.project)
+                    }.isSuccess
+                }
+                Toast.makeText(
+                    context,
+                    if (success) backupFolderSavedMessage else backupFolderFailedMessage,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    LaunchedEffect(editor.project, settings.backupTreeUri) {
+        delay(AUTOSAVE_DEBOUNCE_MS)
+        val revision = editor.project
+        editor.markSaving()
+        val success = withContext(Dispatchers.IO) {
+            runCatching {
+                ProjectFileStore.save(context, revision)
+                ProjectArchiveStore.backupIfDue(context, revision)
+                settings.backupTreeUri?.let { raw ->
+                    SafBackupStore.backupIfDue(
+                        context.contentResolver,
+                        Uri.parse(raw),
+                        revision
+                    )
+                }
+            }.isSuccess
+        }
+        if (editor.project === revision) {
+            if (success) editor.markSaved() else editor.markSaveFailed()
         }
     }
 
@@ -133,7 +177,12 @@ fun KomixApp(settingsRepository: SettingsRepository) {
             onRestoreLatestBackup = {
                 scope.launch {
                     val restored = withContext(Dispatchers.IO) {
-                        ProjectArchiveStore.latest(context)
+                        val safProject = settings.backupTreeUri?.let { raw ->
+                            runCatching {
+                                SafBackupStore.latest(context.contentResolver, Uri.parse(raw))
+                            }.getOrNull()
+                        }
+                        safProject ?: ProjectArchiveStore.latest(context)
                     }
                     if (restored != null) {
                         editor.restoreProject(restored)
@@ -151,6 +200,24 @@ fun KomixApp(settingsRepository: SettingsRepository) {
                         ).show()
                     }
                 }
+            },
+            backupFolderSelected = settings.backupTreeUri != null,
+            onChooseBackupFolder = {
+                chooseBackupFolder.launch(
+                    settings.backupTreeUri?.let(Uri::parse)
+                )
+            },
+            onClearBackupFolder = {
+                settings.backupTreeUri?.let { raw ->
+                    runCatching {
+                        context.contentResolver.releasePersistableUriPermission(
+                            Uri.parse(raw),
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        )
+                    }
+                }
+                scope.launch { settingsRepository.setBackupTreeUri(null) }
             },
             onDismiss = { showSettings = false }
         )

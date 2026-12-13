@@ -215,3 +215,15 @@ Selecting a construction guide exposes **Edit construction** in the palette.
 The dialog edits scale and rotation, toggles horizontal/vertical flips, locks
 the guide, or deletes it. Locked guides hide mannequin handles and ignore pose
 drags until unlocked.
+
+
+## Backup folder and save state
+
+The editor top bar shows **Saved**, **Unsaved changes**, **Saving…**, or
+**Save failed**. Autosave writes the local project and rotating local backup,
+then mirrors a rotating backup into the selected SAF folder when configured.
+
+Settings offers **Choose folder** through the system directory picker. The app
+keeps persistable read/write permission, writes an immediate backup, and can
+clear the folder to return to app-private storage. **Restore latest backup**
+prefers the SAF copy and falls back to local storage.

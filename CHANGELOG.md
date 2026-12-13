@@ -6,6 +6,27 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-14
+
+### Added
+
+- User-selected SAF backup folder with persistable read/write permission,
+  rotating five-file retention, restore-latest support, and an app-private
+  fallback.
+- Save-state indicator in the editor top bar: saved, unsaved, saving, and
+  failed.
+- Crash-recovery matrix: interrupted saves are recovered from a valid temporary
+  file, corrupt main files fall back to that temporary file, and invalid
+  temporaries are ignored.
+- Backup rotation, save-state, and crash-recovery tests (60 on-device tests
+  total).
+
+### Notes
+
+- Remaining backlog: SQLDelight persistence, full page-scene cache,
+  coverage/architecture gates, real-device ink latency benchmark, PDF margin
+  controls, and a wider device matrix.
+
 ## [1.17.0] - 2026-12-14
 
 ### Added

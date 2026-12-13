@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,6 +22,7 @@ import androidx.ink.brush.InputToolType
 import androidx.ink.storage.encode
 import androidx.ink.strokes.MutableStrokeInputBatch
 import androidx.test.core.app.ApplicationProvider
+import dev.komix.app.R
 import dev.komix.app.data.SampleDocument
 import dev.komix.app.editor.EditorMode
 import dev.komix.app.editor.EditorStateHolder
@@ -688,6 +690,34 @@ class EditorScreenTest {
         compose.onNodeWithTag(EditorTestTags.UNDO).assertIsDisplayed()
         compose.onNodeWithTag(EditorTestTags.PANEL_SELECTOR).assertIsDisplayed()
         compose.onNodeWithTag(EditorTestTags.PEN_TOOL).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun saveIndicatorReflectsEditingAndSaveLifecycle() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val saved = context.getString(R.string.save_saved)
+        val unsaved = context.getString(R.string.save_unsaved)
+        val saving = context.getString(R.string.save_saving)
+        val failed = context.getString(R.string.save_failed)
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.SAVE_STATE).assertTextEquals(saved)
+        compose.runOnIdle { editor.panels.addGuide(ScaffoldSpec.Hand()) }
+        compose.onNodeWithTag(EditorTestTags.SAVE_STATE).assertTextEquals(unsaved)
+        compose.runOnIdle { editor.markSaving() }
+        compose.onNodeWithTag(EditorTestTags.SAVE_STATE).assertTextEquals(saving)
+        compose.runOnIdle { editor.markSaveFailed() }
+        compose.onNodeWithTag(EditorTestTags.SAVE_STATE).assertTextEquals(failed)
     }
 
     @Test

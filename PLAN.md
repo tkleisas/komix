@@ -150,15 +150,20 @@ Target: delivered.
 - [ ] SQLDelight as the source of truth remains a technical upgrade; it does not
   change the portable archive or the user-visible backup flow. Track it for
   0.1.2/0.2.
-- [ ] User-selected SAF backup directory (automatic backups currently live in
-  app-private storage).
-- [ ] Save-state indicator and full crash-recovery matrix.
+- [x] User-selected SAF backup directory with persistable read/write permission,
+  five-file rotation, restore-latest support, and a fallback to app-private
+  storage.
+- [x] Save-state indicator (saved, unsaved, saving, failed) and crash-recovery
+  matrix covering interrupted saves, corrupt main files, valid temporary
+  recovery, and invalid temporary files.
 - [ ] Golden/export-parity and archive fuzz coverage.
 - [ ] PDF margins/bleed controls.
 
 Acceptance: draw, autosave, force-stop, reopen the latest state, restore a backup,
-export a `.komix` archive, re-import it, and continue drawing. The first four are
-verified on-device; archive import/export is covered by codec and SAF-path tests.
+choose a SAF backup folder, export a `.komix` archive, re-import it, and continue
+drawing. Save-state, interrupted-save recovery, archive round-trip, and backup
+rotation are covered by unit and on-device tests; SAF folder selection is
+verified manually on the tablet.
 
 ### 0.1.2 — page composition and ink editing
 
@@ -365,7 +370,7 @@ model, codec, render, localization, accessibility, and 46 on-device tests.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 56 on-device tests pass.
+- [x] Full `check`, JVM tests, and 60 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.
@@ -376,8 +381,8 @@ Target: delivered baseline.
 - [x] Greek UI and the accessibility pass.
 - [x] 200-panel/1,000-item performance and long-session memory checks.
 - [ ] Remaining backlog: SQLDelight persistence, full page-scene cache,
-  Kover and Konsist gates, real-device ink latency/page-cache benchmark, SAF
-  backup directory, crash-recovery matrix, PDF margin controls.
+  Kover and Konsist gates, real-device ink latency/page-cache benchmark, PDF
+  margin controls, and a wider device matrix.
 
 `1.0.0` is the stability and interoperability milestone. The remaining feature
 follow-ups are tracked above and do not block the 1.0 format baseline.

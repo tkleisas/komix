@@ -572,6 +572,28 @@ class EditorStateHolderTest {
     }
 
     @Test
+    fun `edits and save lifecycle update the save state`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        assertEquals(SaveState.SAVED, editor.saveState)
+
+        editor.panels.addGuide(ScaffoldSpec.Hand())
+        assertEquals(SaveState.UNSAVED, editor.saveState)
+        editor.markSaving()
+        assertEquals(SaveState.SAVING, editor.saveState)
+        editor.markSaved()
+        assertEquals(SaveState.SAVED, editor.saveState)
+
+        editor.panels.addGuide(ScaffoldSpec.Foot())
+        editor.markSaving()
+        editor.markSaveFailed()
+        assertEquals(SaveState.FAILED, editor.saveState)
+        editor.panels.addGuide(ScaffoldSpec.BodyProportions())
+        assertEquals(SaveState.UNSAVED, editor.saveState)
+        editor.undo()
+        assertEquals(SaveState.UNSAVED, editor.saveState)
+    }
+
+    @Test
     fun `page paper texture update is undoable`() {
         val editor = EditorStateHolder(SampleDocument.create())
 

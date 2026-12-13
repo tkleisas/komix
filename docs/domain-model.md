@@ -752,7 +752,14 @@ The portable `.komix` archive writes JSON metadata and binary assets. Payloads
 inside JSON are base64-encoded CBOR with a schema version. Import validates all
 IDs, bounds, z-order, and asset references before committing one transaction.
 Rotating local backups are a core feature: autosave protects against crashes;
-backups protect against corruption, deletion, and device loss.
+backups protect against corruption, deletion, and device loss. A user-selected
+SAF folder mirrors the same five-backup rotation. The editor reports save state
+as saved, unsaved, saving, or failed.
+
+`ProjectFileStore` writes through a synced temporary file and atomically renames
+it. On load, a valid temporary file is promoted when the main file is missing or
+corrupt; the corrupt main file is preserved with a `.corrupt-*` suffix. An
+invalid temporary file is ignored.
 
 ## Serialization versions
 
