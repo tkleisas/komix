@@ -111,7 +111,14 @@ Walking skeleton:
 - [x] One fixed A4 page with two panels and an in-memory document state.
 - [x] Panel scene mapping, clipping, active-panel focus, and panel isolation.
 - [x] Pressure pen, whole-stroke eraser, wet/dry ink handoff, and undo/redo.
-- [x] Focal-point page zoom and two-finger pan.
+- [x] Focal-point page zoom, two-finger pan, and pinch.
+- [x] Full-screen panel-scene focus: draw on the canvas, then frame the panel
+  viewport with a drag selection; page layout remains a separate mode.
+- [x] Clone the active panel/canvas with independent layer and item IDs.
+- [x] Floating, draggable, collapsible tool palette with persisted placement.
+- [x] Orientation-lock setting (auto/portrait/landscape), verified on-device.
+  This uses the temporary Android 16 large-screen opt-out and must be revisited
+  for targetSdk 37.
 - [x] Minimal Loomis construction guides with an editor visibility toggle and
   non-exporting layer flag.
 - [x] Project-level document history; page content commands are nested edits.
@@ -120,11 +127,11 @@ Walking skeleton:
 - [x] Detekt, ktlint, Android lint, unit tests, and on-device UI/export tests.
 - [x] Documentation-vs-version checks, semantic-version script, and tag-driven
   release workflow.
+- [x] First signed `v0.1.0` GitHub Release with the APK installed on the test
+  phone.
 - [ ] Kover coverage floors, Konsist architecture tests, and a CI file/class size
   check.
-- [ ] Real-tablet ink latency and page-cache benchmark.
-- [ ] First signed `v0.1.0` GitHub Release (tag after the walking skeleton is
-  accepted).
+- [ ] Real-device ink latency and page-cache benchmark.
 
 Acceptance: open the app, draw independently in two panels, zoom and pan, erase,
 undo, close and reopen, and continue without losing alignment; export the same

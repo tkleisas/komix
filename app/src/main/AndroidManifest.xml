@@ -7,6 +7,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Komix">
 
+        <!-- Temporary Android 16 opt-out so the orientation-lock setting works
+             on large screens. Revisit adaptive layouts before targetSdk 37. -->
+        <property
+            android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+            android:value="true" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

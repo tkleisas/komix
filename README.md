@@ -48,6 +48,7 @@ the shared renderer.
 - [Product plan](PLAN.md)
 - [Architecture](docs/architecture.md)
 - [Glossary](docs/glossary.md)
+- [UX flows](docs/ux-flows.md)
 - [Domain model](docs/domain-model.md)
 - [Figure and face scaffolding](docs/scaffolding.md)
 - [Colour and halftone](docs/color-and-halftone.md)

@@ -462,10 +462,14 @@ data class ToneSpec(
     val softness: Float = 0f,
     val minDotRatio: Float = 0.02f,
     val maxDotRatio: Float = 0.98f,
+    val channel: ToneChannel = ToneChannel.KEY,
     val gradient: ToneGradient? = null
 )
 
 enum class ToneKind { DOTS, LINES, CROSSHATCH, NOISE, SOLID }
+
+/** Print-channel metadata for a later CMYK separation pass. */
+enum class ToneChannel { KEY, CYAN, MAGENTA, YELLOW, COMPOSITE }
 
 data class ToneGradient(
     val start: Float,
@@ -494,9 +498,11 @@ data class BubbleBlock(
     val tail: BubbleTail?,
     val text: BubbleText,
     val style: BubbleStyle,
-    val scope: BubbleScope
+    val scope: BubbleScope,
+    val rotationDegrees: Float = 0f
 ) : SceneItem, PageItem
 
+// planned; lettering is implemented in 0.4.0
 enum class BubbleScope { PANEL, PAGE }
 
 sealed interface BubbleShape {
@@ -626,31 +632,71 @@ the generated tour.
 ## Commands and history
 
 ```kotlin
-sealed interface PageCommand {
+sealed interface PageEdit {
     val pageId: PageId
-    fun apply(document: MutablePageDocument)
-    fun inverse(): PageCommand
+    fun apply(page: ComicPage): ComicPage
+    fun inverse(): PageEdit
 }
 
-data class CommandBatch(val commands: List<PageCommand>) : PageCommand
+sealed interface ProjectEdit {
+    val projectId: ProjectId
+    fun apply(project: ComicProject): ComicProject
+    fun inverse(): ProjectEdit
+}
+
+data class EditPage(
+    override val projectId: ProjectId,
+    val pageId: PageId,
+    val edit: PageEdit
+) : ProjectEdit
+
+data class AddPage(
+    override val projectId: ProjectId,
+    val page: ComicPage,
+    val index: Int
+) : ProjectEdit
+
+data class RemovePage(
+    override val projectId: ProjectId,
+    val page: ComicPage,
+    val index: Int
+) : ProjectEdit
 ```
 
 Command rules:
 
-- Every document mutation is a command.
-- A gesture produces one command (or one `CommandBatch`) on pointer release.
-- Composite operations use a batch and one undo entry.
-- History is per page, bounded, and not persisted across app restarts.
-- Selection, viewport, panel focus, and tool state are UI state, not commands.
-- Commands validate IDs and bounds; invalid commands fail before mutating.
+- Every document mutation is a project-level `ProjectEdit`.
+- Page content commands are `PageEdit`s nested inside `EditPage`; they remain
+  page-scoped in their coordinates and validation, but share the project
+  timeline.
+- A gesture produces one command (or a composite) on pointer release.
+- Composite operations use one undo entry.
+- History is project-wide, bounded at 50 edits in the walking skeleton, and not
+  persisted across app restarts.
+- Selection, viewport, panel focus, tool, guide visibility, and other app
+  preferences are UI state, not commands.
+- Commands validate IDs and bounds; invalid commands fail before mutating. The
+  page is immutable, so a failed command leaves the history untouched.
+- The inverse captures everything needed to restore state (for example,
+  `RemovePage` carries the removed page and its index).
 
 ## Persistence mapping
 
-The database stores normalised order and searchable metadata, with CBOR payloads
-for kind-specific data:
+### Walking skeleton (current)
 
-- `project`, `page`, `panel`, `layer`, `item`, `asset`, `camera_tour`,
-  `camera_shot`, `pose_preset`, `page_thumbnail`.
+A versioned JSON store in `core:data` persists the whole project to
+`filesDir/komix-project.json` through an atomic temp-write/rename. Ink bytes are
+base64-encoded only in this JSON transport; the domain remains immutable and the
+codec is tested with round-trip, schema, unknown-type, and corrupt-file cases.
+This is a stepping stone, not the final storage architecture.
+
+### Target storage (0.1.1+)
+
+SQLite through SQLDelight is the source of truth. It stores normalised order and
+searchable metadata, with CBOR payloads for kind-specific data:
+
+- `project`, `project_settings`, `page`, `panel`, `layer`, `item`, `asset`,
+  `camera_tour`, `camera_shot`, `pose_preset`, `page_thumbnail`.
 - `panel` stores `frame`, `z`, `reading_order`, `border` payload, and
   `scene_view`.
 - `layer` stores `scope` (scene/page), `owner_id` (panel/page), `kind`, `z`,
@@ -662,6 +708,8 @@ for kind-specific data:
 The portable `.komix` archive writes JSON metadata and binary assets. Payloads
 inside JSON are base64-encoded CBOR with a schema version. Import validates all
 IDs, bounds, z-order, and asset references before committing one transaction.
+Rotating local backups are a core feature: autosave protects against crashes;
+backups protect against corruption, deletion, and device loss.
 
 ## Serialization versions
 

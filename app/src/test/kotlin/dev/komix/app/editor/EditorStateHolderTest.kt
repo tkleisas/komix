@@ -32,12 +32,12 @@ class EditorStateHolderTest {
     @Test
     fun `viewport transform keeps focus aligned and applies pan`() {
         val editor = EditorStateHolder(SampleDocument.create())
-        editor.fitViewport(PageSpec(100f, 100f), widthPx = 200f, heightPx = 200f, paddingPx = 0f)
+        editor.viewports.fitPage(PageSpec(100f, 100f), widthPx = 200f, heightPx = 200f, paddingPx = 0f)
         val focus = Point(80f, 60f)
 
-        editor.transformViewport(focus, zoomFactor = 2f, pan = Point(5f, -3f))
+        editor.viewports.transformPage(focus, zoomFactor = 2f, pan = Point(5f, -3f))
 
-        val transformed = assertNotNull(editor.viewport)
+        val transformed = assertNotNull(editor.viewports.pageViewport)
         assertEquals(4f, transformed.scale)
         val focusedPagePoint = transformed.screenToPage(focus)
         assertEquals(38.75f, focusedPagePoint.x, 0.0001f)
@@ -79,6 +79,51 @@ class EditorStateHolderTest {
 
         assertEquals(setOf("locked", "distant"), inkItems(editor.page).map { it.id.value }.toSet())
         assertFalse(editor.canUndo)
+    }
+
+    @Test
+    fun `framing a scene rect changes the panel viewport`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val panel = requireNotNull(editor.activePanel)
+
+        editor.frameScene(RectPt(10f, 10f, 100f, 80f))
+
+        val updated = requireNotNull(editor.page.panel(panel.id))
+        assertTrue(updated.scene.view.scale > 1f)
+        assertEquals(10f, updated.scene.view.originYpt, 0.1f)
+        assertFalse(editor.framing)
+    }
+
+    @Test
+    fun `cloning a panel creates independent scene ids and a new reading order`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val original = requireNotNull(editor.activePanel)
+
+        editor.cloneActivePanel()
+
+        assertEquals(3, editor.page.panels.size)
+        assertTrue(editor.activePanelId != original.id)
+        val cloned = requireNotNull(editor.activePanel)
+        assertEquals(original.scene.layers.size, cloned.scene.layers.size)
+        assertTrue(original.scene.layers.map { it.id }.none { it in cloned.scene.layers.map { l -> l.id } })
+        assertTrue(original.id != cloned.id)
+        assertTrue(editor.canUndo)
+    }
+
+    @Test
+    fun `tool palette state switches modes and ink properties`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+
+        assertEquals(EditorMode.PANEL_FOCUS, editor.mode)
+        editor.selectMode(EditorMode.PAGE_LAYOUT)
+        assertEquals(EditorMode.PAGE_LAYOUT, editor.mode)
+        editor.toggleFraming()
+        assertFalse(editor.framing)
+
+        editor.setInkColor(0xFFC62828.toInt())
+        editor.setInkSize(4f)
+        assertEquals(0xFFC62828.toInt(), editor.inkColorArgb)
+        assertEquals(4f, editor.inkSizePt)
     }
 
     @Test

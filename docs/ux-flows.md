@@ -1,0 +1,154 @@
+# UX flows
+
+The domain model is settled enough to draw. The remaining risk is interaction:
+how the artist moves between page layout, panel drawing, construction, and
+lettering without fighting the stylus. These flows are the baseline for the
+editor UI; they will be validated on the tablet before expanding the feature
+set.
+
+## Modes
+
+Komix has two editing modes, with a fast toggle:
+
+1. **Page layout** — arrange page panels, borders, gutters, margins, and reading
+   order. Panel contents are visible but not editable.
+2. **Panel focus** — draw in one panel scene. Other panels dim; the active panel
+   fills most of the screen and can be zoomed/panned for comfort.
+
+A small floating mode switch (or a two-finger tap) moves between them. The
+active panel is remembered. The photo/export/lettering tools work in both modes
+but target the current selection.
+
+```text
+Page layout                              Panel focus
+┌──────────────────────────────┐         ┌──────────────────────────────┐
+│  [ Page 1 / 2 ]    Guides ○  │         │  [ Panel 2 ]      Guides ●  │
+│                              │         │                              │
+│  ┌──────────┐  ┌──────────┐  │         │  ┌────────────────────────┐  │
+│  │ scene A  │  │ scene B  │  │  toggle │  │                        │  │
+│  └──────────┘  └──────────┘  │ ──────► │  │      active scene      │  │
+│  ┌────────────────────────┐  │         │  │                        │  │
+│  │ scene C                │  │         │  └────────────────────────┘  │
+│  └────────────────────────┘  │         │  [Pen] [Eraser]  [Export]    │
+└──────────────────────────────┘         └──────────────────────────────┘
+```
+
+## Gesture arbitration
+
+The pen is for drawing; fingers are for navigation; the hardware eraser is for
+erasing.
+
+| Input | Page layout | Panel focus | Construction edit |
+|---|---|---|---|
+| Pen / single finger | Pan page (hand tool) | Draw on active layer | Move/select scaffold only |
+| Two-finger drag | Pan page | Pan page | Pan page |
+| Pinch | Zoom page | Zoom page | Zoom page |
+| Two-finger tap | Toggle panel focus | Toggle page layout | Exit construction edit |
+| Hardware eraser | Erase panel content under tip | Erase active scene content | Erase scaffold? no; pen only |
+| Long-press pen | Context menu / tool flyout | Context menu / layer flyout | Pose/property menu |
+
+Rules:
+
+- The wet-ink surface receives a single-pointer stream only when the active tool
+  is Pen/Eraser and the pointer is not already consumed by a navigation gesture.
+- Two-finger gestures are observed at `PointerEventPass.Initial`; they consume
+  only when the second pointer is down, so a single pen stroke is never stolen.
+- Page pan/zoom and panel scene pan/zoom are separate. In panel focus, two-finger
+  navigation transforms the **editor page viewport** by default; a "Reframe
+  scene" tool explicitly edits the panel's stored `SceneView`.
+- While the pen is down, a second finger does not interrupt the stroke; it is
+  reserved for the next gesture.
+
+Open question: should two-finger tap be the mode toggle, or should it be a
+dedicated floating control? The current prototype uses explicit chips; the
+gesture is a candidate shortcut.
+
+## Flow 1 — compose a page
+
+1. Open the page in Page layout. The page grid and margins are visible.
+2. Add a panel by dragging a rectangle, or choose a grid preset.
+3. Snap to margins, gutters, and neighbouring panels. Equal-gutter hints appear.
+4. Reorder reading order with numbered badges or a list.
+5. Tap a panel to enter Panel focus and draw. The page layout is remembered.
+6. Move a panel: its scene moves with it. Resize: the scene is revealed/cropped,
+   never stretched. A "Reframe scene" action adjusts the stored scene camera.
+7. Add page-level captions/SFX later on a page layer; they can cross gutters.
+
+```text
+Page layout
+┌─────────────── page ───────────────┐
+│  margin                            │
+│  ┌─────────┐  gutter  ┌─────────┐  │
+│  │ panel 1 │          │ panel 2 │  │
+│  └─────────┘          └─────────┘  │
+│  ┌──────────────────────────────┐  │
+│  │ panel 3                      │  │
+│  └──────────────────────────────┘  │
+└────────────────────────────────────┘
+```
+
+## Flow 2 — construction and tracing
+
+1. Enter Panel focus on a panel.
+2. Open the Construction library: Face, Figure, Hand/Foot, Perspective.
+3. Place a Loomis head or proportion template. It is centered and scaled to a
+   useful size.
+4. The scaffold is locked by default. Use the Construction tool to move, scale,
+   rotate, flip, or change view/proportions.
+5. Lower its opacity and enter Trace mode: chrome dims, art dims, scaffold
+   contrast rises. The active ink layer remains editable.
+6. Ink the drawing over the scaffold. The scaffold is below the ink and cannot
+   be grabbed by the pen while locked.
+7. Hide guides (global eye or per-object). The construction disappears from
+   screen and export; nothing is deleted.
+8. Re-show guides at any time to check alignment.
+
+```text
+Panel focus + Trace mode
+┌────────────────────────────────────┐
+│  active panel                      │
+│        ╭──────╮                     │
+│       │ head  │  blue construction  │
+│        ╰──────╯                     │
+│       black line art over it        │
+│                                     │
+│  [Guides ●] [Trace] [Exit]          │
+└────────────────────────────────────┘
+```
+
+## Flow 3 — lettering and export
+
+1. Add a bubble in Panel focus (dialogue) or Page layout (captions/SFX).
+2. Type text; auto-fit adjusts size. Drag the tail anchor to the speaker.
+3. Hand-letter by leaving the bubble empty and inking inside it.
+4. Hide construction; check the page at fit scale.
+5. Export PNG or PDF. The export dialog shows page size, DPI, and whether
+   construction/guides are included (off by default).
+6. For video, switch to the tour editor and use the panel reading order as the
+   starting shot list.
+
+## Toolbar hierarchy
+
+Keep the drawing area full-bleed. Prefer floating chrome:
+
+- **Primary:** Pen, Eraser, Lasso/Select, Construction, Lettering.
+- **Secondary:** Layer panel, guide visibility, undo/redo, page/panel selector.
+- **Contextual:** brush size/color, scaffold pose/proportions, bubble style,
+  export options.
+- **Mode:** Page layout / Panel focus, fit page, reframe scene.
+
+No permanent sidebar on a tablet; panels/sheets collapse after use.
+
+## Validation plan
+
+Before adding colour and lettering complexity:
+
+- test single-pen drawing while two fingers pan/zoom;
+- test palm rejection near panel edges;
+- test drawing beyond a panel frame in Panel focus and toggling clipping;
+- test moving/resizing a panel after drawing;
+- test closing and reopening mid-scene, then continuing the same stroke sequence;
+- measure whether Trace mode actually helps rather than distracting.
+
+The UX flow is considered validated when an artist can complete the three flows
+above on the target tablet without a tutorial.

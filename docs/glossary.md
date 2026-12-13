@@ -75,7 +75,21 @@ not yet persisted.
 **Page cache** — a bitmap cache of committed page/scene content at the current
 scale. Wet ink is always above it.
 
-**Command** — a page-scoped mutation with an inverse, used for undo/redo.
+**Command** — a mutation with an inverse, used for undo/redo. Project commands
+are top-level; page content commands are nested `EditPage` operations.
+
+**Project history** — one document-wide undo timeline covering page content,
+page layout, tours, and project settings. Not persisted across restarts.
+
+**Project data** — palette, fonts, custom poses, page setup, and all content
+needed to reproduce a comic on another device; stored in the project database
+and `.komix` archive.
+
+**App preferences** — last-used tool, guide visibility, editor chrome, and
+defaults for new projects; stored in DataStore, not in the project archive.
+
+**Backup** — a rotating local `.komix` copy in a user-chosen SAF directory,
+separate from autosave; protects against corruption, deletion, and device loss.
 
 **Trace mode** — an editor mode that dims chrome/art and raises scaffold contrast
 while the artist inks over construction.

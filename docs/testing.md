@@ -147,7 +147,7 @@ clarify the requirement before coding.
 - Commands:
   - apply/inverse round-trips,
   - composite undo,
-  - page-scoped history,
+  - project-level history with nested page edits,
   - failed command leaves state unchanged.
 - Serialization:
   - CBOR payload round-trips,

@@ -16,7 +16,11 @@ semantic versioning.
   - a fixed A4 page with independent panel scenes and clipping,
   - AndroidX Ink wet/dry handoff and immutable encoded stroke payloads,
   - pressure pen, whole-stroke eraser, and project-level undo/redo,
-  - focal-point page zoom and two-finger pan,
+  - focal-point page zoom, two-finger pan, and pinch,
+  - full-screen panel-scene focus with drag-to-frame viewport selection,
+  - cloning the active panel/canvas with independent IDs,
+  - a floating, draggable, collapsible tool palette with persisted placement,
+  - a settings dialog with auto/portrait/landscape orientation lock,
   - PNG and PDF export through the shared renderer,
   - a versioned JSON project codec with atomic autosave and close/reopen
     recovery,
@@ -42,7 +46,8 @@ semantic versioning.
     rule,
   - code review, static analysis, architecture tests, and coverage gates,
   - a pull request template and contributing guide with DCO sign-off,
-  - ADR 0008 recording the policy.
+  - ADR 0008 recording the policy,
+  - ADR 0009 recording project-level history and project-vs-app ownership.
 - CI/CD:
   - GitHub Actions CI for docs, versioning, and Android checks,
   - semantic versioning from git tags, starting at `v0.1.0`,

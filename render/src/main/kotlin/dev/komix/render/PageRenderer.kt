@@ -2,22 +2,14 @@ package dev.komix.render
 
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
-import android.graphics.Matrix
 import android.graphics.Paint
-import androidx.ink.rendering.android.canvas.CanvasStrokeRenderer
 import dev.komix.core.model.BorderStyle
 import dev.komix.core.model.ComicPage
-import dev.komix.core.model.InkStroke
-import dev.komix.core.model.LayerKind
 import dev.komix.core.model.PageBackground
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.RectPt
-import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.SceneBackground
-import dev.komix.core.model.SceneItem
-import dev.komix.scaffold.ScaffoldEngine
-import kotlin.math.roundToInt
 
 /** Page-scale viewport and editor/export options for a render pass. */
 data class PageRenderView(
@@ -43,13 +35,11 @@ object PageRenderer {
     private const val ACTIVE_PANEL_WIDTH_PT = 1.5f
     private const val ACTIVE_DASH_ON_PT = 6f
     private const val ACTIVE_DASH_OFF_PT = 4f
-    private const val ALPHA_MAX = 255f
     private const val DOUBLE_BORDER_INSET_FACTOR = 2f
     private const val DOUBLE_BORDER_WIDTH_FACTOR = 0.6f
     private const val SCENE_WHITE = 0xFFFFFFFF.toInt()
 
     fun draw(canvas: Canvas, page: ComicPage, view: PageRenderView) {
-        val inkRenderer = CanvasStrokeRenderer.create()
         canvas.save()
         canvas.translate(view.offsetX, view.offsetY)
         canvas.scale(view.scale, view.scale)
@@ -59,8 +49,7 @@ object PageRenderer {
                 canvas = canvas,
                 panel = panel,
                 view = view,
-                active = panel.id == view.activePanelId,
-                inkRenderer = inkRenderer
+                active = panel.id == view.activePanelId
             )
         }
         canvas.restore()
@@ -80,13 +69,7 @@ object PageRenderer {
         )
     }
 
-    private fun drawPanel(
-        canvas: Canvas,
-        panel: Panel,
-        view: PageRenderView,
-        active: Boolean,
-        inkRenderer: CanvasStrokeRenderer
-    ) {
+    private fun drawPanel(canvas: Canvas, panel: Panel, view: PageRenderView, active: Boolean) {
         val content = panel.frame.inset(panel.border.insetPt) ?: panel.frame
         canvas.save()
         canvas.clipRect(content.x, content.y, content.right, content.bottom)
@@ -96,7 +79,12 @@ object PageRenderer {
         canvas.translate(panel.frame.x, panel.frame.y)
         canvas.scale(panel.scene.view.scale, panel.scene.view.scale)
         canvas.translate(-panel.scene.view.originXpt, -panel.scene.view.originYpt)
-        drawSceneLayers(canvas, panel, view, inkRenderer)
+        ScenePainter.drawLayers(
+            canvas = canvas,
+            scene = panel.scene,
+            inkScale = view.scale * panel.scene.view.scale,
+            showGuides = view.showGuides
+        )
         canvas.restore()
         canvas.restore()
 
@@ -119,52 +107,6 @@ object PageRenderer {
             content.bottom,
             Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
         )
-    }
-
-    private fun drawSceneLayers(canvas: Canvas, panel: Panel, view: PageRenderView, inkRenderer: CanvasStrokeRenderer) {
-        panel.scene.layers.sortedBy { it.z }.forEach { layer ->
-            if (!layer.visible) return@forEach
-            if (layer.kind == LayerKind.GUIDES && !view.showGuides) return@forEach
-            val opacity = layer.opacity.coerceIn(0f, 1f)
-            if (opacity <= 0f) return@forEach
-
-            canvas.save()
-            if (opacity < 1f) {
-                canvas.saveLayerAlpha(null, (opacity * ALPHA_MAX).roundToInt())
-            }
-            layer.items.sortedBy { it.z }.forEach { item ->
-                drawItem(canvas, panel, item, view, inkRenderer)
-            }
-            if (opacity < 1f) {
-                canvas.restore()
-            }
-            canvas.restore()
-        }
-    }
-
-    private fun drawItem(
-        canvas: Canvas,
-        panel: Panel,
-        item: SceneItem,
-        view: PageRenderView,
-        inkRenderer: CanvasStrokeRenderer
-    ) {
-        when (item) {
-            is ScaffoldBlock -> ScaffoldPainter.draw(
-                canvas = canvas,
-                displayList = ScaffoldEngine.build(item),
-                style = item.style
-            )
-
-            is InkStroke -> {
-                val stroke = InkStrokeDecoder.decode(item) ?: return
-                val scale = view.scale * panel.scene.view.scale
-                val matrix = Matrix().apply { setScale(scale, scale) }
-                canvas.save()
-                inkRenderer.draw(canvas, stroke, matrix)
-                canvas.restore()
-            }
-        }
     }
 
     private fun drawPanelBorder(canvas: Canvas, panel: Panel) {

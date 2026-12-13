@@ -14,30 +14,37 @@ import androidx.ink.authoring.compose.InProgressStrokes
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
 import dev.komix.app.ink.InkAdapter
+import dev.komix.core.model.PageViewport
 import dev.komix.core.model.Panel
 import dev.komix.core.model.Point
-import dev.komix.core.model.SceneView
 
 @Composable
-internal fun ActivePanelInput(
+internal fun PanelInputSurface(
     editor: EditorStateHolder,
     panel: Panel,
-    worldScale: Float,
+    sceneViewport: PageViewport,
     modifier: Modifier = Modifier
 ) {
     when (editor.selectedTool) {
-        EditorTool.PEN -> PenInputSurface(editor, panel, worldScale, modifier)
-        EditorTool.ERASER -> EraserInputSurface(editor, panel, worldScale, modifier)
+        EditorTool.PEN -> PenInputSurface(editor, panel, sceneViewport, modifier)
+        EditorTool.ERASER -> EraserInputSurface(editor, panel, sceneViewport, modifier)
     }
 }
 
 @Composable
-private fun PenInputSurface(editor: EditorStateHolder, panel: Panel, worldScale: Float, modifier: Modifier) {
-    val pointerToScene = remember(worldScale) {
-        Matrix().apply { scale(1f / worldScale, 1f / worldScale) }
+private fun PenInputSurface(editor: EditorStateHolder, panel: Panel, sceneViewport: PageViewport, modifier: Modifier) {
+    val pointerToScene = remember(sceneViewport) {
+        Matrix().apply {
+            values[Matrix.ScaleX] = 1f / sceneViewport.scale
+            values[Matrix.ScaleY] = 1f / sceneViewport.scale
+            values[Matrix.TranslateX] = -sceneViewport.offsetX / sceneViewport.scale
+            values[Matrix.TranslateY] = -sceneViewport.offsetY / sceneViewport.scale
+        }
     }
     val identity = remember { Matrix() }
-    val brush = remember { InkAdapter.brush() }
+    val brush = remember(editor.inkColorArgb, editor.inkSizePt) {
+        InkAdapter.brush(editor.inkColorArgb, editor.inkSizePt)
+    }
 
     Box(modifier = modifier.testTag(EditorTestTags.INK_SURFACE)) {
         InProgressStrokes(
@@ -56,14 +63,19 @@ private fun PenInputSurface(editor: EditorStateHolder, panel: Panel, worldScale:
 }
 
 @Composable
-private fun EraserInputSurface(editor: EditorStateHolder, panel: Panel, worldScale: Float, modifier: Modifier) {
+private fun EraserInputSurface(
+    editor: EditorStateHolder,
+    panel: Panel,
+    sceneViewport: PageViewport,
+    modifier: Modifier
+) {
     Box(
         modifier = modifier
             .testTag(EditorTestTags.ERASER_SURFACE)
-            .pointerInput(panel.id, panel.scene.view, worldScale) {
+            .pointerInput(panel.id, sceneViewport) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val points = mutableListOf(down.position.toScenePoint(panel.scene.view, worldScale))
+                    val points = mutableListOf(down.position.toScenePoint(sceneViewport))
                     var cancelled = down.isConsumed
                     down.consume()
 
@@ -76,7 +88,7 @@ private fun EraserInputSurface(editor: EditorStateHolder, panel: Panel, worldSca
                         } else {
                             cancelled = cancelled || change.isConsumed
                             if (!cancelled) {
-                                points += change.position.toScenePoint(panel.scene.view, worldScale)
+                                points += change.position.toScenePoint(sceneViewport)
                             }
                             change.consume()
                             if (!change.pressed) {
@@ -90,7 +102,7 @@ private fun EraserInputSurface(editor: EditorStateHolder, panel: Panel, worldSca
     )
 }
 
-private fun Offset.toScenePoint(view: SceneView, worldScale: Float): Point = Point(
-    x = view.originXpt + x / worldScale,
-    y = view.originYpt + y / worldScale
+private fun Offset.toScenePoint(viewport: PageViewport): Point = Point(
+    x = (x - viewport.offsetX) / viewport.scale,
+    y = (y - viewport.offsetY) / viewport.scale
 )

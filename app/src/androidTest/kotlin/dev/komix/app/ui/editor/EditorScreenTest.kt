@@ -7,7 +7,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import dev.komix.app.data.SampleDocument
+import dev.komix.app.editor.EditorMode
 import dev.komix.app.editor.EditorStateHolder
+import dev.komix.app.settings.AppSettings
 import dev.komix.app.ui.theme.KomixTheme
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.ComicPage
@@ -31,15 +33,26 @@ class EditorScreenTest {
         val editor = EditorStateHolder(pageWithStroke())
         compose.setContent {
             KomixTheme {
-                EditorScreen(editor)
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
             }
         }
         compose.onNodeWithTag(EditorTestTags.ERASER_TOOL).performClick()
         compose.onNodeWithTag(EditorTestTags.ERASER_SURFACE).assertIsDisplayed()
 
         compose.onNodeWithTag(EditorTestTags.ERASER_SURFACE).performTouchInput {
-            val scale = requireNotNull(editor.viewport).scale * editor.activePanel!!.scene.view.scale
-            down(Offset(15f * scale, 15f * scale))
+            val viewport = requireNotNull(editor.viewports.sceneViewport)
+            down(
+                Offset(
+                    viewport.offsetX + 15f * viewport.scale,
+                    viewport.offsetY + 15f * viewport.scale
+                )
+            )
             up()
         }
         compose.runOnIdle {
@@ -55,13 +68,20 @@ class EditorScreenTest {
     @Test
     fun twoPointerPinchZoomsPage() {
         val editor = EditorStateHolder(SampleDocument.create())
+        editor.selectMode(EditorMode.PAGE_LAYOUT)
         compose.setContent {
             KomixTheme {
-                EditorScreen(editor)
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
             }
         }
         compose.waitForIdle()
-        val initialScale = requireNotNull(editor.viewport).scale
+        val initialScale = requireNotNull(editor.viewports.pageViewport).scale
 
         compose.onNodeWithTag(EditorTestTags.PAGE_CANVAS).performTouchInput {
             down(0, Offset(40f, 40f))
@@ -73,7 +93,7 @@ class EditorScreenTest {
         }
 
         compose.runOnIdle {
-            assertTrue(requireNotNull(editor.viewport).scale > initialScale)
+            assertTrue(requireNotNull(editor.viewports.pageViewport).scale > initialScale)
         }
     }
 

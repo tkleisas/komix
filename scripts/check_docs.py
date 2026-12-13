@@ -23,6 +23,7 @@ REQUIRED = [
     "THIRD_PARTY_NOTICES.md",
     "docs/architecture.md",
     "docs/glossary.md",
+    "docs/ux-flows.md",
     "docs/domain-model.md",
     "docs/scaffolding.md",
     "docs/color-and-halftone.md",
@@ -39,6 +40,7 @@ REQUIRED = [
     "docs/adr/0006-camera-video.md",
     "docs/adr/0007-local-data-and-format.md",
     "docs/adr/0008-tdd-and-maintainability.md",
+    "docs/adr/0009-document-history-and-project-ownership.md",
 ]
 
 LINK_RE = re.compile(r"\]\(([^)]+)\)")

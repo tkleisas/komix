@@ -42,7 +42,8 @@ not done until its acceptance criteria are covered by tests.
 - `:render` is the only module that knows how to paint every object kind.
 - `:core:data` is the only module that knows SQLite and archive encoding.
 - Domain objects are immutable data classes; mutations go through commands.
-- A page has one undo timeline; commands are page-scoped.
+- The project has one undo timeline; page content commands are nested,
+  page-scoped edits inside `ProjectEdit.EditPage`.
 - No service locator. Dependencies are injected from a single `AppContainer`
   using manual constructor injection.
 - An architecture test enforces dependency direction, pure-Kotlin boundaries,
@@ -184,8 +185,8 @@ collaborator is documentation.
   archive I/O on IO; rendering/encoding on a dedicated dispatcher.
 - Cancellation is cooperative. Close codecs, streams, and bitmaps in `finally`
   or with `use`.
-- One serialized command queue per page. Page switches, saves, and undos cannot
-  interleave into a corrupted document.
+- One serialized command queue for the active document/page. Page switches,
+  saves, and undos cannot interleave into a corrupted document.
 - A completion for a page that is no longer displayed cannot mutate the current
   page's UI or history.
 - Use `supervisorScope` only where partial failure is intentionally isolated;

@@ -4,28 +4,40 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.komix.app.ink.InkAdapter
+import dev.komix.core.model.AddPanel
 import dev.komix.core.model.AddSceneItem
+import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
 import dev.komix.core.model.CompositeEdit
 import dev.komix.core.model.EditPage
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
+import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.NewInkStroke
 import dev.komix.core.model.PageEdit
-import dev.komix.core.model.PageSpec
-import dev.komix.core.model.PageViewport
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectHistory
+import dev.komix.core.model.RectPt
 import dev.komix.core.model.RemoveSceneItem
+import dev.komix.core.model.ScaffoldBlock
+import dev.komix.core.model.SceneItem
+import dev.komix.core.model.SceneView
+import dev.komix.core.model.UpdatePanel
 import java.time.Instant
+import kotlin.math.min
 
 enum class EditorTool {
     PEN,
     ERASER
+}
+
+enum class EditorMode {
+    PAGE_LAYOUT,
+    PANEL_FOCUS
 }
 
 /** Compose-facing editor state around the pure, project-level [ProjectHistory]. */
@@ -40,7 +52,9 @@ class EditorStateHolder(initialProject: ComicProject) {
 
     private val history = ProjectHistory(initialProject)
     private var nextStrokeId = 0
-    private var fitScale = 1f
+    private var nextCloneId = 0
+
+    val viewports = EditorViewportState()
 
     var project: ComicProject by mutableStateOf(initialProject)
         private set
@@ -51,10 +65,19 @@ class EditorStateHolder(initialProject: ComicProject) {
     var activePanelId: PanelId by mutableStateOf(initialProject.pages.first().panels.first().id)
         private set
 
+    var mode: EditorMode by mutableStateOf(EditorMode.PANEL_FOCUS)
+        private set
+
+    var framing: Boolean by mutableStateOf(false)
+        private set
+
     var selectedTool: EditorTool by mutableStateOf(EditorTool.PEN)
         private set
 
-    var viewport: PageViewport? by mutableStateOf(null)
+    var inkColorArgb: Int by mutableStateOf(BrushSpec.DEFAULT_INK_COLOR)
+        private set
+
+    var inkSizePt: Float by mutableStateOf(BrushSpec.DEFAULT_PEN_SIZE_PT)
         private set
 
     var showGuides: Boolean by mutableStateOf(true)
@@ -72,27 +95,99 @@ class EditorStateHolder(initialProject: ComicProject) {
     fun selectPanel(panelId: PanelId) {
         require(page.panel(panelId) != null) { "Unknown panel $panelId" }
         activePanelId = panelId
+        viewports.clearScene()
+        framing = false
     }
 
     fun selectTool(tool: EditorTool) {
         selectedTool = tool
+        framing = false
     }
 
-    fun fitViewport(spec: PageSpec, widthPx: Float, heightPx: Float, paddingPx: Float) {
-        val fitted = PageViewport.fit(spec, widthPx, heightPx, paddingPx)
-        fitScale = fitted.scale
-        viewport = fitted
+    fun selectMode(newMode: EditorMode) {
+        mode = newMode
+        framing = false
+        if (newMode == EditorMode.PANEL_FOCUS) {
+            viewports.clearScene()
+        }
     }
 
-    fun transformViewport(focus: Point, zoomFactor: Float, pan: Point) {
-        val current = viewport ?: return
-        viewport = current.zoomAndPan(
-            focus = focus,
-            zoomFactor = zoomFactor,
-            pan = pan,
-            minScale = fitScale,
-            maxScale = fitScale * MAX_VIEWPORT_ZOOM
+    fun toggleFraming() {
+        if (mode == EditorMode.PANEL_FOCUS) {
+            framing = !framing
+            selectedTool = EditorTool.PEN
+        }
+    }
+
+    fun setInkColor(colorArgb: Int) {
+        inkColorArgb = colorArgb
+    }
+
+    fun setInkSize(sizePt: Float) {
+        require(sizePt > 0f) { "Ink size must be positive" }
+        inkSizePt = sizePt
+    }
+
+    fun frameScene(rect: RectPt) {
+        if (mode != EditorMode.PANEL_FOCUS) return
+        val panel = activePanel ?: return
+        val scale = min(panel.frame.width / rect.width, panel.frame.height / rect.height)
+        val originX = rect.centerX - panel.frame.width / (2f * scale)
+        val originY = rect.centerY - panel.frame.height / (2f * scale)
+        updatePanel(panel) {
+            it.copy(scene = it.scene.copy(view = SceneView(originX, originY, scale)))
+        }
+        framing = false
+    }
+
+    fun updatePanel(panel: Panel, transform: (Panel) -> Panel) {
+        val updated = transform(panel)
+        if (updated == panel) return
+        commit(UpdatePanel(page.id, panel, updated))
+    }
+
+    fun cloneActivePanel() {
+        val source = activePanel ?: return
+        val cloneId = nextCloneId++
+        val copyId = PanelId("panel-copy-$cloneId")
+        val maxZ = page.panels.maxOf { it.z }
+        val maxReadingOrder = page.panels.maxOf { it.readingOrder }
+        val frame = source.frame.translated(CLONE_OFFSET_PT, CLONE_OFFSET_PT).let { shifted ->
+            RectPt(
+                x = shifted.x.coerceAtMost(page.spec.widthPt - shifted.width),
+                y = shifted.y.coerceAtMost(page.spec.heightPt - shifted.height),
+                width = shifted.width,
+                height = shifted.height
+            )
+        }
+        val copy = source.copy(
+            id = copyId,
+            frame = frame,
+            z = maxZ + 1,
+            readingOrder = maxReadingOrder + 1,
+            locked = false,
+            scene = source.scene.copy(
+                layers = source.scene.layers.map { layer ->
+                    layer.copy(
+                        id = LayerId("${layer.id.value}-copy-$cloneId"),
+                        items = layer.items.map { item -> cloneItem(item, cloneId) }
+                    )
+                }
+            )
         )
+        commit(AddPanel(page.id, copy))
+        activePanelId = copyId
+        viewports.clearScene()
+        mode = EditorMode.PANEL_FOCUS
+        framing = false
+    }
+
+    private fun cloneItem(item: SceneItem, cloneId: Int): SceneItem {
+        val copyId = ItemId("${item.id.value}-copy-$cloneId")
+        return when (item) {
+            is InkStroke -> item.copy(id = copyId)
+            is ScaffoldBlock -> item.copy(id = copyId)
+        }
     }
 
     fun eraseInk(panelId: PanelId, points: List<Point>, radiusPt: Float = DEFAULT_ERASER_RADIUS_PT) {
@@ -176,6 +271,6 @@ class EditorStateHolder(initialProject: ComicProject) {
 
     companion object {
         const val DEFAULT_ERASER_RADIUS_PT = 10f
-        private const val MAX_VIEWPORT_ZOOM = 8f
+        private const val CLONE_OFFSET_PT = 16f
     }
 }

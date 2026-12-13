@@ -5,7 +5,7 @@
 Komix is a single Android application with a pure-Kotlin domain core and an
 Android rendering layer. Everything runs on the tablet. There is no server, no
 account, and no network dependency. Terms are defined in
-[glossary.md](glossary.md).
+[glossary.md](glossary.md); interaction flows are in [ux-flows.md](ux-flows.md).
 
 ```text
 Tablet (Android 16, stylus)
@@ -307,14 +307,25 @@ The video is a page-level camera tour, not screen recording. See
 
 ## Persistence
 
-SQLite is the source of truth; see [ADR 0007](adr/0007-local-data-and-format.md).
-The database is an implementation detail; the portable format is a `.komix`
-ZIP.
+The target architecture is SQLite as the source of truth; see
+[ADR 0007](adr/0007-local-data-and-format.md). The database is an implementation
+detail; the portable format is a `.komix` ZIP.
 
-- Tables: `project`, `page`, `panel`, `layer`, `item`, `asset`,
-  `camera_tour`, `camera_shot`, `pose_preset`, `page_thumbnail`.
+The 0.1.0 walking skeleton uses a versioned, atomic JSON project store in
+`core:data` and `app/ProjectFileStore` so close/reopen works before SQLDelight
+lands. It is a deliberate stepping stone: the codec has a schema version,
+round-trip/unknown-type/corrupt-file tests, and is replaced by SQLDelight in
+0.1.1 without changing the domain model.
+
+- Target tables: `project`, `project_settings`, `page`, `panel`, `layer`,
+  `item`, `asset`, `camera_tour`, `camera_shot`, `pose_preset`,
+  `page_thumbnail`.
+- Project data (palette, fonts, custom poses, default page setup) lives in the
+  project database and archive. App preferences (last tool, guide visibility,
+  chrome) live in DataStore and are not document data.
 - Items are ordered by `z` within a layer; layers are ordered by `z` within a
-  scene or page. Payloads are versioned CBOR.
+  scene or page. Payloads are versioned CBOR. Bounds are validated caches.
+- Rotating local backups to a user-selected SAF directory are a core feature.
 - Images, colour masks, and imported references are content-addressed files
   under `files/assets/<prefix>/<sha256>.<ext>`, referenced by hash.
 - Writes happen per command in a transaction; no per-point database writes.
@@ -327,19 +338,43 @@ ZIP.
 
 ## Commands and undo
 
-Every mutation is a command with an inverse. A page has one undo timeline;
-panel layout, scene edits, scaffold poses, colour fills, lettering, and camera
-tours all participate.
+Every mutation is a command with an inverse. The project has one undo timeline;
+panel layout, scene edits, scaffold poses, colour fills, lettering, camera tours,
+and page creation/deletion all participate.
 
 - A stroke, a lasso transform, a scaffold drag, or a fill is one command.
+- Page content commands are `PageEdit`s nested inside `ProjectEdit.EditPage`.
+  They validate page-scoped coordinates and IDs but share the project timeline.
 - Composite commands group related changes (for example, a panel move plus its
-  scene content, or a formula-like multi-item transform).
-- The undo stack is bounded per page (initially 50 steps) and persisted only
-  for the session; the document is autosaved after every command.
-- Commands are page-scoped. A completion for a page that is no longer displayed
-  cannot mutate the current page's UI or history.
-- Page selection and painting are serialized through a page-command queue,
+  scene content, or a multi-item transform).
+- The undo stack is bounded (initially 50 steps) and persisted only for the
+  session; the document is autosaved after every command.
+- A completion for a page that is no longer displayed cannot mutate the current
+  page's UI or history.
+- Page selection and painting are serialized through a document command queue,
   following the mnote pattern.
+
+## Editor chrome and app preferences
+
+The editor uses a floating, draggable, collapsible tool palette rather than a
+fixed sidebar. Its position and collapsed state are app preferences in
+DataStore, not project document data. The page/panel mode, active panel, tool,
+and history are session state; guide visibility is an app preference.
+
+The settings dialog exposes an orientation lock (auto, portrait, landscape).
+On Android 16 (targetSdk 36), large-screen orientation restrictions are ignored
+by default; the app temporarily declares
+`android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY` so the setting
+works on the target tablet/phone. This opt-out does not apply at targetSdk 37:
+the adaptive-layout migration must replace it before that upgrade.
+
+The panel focus flow is:
+
+1. work full-screen on the panel's scene canvas;
+2. use **Frame** to drag a rectangle on the scene and map it to the panel
+   viewport;
+3. return to page layout to arrange and size panels;
+4. clone a panel/canvas with independent IDs when a variant is needed.
 
 ## Export and output parity
 
@@ -419,3 +454,4 @@ TDD is the default workflow, and size/complexity budgets are merge gates; see
 | [0006](adr/0006-camera-video.md) | Camera tour and MP4 export |
 | [0007](adr/0007-local-data-and-format.md) | SQLite, assets, and `.komix` archive |
 | [0008](adr/0008-tdd-and-maintainability.md) | TDD, coverage floors, and size/decomposition budgets |
+| [0009](adr/0009-document-history-and-project-ownership.md) | Project-level history; project data vs app preferences |

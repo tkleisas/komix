@@ -4,8 +4,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -34,15 +34,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
-import dev.komix.app.editor.EditorTool
 import dev.komix.app.export.PageExporter
+import dev.komix.app.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditorScreen(editor: EditorStateHolder) {
+fun EditorScreen(
+    editor: EditorStateHolder,
+    settings: AppSettings,
+    onPalettePlacement: (Float, Float) -> Unit,
+    onPaletteCollapsed: (Boolean) -> Unit,
+    onOpenSettings: () -> Unit
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -106,20 +112,16 @@ fun EditorScreen(editor: EditorStateHolder) {
                     ) {
                         Text(stringResource(R.string.redo))
                     }
-                    TextButton(
-                        onClick = editor::toggleGuides,
-                        modifier = Modifier.testTag(EditorTestTags.GUIDES)
-                    ) {
-                        Text(
-                            stringResource(
-                                if (editor.showGuides) R.string.hide_guides else R.string.show_guides
-                            )
-                        )
-                    }
                     ExportMenu(
                         onExportPng = { pngLauncher.launch("komix-page.png") },
                         onExportPdf = { pdfLauncher.launch("komix-page.pdf") }
                     )
+                    TextButton(
+                        onClick = onOpenSettings,
+                        modifier = Modifier.testTag(EditorTestTags.SETTINGS)
+                    ) {
+                        Text(stringResource(R.string.settings))
+                    }
                 }
             )
         },
@@ -128,17 +130,25 @@ fun EditorScreen(editor: EditorStateHolder) {
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 3.dp
             ) {
-                Column {
-                    ToolSelector(editor = editor)
-                    PanelSelector(editor = editor)
-                }
+                PanelSelector(editor = editor)
             }
         }
     ) { innerPadding ->
-        PageEditor(
-            editor = editor,
-            modifier = Modifier.padding(innerPadding)
-        )
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
+            PageEditor(editor = editor, modifier = Modifier.fillMaxSize())
+            FloatingToolPalette(
+                editor = editor,
+                paletteX = settings.paletteX,
+                paletteY = settings.paletteY,
+                collapsed = settings.paletteCollapsed,
+                onPlacement = onPalettePlacement,
+                onCollapsedChange = onPaletteCollapsed
+            )
+        }
     }
 }
 
@@ -168,29 +178,6 @@ private fun ExportMenu(onExportPng: () -> Unit, onExportPdf: () -> Unit) {
                 }
             )
         }
-    }
-}
-
-@Composable
-private fun ToolSelector(editor: EditorStateHolder) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        FilterChip(
-            selected = editor.selectedTool == EditorTool.PEN,
-            onClick = { editor.selectTool(EditorTool.PEN) },
-            label = { Text(stringResource(R.string.pen_tool)) },
-            modifier = Modifier.testTag(EditorTestTags.PEN_TOOL)
-        )
-        FilterChip(
-            selected = editor.selectedTool == EditorTool.ERASER,
-            onClick = { editor.selectTool(EditorTool.ERASER) },
-            label = { Text(stringResource(R.string.eraser_tool)) },
-            modifier = Modifier.testTag(EditorTestTags.ERASER_TOOL)
-        )
     }
 }
 

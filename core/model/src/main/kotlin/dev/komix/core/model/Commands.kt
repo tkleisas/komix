@@ -27,6 +27,42 @@ data class AddSceneItem(override val pageId: PageId, val panelId: PanelId, val l
     override fun inverse(): PageEdit = RemoveSceneItem(pageId, panelId, layerId, item)
 }
 
+data class AddPanel(override val pageId: PageId, val panel: Panel) : PageEdit {
+    override fun apply(page: ComicPage): ComicPage {
+        require(page.id == pageId) { "Edit targets page $pageId, got ${page.id}" }
+        require(page.panel(panel.id) == null) { "Panel ${panel.id} already exists" }
+        return page.copy(panels = page.panels + panel)
+    }
+
+    override fun inverse(): PageEdit = RemovePanel(pageId, panel)
+}
+
+data class RemovePanel(override val pageId: PageId, val panel: Panel) : PageEdit {
+    override fun apply(page: ComicPage): ComicPage {
+        require(page.id == pageId) { "Edit targets page $pageId, got ${page.id}" }
+        require(page.panel(panel.id) != null) { "Panel ${panel.id} does not exist" }
+        return page.copy(panels = page.panels.filterNot { it.id == panel.id })
+    }
+
+    override fun inverse(): PageEdit = AddPanel(pageId, panel)
+}
+
+data class UpdatePanel(override val pageId: PageId, val oldPanel: Panel, val newPanel: Panel) : PageEdit {
+    init {
+        require(oldPanel.id == newPanel.id) { "Panel id cannot change in UpdatePanel" }
+    }
+
+    override fun apply(page: ComicPage): ComicPage {
+        require(page.id == pageId) { "Edit targets page $pageId, got ${page.id}" }
+        require(page.panel(oldPanel.id) == oldPanel) {
+            "UpdatePanel payload does not match the current panel"
+        }
+        return page.mapPanel(oldPanel.id) { newPanel }
+    }
+
+    override fun inverse(): PageEdit = UpdatePanel(pageId, newPanel, oldPanel)
+}
+
 data class RemoveSceneItem(
     override val pageId: PageId,
     val panelId: PanelId,
