@@ -796,3 +796,12 @@ Rules:
 `GRID_2X2`, `GRID_3X2`, `SPLASH`, and `TOP_SPLASH`, with configurable margin
 and gutter in page points. Applying a preset replaces the page's panel list
 through `ReplacePagePanels`, preserving undo and page-layer content.
+
+
+## Selection transforms
+
+Rotation is applied to the encoded AndroidX Ink input points about the
+selection bounding-box centre, then the stroke bounds are recomputed from the
+transformed points. A cross-panel move maps each point through
+`source.sceneToPage` and `target.pageToScene`, so the ink keeps its page
+position while the target panel's camera remaps its scene coordinates.

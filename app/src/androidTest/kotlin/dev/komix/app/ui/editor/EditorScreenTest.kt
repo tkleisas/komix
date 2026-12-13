@@ -17,11 +17,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
+import androidx.ink.brush.InputToolType
+import androidx.ink.storage.encode
+import androidx.ink.strokes.MutableStrokeInputBatch
 import androidx.test.core.app.ApplicationProvider
 import dev.komix.app.data.SampleDocument
 import dev.komix.app.editor.EditorMode
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
+import dev.komix.app.ink.InkAdapter
 import dev.komix.app.settings.AppSettings
 import dev.komix.app.ui.theme.KomixTheme
 import dev.komix.core.model.BrushSpec
@@ -31,9 +35,13 @@ import dev.komix.core.model.FillShape
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerKind
+import dev.komix.core.model.NewInkStroke
+import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.StrokePayload
+import java.io.ByteArrayOutputStream
 import java.time.Instant
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -680,6 +688,92 @@ class EditorScreenTest {
                 requireNotNull(editor.activePanel).scene.layer(ink.id)!!.z > originalZ
             )
         }
+    }
+
+    @Test
+    fun selectionTransformRotatesSelectedInk() {
+        val editor = EditorStateHolder(pageWithEncodedStroke())
+        val panel = requireNotNull(editor.activePanel)
+        editor.lasso.selectStrokesIn(panel.id, RectPt(0f, 0f, 300f, 300f))
+        val before = inkItems(editor.page).single().bounds
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.SELECTION_TRANSFORM)
+            .performScrollTo()
+            .performClick()
+        compose.onNodeWithTag(EditorTestTags.SELECTION_ROTATE_RIGHT).performClick()
+        compose.onNodeWithTag(EditorTestTags.SELECTION_ROTATE_APPLY).performClick()
+        compose.runOnIdle {
+            val after = inkItems(editor.page).single().bounds
+            assertTrue(abs(after.width - before.height) < 0.01f)
+            assertTrue(abs(after.height - before.width) < 0.01f)
+        }
+    }
+
+    @Test
+    fun selectionTransformMovesInkToAnotherPanel() {
+        val editor = EditorStateHolder(pageWithEncodedStroke())
+        val panel = requireNotNull(editor.activePanel)
+        editor.lasso.selectStrokesIn(panel.id, RectPt(0f, 0f, 300f, 300f))
+        val target = editor.page.panels[1]
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.SELECTION_TRANSFORM)
+            .performScrollTo()
+            .performClick()
+        compose.onNodeWithTag(EditorTestTags.selectionMoveTo(target.id.value)).performClick()
+        compose.runOnIdle {
+            assertEquals(target.id, editor.activePanelId)
+            assertTrue(inkItems(editor.page).isEmpty())
+            val moved = requireNotNull(editor.page.panel(target.id))
+                .scene
+                .layerOfKind(LayerKind.INK)
+                ?.items
+                ?.filterIsInstance<InkStroke>()
+                .orEmpty()
+            assertEquals(1, moved.size)
+        }
+    }
+
+    private fun pageWithEncodedStroke(): ComicPage {
+        val page = SampleDocument.create()
+        val panel = page.panels.first()
+        val layer = requireNotNull(panel.scene.layerOfKind(LayerKind.INK))
+        val batch = MutableStrokeInputBatch()
+        listOf(Point(20f, 50f), Point(120f, 50f)).forEach { point ->
+            batch.add(InputToolType.STYLUS, point.x, point.y, 0L, 0f, 1f, 0f, 0f)
+        }
+        val output = ByteArrayOutputStream()
+        batch.encode(output)
+        val input = StrokePayload.of(output.toByteArray())
+        val brush = BrushSpec()
+        val stroke = InkStroke(
+            id = ItemId("stroke-transform"),
+            z = 0,
+            bounds = InkAdapter.boundsOf(NewInkStroke(input, brush)),
+            input = input,
+            brush = brush,
+            createdAt = Instant.parse("2026-12-12T00:00:00Z")
+        )
+        return page.mapPanel(panel.id) { it.withLayerItems(layer.id, listOf(stroke)) }
     }
 
     private fun pageWithStroke(): ComicPage {

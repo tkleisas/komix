@@ -6,6 +6,23 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-13
+
+### Added
+
+- Lasso selection transform dialog with free rotation, ±90° quick rotation, and
+  rotation about the selection centre.
+- Cross-panel selection moving that preserves the ink's page position while
+  remapping its scene coordinates into the target panel.
+- Selection transform UI tests (50 on-device tests total).
+
+### Notes
+
+- Remaining backlog: SQLDelight persistence, layer creation UI, hand/foot
+  templates, scaffold lock/cache, coverage/architecture gates, real-device ink
+  latency benchmark, SAF backup directory, crash-recovery matrix, PDF margin
+  controls, and a wider device matrix.
+
 ## [1.14.0] - 2026-12-13
 
 ### Added

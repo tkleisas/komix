@@ -79,6 +79,7 @@ fun EditorScreen(
     var showLayers by remember { mutableStateOf(false) }
     var showTour by remember { mutableStateOf(false) }
     var showLayout by remember { mutableStateOf(false) }
+    var showSelectionTransform by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableStateOf<Int?>(null) }
     var pendingPngDpi by remember { mutableIntStateOf(PageExporter.DEFAULT_DPI) }
@@ -297,7 +298,8 @@ fun EditorScreen(
                     onOpenBubble = { showBubble = true },
                     onEditBubble = { showBubbleText = true },
                     onOpenLayers = { showLayers = true },
-                    onOpenLayout = { showLayout = true }
+                    onOpenLayout = { showLayout = true },
+                    onOpenSelectionTransform = { showSelectionTransform = true }
                 )
             } else {
                 TextButton(
@@ -384,6 +386,13 @@ fun EditorScreen(
 
     if (showLayout) {
         LayoutDialog(editor = editor, onDismiss = { showLayout = false })
+    }
+
+    if (showSelectionTransform) {
+        SelectionTransformDialog(
+            editor = editor,
+            onDismiss = { showSelectionTransform = false }
+        )
     }
 
     videoProgress?.let { percent ->

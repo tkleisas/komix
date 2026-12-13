@@ -15,6 +15,15 @@
     <string name="delete_panel">Delete panel</string>
     <string name="guide_tool">Guide</string>
     <string name="delete_selection">Delete selection</string>
+    <string name="selection_transform">Transform selection</string>
+    <string name="selection_title">Selection</string>
+    <string name="selection_count">%1$d ink strokes selected</string>
+    <string name="selection_rotation">Rotation %1$d°</string>
+    <string name="selection_rotate_apply">Rotate</string>
+    <string name="selection_rotate_left">Rotate left 90°</string>
+    <string name="selection_rotate_right">Rotate right 90°</string>
+    <string name="selection_move_title">Move to panel</string>
+    <string name="selection_move_hint">The ink keeps its page position. Its scene coordinates are mapped into the target panel.</string>
     <string name="editor_canvas">Comic page canvas</string>
     <string name="draw_in_panel">Draw in the selected panel</string>
     <string name="export">Export</string>

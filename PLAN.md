@@ -177,12 +177,13 @@ Target: delivered incrementally.
 - [x] Layer visibility/lock and reorder UI for scene layers.
 - [ ] Layer creation, border-style editing, and reading-order UI.
 - [ ] Full page-scene cache and 1,000-stroke benchmark.
-- [ ] Lasso rotation and cross-panel moving.
+- [x] Lasso rotation about the selection centre and cross-panel moving that
+  preserves the ink's page position while remapping its scene coordinates.
 - [ ] Hand/foot and body-proportion template picker.
 
 Acceptance: add/remove/move/resize panels, switch to panel focus, frame a scene,
-lasso/move/delete ink, hide construction, export the page. This is verified by
-unit tests and 12 on-device tests; grid presets and layer management remain.
+lasso/move/rotate/delete ink, move a selection to another panel, hide
+construction, and export the page. Verified by unit and 50 on-device tests.
 
 ### 0.2.0 — figure scaffolding
 
@@ -359,7 +360,7 @@ model, codec, render, localization, accessibility, and 46 on-device tests.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 48 on-device tests pass.
+- [x] Full `check`, JVM tests, and 50 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.
@@ -369,10 +370,10 @@ Target: delivered baseline.
 - [ ] Device matrix beyond the current Lenovo TB361FU tablet.
 - [x] Greek UI and the accessibility pass.
 - [x] 200-panel/1,000-item performance and long-session memory checks.
-- [ ] Remaining backlog: SQLDelight persistence, layer creation UI, lasso
-  rotation, hand/foot templates, scaffold lock/cache, Kover and Konsist gates,
-  real-device ink latency/page-cache benchmark, SAF backup directory,
-  crash-recovery matrix, PDF margin controls.
+- [ ] Remaining backlog: SQLDelight persistence, layer creation UI, hand/foot
+  templates, scaffold lock/cache, Kover and Konsist gates, real-device ink
+  latency/page-cache benchmark, SAF backup directory, crash-recovery matrix,
+  PDF margin controls.
 
 `1.0.0` is the stability and interoperability milestone. The remaining feature
 follow-ups are tracked above and do not block the 1.0 format baseline.

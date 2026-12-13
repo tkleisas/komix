@@ -152,6 +152,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         activePanel = { activePanel },
         selectedIds = { selectedStrokeIds },
         setSelection = { selectedStrokeIds = it },
+        nextItemId = { nextInkItemId() },
         commit = { edit -> commit(edit) }
     )
 
@@ -250,6 +251,22 @@ class EditorStateHolder(initialProject: ComicProject) {
         selectedStrokeIds = emptySet()
     }
 
+    fun rotateSelection(degrees: Float) {
+        lasso.rotateSelection(degrees)
+    }
+
+    fun moveSelectionToPanel(panelId: PanelId) {
+        val target = page.panel(panelId) ?: return
+        val moved = lasso.moveSelectionTo(target)
+        if (moved.isEmpty()) return
+        activePanelId = target.id
+        viewports.clearScene()
+        framing = false
+        selectedBubble = null
+        selectedScaffold = null
+        selectedStrokeIds = moved
+    }
+
     fun selectMode(newMode: EditorMode) {
         mode = newMode
         framing = false
@@ -342,7 +359,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         val firstZ = (layer.items.maxOfOrNull { it.z } ?: -1) + 1
         val edits = strokes.mapIndexed { index, newStroke ->
             val ink = InkStroke(
-                id = ItemId("stroke-${nextStrokeId++}"),
+                id = nextInkItemId(),
                 z = firstZ + index,
                 bounds = InkAdapter.boundsOf(newStroke),
                 input = newStroke.input,
@@ -625,6 +642,8 @@ class EditorStateHolder(initialProject: ComicProject) {
         canUndo = history.canUndo
         canRedo = history.canRedo
     }
+
+    private fun nextInkItemId(): ItemId = ItemId("stroke-${nextStrokeId++}")
 
     private fun nextPageBubbleId(layer: SceneLayer): ItemId {
         var candidate: ItemId

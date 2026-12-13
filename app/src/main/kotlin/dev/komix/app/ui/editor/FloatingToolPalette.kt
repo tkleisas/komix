@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.FormatPaint
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Visibility
@@ -92,6 +93,7 @@ fun FloatingToolPalette(
     onEditBubble: () -> Unit,
     onOpenLayers: () -> Unit,
     onOpenLayout: () -> Unit,
+    onOpenSelectionTransform: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -142,6 +144,7 @@ fun FloatingToolPalette(
                     onEditBubble = onEditBubble,
                     onOpenLayers = onOpenLayers,
                     onOpenLayout = onOpenLayout,
+                    onOpenSelectionTransform = onOpenSelectionTransform,
                     maxHeight = maxHeightDp,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
@@ -223,6 +226,7 @@ private fun ExpandedPalette(
     onEditBubble: () -> Unit,
     onOpenLayers: () -> Unit,
     onOpenLayout: () -> Unit,
+    onOpenSelectionTransform: () -> Unit,
     maxHeight: androidx.compose.ui.unit.Dp,
     dragModifier: Modifier
 ) {
@@ -401,6 +405,12 @@ private fun ExpandedPalette(
                     R.string.delete_selection,
                     editor.lasso::deleteSelection,
                     EditorTestTags.DELETE_SELECTION
+                )
+                PaletteIcon(
+                    Icons.Outlined.RotateRight,
+                    R.string.selection_transform,
+                    onOpenSelectionTransform,
+                    EditorTestTags.SELECTION_TRANSFORM
                 )
             }
             if (editor.selectedBubble != null) {

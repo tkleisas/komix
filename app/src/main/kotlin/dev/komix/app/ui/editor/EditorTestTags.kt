@@ -67,6 +67,11 @@ object EditorTestTags {
     const val LAYOUT_MARGIN = "layout-margin"
     const val LAYOUT_GUTTER = "layout-gutter"
     const val DELETE_SELECTION = "delete-selection"
+    const val SELECTION_TRANSFORM = "selection-transform"
+    const val SELECTION_ROTATE = "selection-rotate"
+    const val SELECTION_ROTATE_APPLY = "selection-rotate-apply"
+    const val SELECTION_ROTATE_LEFT = "selection-rotate-left"
+    const val SELECTION_ROTATE_RIGHT = "selection-rotate-right"
     const val PAGE_MODE = "page-mode"
     const val PANEL_MODE = "panel-mode"
     const val FRAME_TOOL = "frame-tool"
@@ -98,4 +103,6 @@ object EditorTestTags {
     fun layerDown(layerId: String): String = "layer-down-$layerId"
 
     fun layoutPreset(name: String): String = "layout-preset-$name"
+
+    fun selectionMoveTo(panelId: String): String = "selection-move-$panelId"
 }

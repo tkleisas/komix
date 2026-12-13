@@ -15,6 +15,15 @@
     <string name="delete_panel">Διαγραφή καρέ</string>
     <string name="guide_tool">Οδηγός</string>
     <string name="delete_selection">Διαγραφή επιλογής</string>
+    <string name="selection_transform">Μετασχηματισμός επιλογής</string>
+    <string name="selection_title">Επιλογή</string>
+    <string name="selection_count">%1$d γραμμές μελάνης επιλεγμένες</string>
+    <string name="selection_rotation">Περιστροφή %1$d°</string>
+    <string name="selection_rotate_apply">Περιστροφή</string>
+    <string name="selection_rotate_left">Περιστροφή αριστερά 90°</string>
+    <string name="selection_rotate_right">Περιστροφή δεξιά 90°</string>
+    <string name="selection_move_title">Μετακίνηση σε καρέ</string>
+    <string name="selection_move_hint">Το μελάνι διατηρεί τη θέση του στη σελίδα. Οι συντεταγμένες της σκηνής αντιστοιχίζονται στο καρέ προορισμού.</string>
     <string name="editor_canvas">Καμβάς σελίδας κόμικ</string>
     <string name="draw_in_panel">Σχεδιάστε στο επιλεγμένο καρέ</string>
     <string name="export">Εξαγωγή</string>

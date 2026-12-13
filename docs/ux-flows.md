@@ -179,3 +179,13 @@ splash. Margin and gutter sliders apply to the generated frames. Applying a
 template replaces the current panel frames/scenes as one undoable edit. Layer
 up/down controls in the Layers dialog reorder adjacent scene layers and are
 also undoable.
+
+
+## Selection transforms
+
+With the lasso tool, select ink and open **Transform selection** from the
+contextual palette row. A slider rotates the selection about its bounding-box
+centre; ±90° buttons provide quick quarter turns. The dialog also lists the
+other panels: **Panel N** moves the selected strokes into that panel's ink
+layer, preserving their page position while remapping scene coordinates. The
+rotation and move are undoable.
