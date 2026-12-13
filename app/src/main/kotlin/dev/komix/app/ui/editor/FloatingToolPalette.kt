@@ -62,6 +62,7 @@ fun FloatingToolPalette(
     onCollapsedChange: (Boolean) -> Unit,
     onOpenMannequin: () -> Unit,
     onOpenFill: () -> Unit,
+    onOpenBubble: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -107,6 +108,7 @@ fun FloatingToolPalette(
                     onCollapse = { onCollapsedChange(true) },
                     onOpenMannequin = onOpenMannequin,
                     onOpenFill = onOpenFill,
+                    onOpenBubble = onOpenBubble,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
                             val baseX = paletteX * availableX
@@ -172,6 +174,7 @@ private fun ExpandedPalette(
     onCollapse: () -> Unit,
     onOpenMannequin: () -> Unit,
     onOpenFill: () -> Unit,
+    onOpenBubble: () -> Unit,
     dragModifier: Modifier
 ) {
     Column(
@@ -231,16 +234,22 @@ private fun ExpandedPalette(
                 modifier = Modifier.testTag(EditorTestTags.LASSO_TOOL)
             )
             TextButton(
+                onClick = onOpenMannequin,
+                modifier = Modifier.testTag(EditorTestTags.MANNEQUIN_TOOL)
+            ) {
+                Text(stringResource(R.string.figure_tool))
+            }
+            TextButton(
                 onClick = onOpenFill,
                 modifier = Modifier.testTag(EditorTestTags.FILL_TOOL)
             ) {
                 Text(stringResource(R.string.fill_tool))
             }
             TextButton(
-                onClick = onOpenMannequin,
-                modifier = Modifier.testTag(EditorTestTags.MANNEQUIN_TOOL)
+                onClick = onOpenBubble,
+                modifier = Modifier.testTag(EditorTestTags.BUBBLE_TOOL)
             ) {
-                Text(stringResource(R.string.figure_tool))
+                Text(stringResource(R.string.bubble_tool))
             }
         }
 

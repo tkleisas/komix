@@ -1,6 +1,7 @@
 package dev.komix.core.data
 
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
@@ -43,6 +44,8 @@ internal fun SceneItem.toDto(): ItemDto = when (this) {
     is ColorFill -> colorFillDto()
 
     is ToneFill -> toneFillDto()
+
+    is BubbleBlock -> bubbleDto()
 }
 
 internal fun ItemDto.toDomain(): SceneItem = when (type) {
@@ -83,6 +86,8 @@ internal fun ItemDto.toDomain(): SceneItem = when (type) {
     "colorFill" -> colorFillItem()
 
     "toneFill" -> toneFillItem()
+
+    "bubble" -> bubbleItem()
 
     else -> throw IllegalArgumentException("Unknown item type: $type")
 }

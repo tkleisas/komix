@@ -6,6 +6,29 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-13
+
+### Added
+
+- Editable bubble objects on a lettering layer above ink: speech, thought,
+  whisper, burst, and caption shapes.
+- Triangle, curved, and thought-chain tails with stored anchor, base width, and
+  curve parameters.
+- Auto-fitting, centre-aligned text rendering with padding and line spacing.
+- Empty-bubble support for hand lettering.
+- Bubble add dialog with text input and shape selection.
+- Persistence and codec round-trip for bubble text, style, and tails.
+- Model, codec, controller, export-render, and UI tests (19 on-device tests
+  total).
+
+### Notes
+
+- Bubbles are panel-scoped for now; page-scoped captions that cross gutters,
+  in-canvas text/tail editing, rich text runs, and bundled fonts remain
+  follow-ups.
+- The system sans font is used until OFL comic fonts with Greek coverage are
+  bundled.
+
 ## [0.3.0] - 2026-12-13
 
 ### Added

@@ -2,6 +2,9 @@ package dev.komix.app.editor
 
 import dev.komix.core.model.AddPanel
 import dev.komix.core.model.AddSceneItem
+import dev.komix.core.model.BubbleBlock
+import dev.komix.core.model.BubbleKind
+import dev.komix.core.model.BubbleTail
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.CompositeEdit
@@ -13,6 +16,7 @@ import dev.komix.core.model.PageEdit
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.PanelScene
+import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.RemovePanel
 import dev.komix.core.model.ScaffoldBlock
@@ -24,6 +28,7 @@ import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneSpec
 import dev.komix.core.model.UpdatePanel
+import kotlin.math.min
 
 /** Page-layout mutations: panels, cloning, and construction guide placement. */
 class PanelCompositionController(
@@ -38,6 +43,7 @@ class PanelCompositionController(
     private var nextCloneId = 0
     private var nextGuideId = 0
     private var nextFillId = 0
+    private var nextBubbleId = 0
 
     fun addPanel() {
         val currentPage = page()
@@ -158,7 +164,35 @@ class PanelCompositionController(
             bounds = prepared.visibleSceneBounds(),
             colorArgb = colorArgb
         )
-        insertFill(panel, prepared, layer, fill)
+        insertSceneItem(panel, prepared, layer, fill)
+    }
+
+    fun addBubble(kind: BubbleKind, text: String) {
+        val panel = activePanel() ?: return
+        val prepared = panel.withLetteringLayer()
+        val layer = requireNotNull(prepared.scene.layerOfKind(LayerKind.LETTERING)) {
+            "Panel ${panel.id} has no lettering layer"
+        }
+        val visible = prepared.visibleSceneBounds()
+        val width = min(visible.width * BUBBLE_WIDTH_FRACTION, BUBBLE_MAX_WIDTH_PT)
+        val height = min(visible.height * BUBBLE_HEIGHT_FRACTION, BUBBLE_MAX_HEIGHT_PT)
+        val bounds = RectPt(
+            x = visible.centerX - width / 2f,
+            y = visible.centerY - height / 2f,
+            width = width,
+            height = height
+        )
+        val bubble = BubbleBlock(
+            id = nextUniqueId("bubble", layer) { nextBubbleId++ },
+            z = nextItemZ(layer),
+            bounds = bounds,
+            kind = kind,
+            text = text,
+            tail = BubbleTail(
+                anchor = Point(bounds.x + width * TAIL_X_FRACTION, bounds.bottom + height * TAIL_Y_FRACTION)
+            )
+        )
+        insertSceneItem(panel, prepared, layer, bubble)
     }
 
     fun tonePanel(tone: ToneSpec) {
@@ -173,10 +207,10 @@ class PanelCompositionController(
             bounds = prepared.visibleSceneBounds(),
             tone = tone
         )
-        insertFill(panel, prepared, layer, fill)
+        insertSceneItem(panel, prepared, layer, fill)
     }
 
-    private fun insertFill(panel: Panel, prepared: Panel, layer: SceneLayer, item: SceneItem) {
+    private fun insertSceneItem(panel: Panel, prepared: Panel, layer: SceneLayer, item: SceneItem) {
         val edits = mutableListOf<PageEdit>()
         if (prepared != panel) edits += UpdatePanel(page().id, panel, prepared)
         edits += AddSceneItem(page().id, prepared.id, layer.id, item)
@@ -218,6 +252,12 @@ class PanelCompositionController(
             name = "Ink",
             kind = LayerKind.INK,
             z = 3
+        ),
+        SceneLayer(
+            id = LayerId("lettering-$suffix"),
+            name = "Lettering",
+            kind = LayerKind.LETTERING,
+            z = 4
         )
     )
 
@@ -250,6 +290,17 @@ class PanelCompositionController(
         return copy(scene = scene.copy(layers = ordered))
     }
 
+    private fun Panel.withLetteringLayer(): Panel {
+        if (scene.layerOfKind(LayerKind.LETTERING) != null) return this
+        val lettering = SceneLayer(
+            id = LayerId("lettering-${id.value}-auto"),
+            name = "Lettering",
+            kind = LayerKind.LETTERING,
+            z = (scene.layers.maxOfOrNull { it.z } ?: 0) + 1
+        )
+        return copy(scene = scene.copy(layers = scene.layers + lettering))
+    }
+
     private fun cloneItem(item: SceneItem, cloneId: Int): SceneItem {
         val copyId = ItemId("${item.id.value}-copy-$cloneId")
         return when (item) {
@@ -257,6 +308,7 @@ class PanelCompositionController(
             is ScaffoldBlock -> item.copy(id = copyId)
             is ColorFill -> item.copy(id = copyId)
             is ToneFill -> item.copy(id = copyId)
+            is BubbleBlock -> item.copy(id = copyId)
         }
     }
 
@@ -273,5 +325,11 @@ class PanelCompositionController(
         const val HEAD_UNIT_PT = 20f
         const val CANONICAL_WIDTH_PT = 100f
         const val CANONICAL_HEIGHT_PT = 120f
+        const val BUBBLE_WIDTH_FRACTION = 0.62f
+        const val BUBBLE_HEIGHT_FRACTION = 0.28f
+        const val BUBBLE_MAX_WIDTH_PT = 220f
+        const val BUBBLE_MAX_HEIGHT_PT = 110f
+        const val TAIL_X_FRACTION = 0.3f
+        const val TAIL_Y_FRACTION = 0.35f
     }
 }

@@ -54,6 +54,7 @@ fun EditorScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showMannequin by remember { mutableStateOf(false) }
     var showFill by remember { mutableStateOf(false) }
+    var showBubble by remember { mutableStateOf(false) }
     val pngDoneMessage = stringResource(R.string.export_png_done)
     val pdfDoneMessage = stringResource(R.string.export_pdf_done)
     val exportFailedMessage = stringResource(R.string.export_failed)
@@ -150,7 +151,8 @@ fun EditorScreen(
                 onPlacement = onPalettePlacement,
                 onCollapsedChange = onPaletteCollapsed,
                 onOpenMannequin = { showMannequin = true },
-                onOpenFill = { showFill = true }
+                onOpenFill = { showFill = true },
+                onOpenBubble = { showBubble = true }
             )
         }
     }
@@ -167,6 +169,13 @@ fun EditorScreen(
             onFillColor = editor.panels::fillPanel,
             onApplyTone = editor.panels::tonePanel,
             onDismiss = { showFill = false }
+        )
+    }
+
+    if (showBubble) {
+        BubbleDialog(
+            onAdd = editor.panels::addBubble,
+            onDismiss = { showBubble = false }
         )
     }
 }

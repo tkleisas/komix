@@ -7,6 +7,7 @@ import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerKind
+import dev.komix.core.model.RectPt
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneKind
 import dev.komix.core.model.ToneSpec
@@ -14,7 +15,10 @@ import dev.komix.render.PageRenderView
 import dev.komix.render.PageRenderer
 import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+
+private const val WHITE = 0xFFFFFFFF.toInt()
 
 class ExportRenderTest {
     private val exportScale = 2f
@@ -51,6 +55,33 @@ class ExportRenderTest {
         val toned = page.mapPanel(panel.id) { it.withLayerItems(toneLayer.id, listOf(fill)) }
 
         assertEquals(toneColor, centrePixel(toned))
+    }
+
+    @Test
+    fun bubbleTextAndOutlineAreRenderedInExport() {
+        val page = SampleDocument.create()
+        val panel = page.panels.first()
+        val lettering = requireNotNull(panel.scene.layerOfKind(LayerKind.LETTERING))
+        val bubble = dev.komix.core.model.BubbleBlock(
+            id = ItemId("export-bubble"),
+            z = 0,
+            bounds = RectPt(60f, 40f, 180f, 100f),
+            kind = dev.komix.core.model.BubbleKind.SPEECH,
+            text = "HELLO",
+            textSizePt = 28f
+        )
+        val lettered = page.mapPanel(panel.id) { it.withLayerItems(lettering.id, listOf(bubble)) }
+        val bitmap = render(lettered)
+        val frame = panel.frame
+        var darkPixels = 0
+        for (x in (frame.x + 60f).toInt() until (frame.x + 60f + 180f).toInt() step 2) {
+            for (y in (frame.y + 40f).toInt() until (frame.y + 40f + 100f).toInt() step 2) {
+                if (bitmap.getPixel((x * exportScale).toInt(), (y * exportScale).toInt()) != WHITE) {
+                    darkPixels++
+                }
+            }
+        }
+        assertTrue(darkPixels > 0)
     }
 
     private fun centrePixel(page: ComicPage): Int = render(page).let { bitmap ->

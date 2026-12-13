@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import dev.komix.app.data.SampleDocument
 import dev.komix.app.editor.EditorMode
@@ -180,7 +181,7 @@ class EditorScreenTest {
                 )
             }
         }
-        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performClick()
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.MANNEQUIN_ADD).performClick()
         compose.runOnIdle {
             val panel = requireNotNull(editor.activePanel)
@@ -208,7 +209,7 @@ class EditorScreenTest {
                 )
             }
         }
-        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performClick()
+        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.FILL_APPLY).performClick()
         compose.runOnIdle {
             val panel = requireNotNull(editor.activePanel)
@@ -233,7 +234,7 @@ class EditorScreenTest {
                 )
             }
         }
-        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performClick()
+        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.TONE_APPLY).performClick()
         compose.runOnIdle {
             val panel = requireNotNull(editor.activePanel)
@@ -241,6 +242,29 @@ class EditorScreenTest {
             val ink = panel.scene.layerOfKind(LayerKind.INK)
             assertTrue(tone?.items?.any { it is dev.komix.core.model.ToneFill } == true)
             assertTrue(tone!!.z < ink!!.z)
+        }
+    }
+
+    @Test
+    fun bubbleFromThePaletteAddsEditableLettering() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.BUBBLE_ADD).performClick()
+        compose.runOnIdle {
+            val panel = requireNotNull(editor.activePanel)
+            val lettering = panel.scene.layerOfKind(LayerKind.LETTERING)
+            assertTrue(lettering?.items?.any { it is dev.komix.core.model.BubbleBlock } == true)
         }
     }
 

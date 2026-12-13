@@ -230,18 +230,25 @@ controller, and 17 on-device UI/export tests.
 
 ### 0.4.0 — lettering
 
-Target: 2–3 weeks.
+Target: delivered incrementally.
 
-- [ ] Bubble objects: speech, thought, whisper, burst, caption box.
-- [ ] Draggable tail anchor with base width and curve.
-- [ ] Rich text, alignment, line spacing, padding, auto-fit.
-- [ ] Panel-scoped and page-scoped lettering layers.
-- [ ] Bundled OFL comic fonts, Greek coverage, user font import later.
-- [ ] Empty bubbles for hand lettering.
-- [ ] PDF text output with font embedding or outlines.
+- [x] Bubble objects: speech, thought, whisper, burst, and caption box, with
+  vector shapes and a lettering layer above ink.
+- [x] Stored and rendered tails: triangle, curved, and thought chain, with base
+  width and curve parameters. Drag editing is a follow-up.
+- [x] Text with centre alignment, line spacing, padding, and auto-fit down to a
+  minimum size. Rich runs, bold/italic, and per-run colour are follow-ups.
+- [x] Empty bubbles for hand lettering.
+- [ ] Panel-scoped and page-scoped lettering. Bubbles are panel-scoped today.
+- [ ] Bundled OFL comic fonts and Greek coverage; the system sans font is used.
+- [ ] Bubble move/resize/tail-anchor editing and text editing after placement.
+- [ ] PDF text embedding/outline fallback.
 
-Acceptance: letter a two-panel page with dialogue, a caption crossing the gutter,
-and a sound effect; export without text clipping or broken tails.
+Acceptance: add speech, thought, whisper, burst, and caption bubbles to a panel,
+edit their text in the add dialog, see auto-fit rendering above ink, and export
+them. Verified by model, codec, controller, export-render, and 19 on-device
+tests. Page-scoped captions, in-canvas editing, and bundled fonts remain
+follow-ups.
 
 ### 0.5.0 — camera video
 

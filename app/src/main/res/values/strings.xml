@@ -39,6 +39,16 @@
     <string name="guides">Guides</string>
     <string name="figure_tool">Figure</string>
     <string name="fill_tool">Fill</string>
+    <string name="bubble_tool">Bubble</string>
+    <string name="bubble_title">Add bubble</string>
+    <string name="bubble_text">Text</string>
+    <string name="bubble_shape">Shape</string>
+    <string name="bubble_speech">Speech</string>
+    <string name="bubble_thought">Thought</string>
+    <string name="bubble_whisper">Whisper</string>
+    <string name="bubble_burst">Burst</string>
+    <string name="bubble_caption">Caption</string>
+    <string name="bubble_hint">Bubbles stay editable and sit above ink. Empty bubbles are ready for hand lettering.</string>
     <string name="fill_title">Colour and tone</string>
     <string name="fill_colour">Flat colour</string>
     <string name="fill_apply">Fill panel</string>

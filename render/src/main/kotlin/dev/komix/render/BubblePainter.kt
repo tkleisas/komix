@@ -1,0 +1,169 @@
+@file:Suppress("MagicNumber")
+
+package dev.komix.render
+
+import android.graphics.Canvas
+import android.graphics.DashPathEffect
+import android.graphics.Paint
+import android.graphics.Path
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import dev.komix.core.model.BubbleBlock
+import dev.komix.core.model.BubbleKind
+import dev.komix.core.model.BubbleStyle
+import dev.komix.core.model.BubbleTail
+import dev.komix.core.model.BubbleTailStyle
+import dev.komix.core.model.Point
+import dev.komix.core.model.RectPt
+import kotlin.math.min
+
+/** Draws editable speech bubbles, captions, tails, and their text. */
+object BubblePainter {
+    private const val TEXT_PADDING_FRACTION = 0.12f
+    private const val MIN_TEXT_SIZE_PT = 8f
+    private const val TEXT_SIZE_STEP_PT = 1f
+    private const val LINE_SPACING_MULTIPLIER = 1.05f
+    private const val DASH_ON_PT = 6f
+    private const val DASH_OFF_PT = 4f
+    private const val CLOUD_TAIL_CIRCLES = 3
+    private const val CURVE_CONTROL_FRACTION = 0.35f
+
+    fun draw(canvas: Canvas, bubble: BubbleBlock) {
+        canvas.save()
+        bubble.tail?.let { drawTail(canvas, bubble.bounds, it, bubble.style) }
+        val path = BubblePaths.path(bubble)
+        drawShape(canvas, path, bubble.style, bubble.kind)
+        drawText(canvas, bubble)
+        canvas.restore()
+    }
+
+    private fun drawShape(canvas: Canvas, path: Path, style: BubbleStyle, kind: BubbleKind) {
+        canvas.drawPath(
+            path,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.FILL
+                color = style.fillArgb
+            }
+        )
+        val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.style = Paint.Style.STROKE
+            color = style.outlineArgb
+            strokeWidth = style.outlineWidthPt
+            strokeJoin = Paint.Join.ROUND
+            if (style.dashedOutline || kind == BubbleKind.WHISPER) {
+                pathEffect = DashPathEffect(floatArrayOf(DASH_ON_PT, DASH_OFF_PT), 0f)
+            }
+        }
+        canvas.drawPath(path, outline)
+    }
+
+    private fun drawTail(canvas: Canvas, bounds: RectPt, tail: BubbleTail, style: BubbleStyle) {
+        if (tail.style == BubbleTailStyle.NONE) return
+        if (tail.style == BubbleTailStyle.CLOUD_CHAIN) {
+            drawCloudTail(canvas, bounds, tail, style)
+            return
+        }
+        val half = min(tail.baseWidthPt / 2f, bounds.width / 3f)
+        val baseY = bounds.bottom - style.outlineWidthPt
+        val left = Point(bounds.centerX - half, baseY)
+        val right = Point(bounds.centerX + half, baseY)
+        val path = Path().apply {
+            moveTo(left.x, left.y)
+            if (tail.style == BubbleTailStyle.CURVED) {
+                val control = controlPoint(left, tail.anchor, tail.curve)
+                quadTo(control.x, control.y, tail.anchor.x, tail.anchor.y)
+                val back = controlPoint(right, tail.anchor, -tail.curve)
+                quadTo(back.x, back.y, right.x, right.y)
+            } else {
+                lineTo(tail.anchor.x, tail.anchor.y)
+                lineTo(right.x, right.y)
+            }
+            close()
+        }
+        canvas.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.fillArgb })
+        canvas.drawPath(
+            path,
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.style = Paint.Style.STROKE
+                color = style.outlineArgb
+                strokeWidth = style.outlineWidthPt
+                strokeJoin = Paint.Join.ROUND
+            }
+        )
+    }
+
+    private fun controlPoint(from: Point, to: Point, curve: Float): Point {
+        val midX = (from.x + to.x) / 2f
+        val midY = (from.y + to.y) / 2f
+        return Point(
+            x = midX + (to.y - from.y) * CURVE_CONTROL_FRACTION + curve,
+            y = midY - (to.x - from.x) * CURVE_CONTROL_FRACTION
+        )
+    }
+
+    private fun drawCloudTail(canvas: Canvas, bounds: RectPt, tail: BubbleTail, style: BubbleStyle) {
+        val start = Point(bounds.centerX, bounds.bottom)
+        repeat(CLOUD_TAIL_CIRCLES) { index ->
+            val fraction = (index + 1f) / (CLOUD_TAIL_CIRCLES + 1f)
+            val center = Point(
+                x = start.x + (tail.anchor.x - start.x) * fraction,
+                y = start.y + (tail.anchor.y - start.y) * fraction
+            )
+            val radius = tail.baseWidthPt * (1f - fraction) * 0.5f + 2f
+            canvas.drawCircle(
+                center.x,
+                center.y,
+                radius,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.fillArgb }
+            )
+            canvas.drawCircle(
+                center.x,
+                center.y,
+                radius,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    this.style = Paint.Style.STROKE
+                    color = style.outlineArgb
+                    strokeWidth = style.outlineWidthPt
+                }
+            )
+        }
+    }
+
+    private fun drawText(canvas: Canvas, bubble: BubbleBlock) {
+        if (bubble.text.isBlank()) return
+        val padding = min(bubble.bounds.width, bubble.bounds.height) * TEXT_PADDING_FRACTION
+        val layoutWidth = (bubble.bounds.width - padding * 2f).toInt().coerceAtLeast(1)
+        val layout = layoutText(bubble, layoutWidth, bubble.bounds.height - padding * 2f)
+        canvas.save()
+        canvas.translate(
+            bubble.bounds.centerX - layoutWidth / 2f,
+            bubble.bounds.centerY - layout.height / 2f
+        )
+        layout.draw(canvas)
+        canvas.restore()
+    }
+
+    private fun layoutText(bubble: BubbleBlock, width: Int, maxHeight: Float): StaticLayout {
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = bubble.style.textColorArgb
+            textAlign = Paint.Align.CENTER
+        }
+        var size = bubble.textSizePt
+        var layout = buildLayout(bubble.text, paint, width, size)
+        while (layout.height > maxHeight && size > MIN_TEXT_SIZE_PT) {
+            size -= TEXT_SIZE_STEP_PT
+            layout = buildLayout(bubble.text, paint, width, size)
+        }
+        return layout
+    }
+
+    private fun buildLayout(text: String, paint: TextPaint, width: Int, size: Float): StaticLayout {
+        paint.textSize = size
+        return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .setLineSpacing(0f, LINE_SPACING_MULTIPLIER)
+            .setIncludePad(false)
+            .build()
+    }
+}

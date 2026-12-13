@@ -97,7 +97,35 @@ internal data class ItemDto(
     val scaffold: ScaffoldDto? = null,
     val fillShape: FillShapeDto? = null,
     val colorFill: ColorFillDto? = null,
-    val toneFill: ToneFillDto? = null
+    val toneFill: ToneFillDto? = null,
+    val bubble: BubbleDto? = null
+)
+
+@Serializable
+internal data class BubbleDto(
+    val kind: String = "SPEECH",
+    val text: String = "",
+    val textSizePt: Float = 18f,
+    val style: BubbleStyleDto = BubbleStyleDto(),
+    val tail: BubbleTailDto? = null
+)
+
+@Serializable
+internal data class BubbleStyleDto(
+    val fillArgb: Int = 0xFFFFFFFF.toInt(),
+    val outlineArgb: Int = 0xFF111111.toInt(),
+    val outlineWidthPt: Float = 2f,
+    val textColorArgb: Int = 0xFF111111.toInt(),
+    val dashedOutline: Boolean = false
+)
+
+@Serializable
+internal data class BubbleTailDto(
+    val anchorX: Float,
+    val anchorY: Float,
+    val baseWidthPt: Float = 18f,
+    val curve: Float = 0f,
+    val style: String = "TRIANGLE"
 )
 
 @Serializable

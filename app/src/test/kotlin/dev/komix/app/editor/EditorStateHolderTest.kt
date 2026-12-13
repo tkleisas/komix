@@ -244,6 +244,51 @@ class EditorStateHolderTest {
     }
 
     @Test
+    fun `bubble placement adds editable lettering above ink and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val panelId = editor.activePanelId
+
+        editor.panels.addBubble(dev.komix.core.model.BubbleKind.THOUGHT, "Hold the line!")
+
+        val panel = requireNotNull(editor.page.panel(panelId))
+        val lettering = requireNotNull(panel.scene.layerOfKind(LayerKind.LETTERING))
+        val ink = requireNotNull(panel.scene.layerOfKind(LayerKind.INK))
+        val bubble = lettering.items.filterIsInstance<dev.komix.core.model.BubbleBlock>().single()
+        assertEquals("Hold the line!", bubble.text)
+        assertEquals(dev.komix.core.model.BubbleKind.THOUGHT, bubble.kind)
+        assertTrue(bubble.tail != null)
+        assertTrue(lettering.z > ink.z)
+
+        editor.undo()
+        assertTrue(
+            requireNotNull(editor.page.panel(panelId)).scene
+                .layerOfKind(LayerKind.LETTERING)!!
+                .items
+                .isEmpty()
+        )
+    }
+
+    @Test
+    fun `legacy panel gains a lettering layer atomically`() {
+        val page = SampleDocument.create()
+        val source = page.panels.first()
+        val legacyLayers = source.scene.layers.filterNot { it.kind == LayerKind.LETTERING }
+        val legacyPage = page.mapPanel(source.id) {
+            it.copy(scene = it.scene.copy(layers = legacyLayers))
+        }
+        val editor = EditorStateHolder(legacyPage)
+
+        editor.panels.addBubble(dev.komix.core.model.BubbleKind.CAPTION, "Later...")
+
+        val panel = requireNotNull(editor.activePanel)
+        val lettering = requireNotNull(panel.scene.layerOfKind(LayerKind.LETTERING))
+        assertEquals(1, lettering.items.filterIsInstance<dev.komix.core.model.BubbleBlock>().size)
+
+        editor.undo()
+        assertTrue(requireNotNull(editor.activePanel).scene.layerOfKind(LayerKind.LETTERING) == null)
+    }
+
+    @Test
     fun `empty erase gesture does not change history`() {
         val editor = EditorStateHolder(pageWithStrokes(stroke("first", 0, RectPt(10f, 10f, 20f, 20f))))
 

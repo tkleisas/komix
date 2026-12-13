@@ -1,6 +1,10 @@
 package dev.komix.core.data
 
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.BubbleBlock
+import dev.komix.core.model.BubbleKind
+import dev.komix.core.model.BubbleTail
+import dev.komix.core.model.BubbleTailStyle
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
@@ -177,6 +181,7 @@ class ProjectCodecTest {
             z = 3,
             items = listOf(stroke)
         )
+        val lettering = letteringLayer(id)
         return Panel(
             id = id,
             frame = frame,
@@ -186,7 +191,7 @@ class ProjectCodecTest {
             scene = PanelScene(
                 background = SceneBackground.White,
                 view = SceneView(originXpt = 2f, originYpt = 3f, scale = 1.25f),
-                layers = listOf(guides, colour, tone, ink)
+                layers = listOf(guides, colour, tone, ink, lettering)
             )
         )
     }
@@ -234,6 +239,28 @@ class ProjectCodecTest {
                 ),
                 opacity = 0.7f,
                 blendMode = FillBlendMode.SCREEN
+            )
+        )
+    )
+
+    private fun letteringLayer(id: PanelId): SceneLayer = SceneLayer(
+        id = LayerId("lettering-${id.value}"),
+        name = "Lettering",
+        kind = LayerKind.LETTERING,
+        z = 4,
+        items = listOf(
+            BubbleBlock(
+                id = ItemId("bubble-${id.value}"),
+                z = 0,
+                bounds = RectPt(30f, 20f, 140f, 60f),
+                kind = BubbleKind.BURST,
+                text = "Boom!",
+                textSizePt = 22f,
+                tail = BubbleTail(
+                    anchor = Point(40f, 110f),
+                    baseWidthPt = 20f,
+                    style = BubbleTailStyle.CURVED
+                )
             )
         )
     )

@@ -3,6 +3,7 @@ package dev.komix.render
 import android.graphics.Canvas
 import android.graphics.Matrix
 import androidx.ink.rendering.android.canvas.CanvasStrokeRenderer
+import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.LayerKind
@@ -72,6 +73,8 @@ object ScenePainter {
             is ColorFill -> FillPainter.drawColor(canvas, item)
 
             is ToneFill -> FillPainter.drawTone(canvas, item)
+
+            is BubbleBlock -> BubblePainter.draw(canvas, item)
         }
     }
 }

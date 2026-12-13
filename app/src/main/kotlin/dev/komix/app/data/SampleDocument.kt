@@ -134,6 +134,12 @@ object SampleDocument {
             name = "Ink",
             kind = LayerKind.INK,
             z = 3
+        ),
+        SceneLayer(
+            id = LayerId("lettering-$suffix"),
+            name = "Lettering",
+            kind = LayerKind.LETTERING,
+            z = 4
         )
     )
 }

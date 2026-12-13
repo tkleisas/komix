@@ -243,12 +243,12 @@ Recommended repository settings:
 
 ## Current status
 
-The `v0.3.0` release adds flat colour fills and procedural halftone/tone fills
-under ink, a swatch-based fill dialog, colour/tone persistence, and guide
-overlays. It builds on the 0.1.x drawing/panel/archive foundation and the 0.2.0
-3D mannequin. It was published by the tag workflow and installed on the test
-phone. Bucket/lasso masks, print-space tone patterns, and a full layer panel are
-follow-ups; lettering starts 0.4.0.
+The `v0.4.0` release adds editable speech/thought/whisper/burst/caption bubbles
+on a lettering layer above ink, with tails, auto-fitting text, and persistence.
+It builds on the 0.1.x drawing/panel/archive foundation, the 0.2.0 3D mannequin,
+and the 0.3.0 colour/tone fills. It was published by the tag workflow and
+installed on the test phone. Page-scoped captions, in-canvas text editing, and
+bundled fonts are follow-ups; camera video starts 0.5.0.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`
