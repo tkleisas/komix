@@ -8,11 +8,14 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** the two-panel walking skeleton is complete. The app has a fixed A4
-page with independent panel scenes, pressure ink with wet/dry handoff,
-whole-stroke erasing, project-level undo/redo, guide visibility, two-finger page
-zoom/pan, atomic autosave with close/reopen recovery, and PNG/PDF export through
-the shared renderer.
+**Status:** the 1.0.0 baseline is released. The app has independent panel scenes,
+pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection,
+project-level undo/redo, face/body/mannequin construction scaffolding, flat
+colour and procedural tone fills, editable bubbles, silent camera-tour video,
+print-oriented PNG/PDF export, atomic autosave, rotating backups, and portable
+`.komix` archives. Known follow-ups are tracked in [PLAN.md](PLAN.md): raster
+bucket/lasso fills, page-scoped lettering, an interactive tour editor, Greek UI,
+and large-project performance benchmarks.
 
 ## Product pillars
 
@@ -36,12 +39,14 @@ the shared renderer.
 
 - Kotlin, Jetpack Compose, Material 3
 - Jetpack Ink (`androidx.ink`) for wet ink and vector dry strokes
-- SQLite through SQLDelight, with content-addressed assets
+- JSON project store with atomic autosave and rotating archives; SQLDelight is a
+  planned technical upgrade
 - Android `Canvas` shared renderer for screen, PNG, PDF, and video frames
-- `MediaCodec` / `MediaMuxer` for MP4 export
+- `MediaCodec` / `MediaMuxer` for silent MP4 export
 - Kotlin 2.4.21, AGP 9.3.1, Compose 1.12.1, `minSdk 26`, `compileSdk 37`,
   targeting Android 16 / API 36
-- Target device: Lenovo Tab Plus 12.1 with the Lenovo Tab Pen Plus
+- Target tablet: Lenovo Tab Plus 12.1 with the Lenovo Tab Pen Plus; current
+  verification device: Realme RMX3760 (Android 15)
 
 ## Documents
 
@@ -93,8 +98,9 @@ python3 -m unittest scripts.test_version -v
   scripts/release.sh 0.1.0
   ```
 
-The `v0.1.0` release contains this walking skeleton. Later milestones are listed
-in the [product plan](PLAN.md).
+The `v1.0.0` release is the stability and interoperability milestone; the
+milestone history and known follow-ups are listed in the
+[product plan](PLAN.md) and [changelog](CHANGELOG.md).
 
 ## Licence
 

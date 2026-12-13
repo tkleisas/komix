@@ -315,9 +315,23 @@ benchmarks, localization, and accessibility remain follow-ups.
 
 ### 1.0.0 — stable release
 
-Field testing, device matrix, migration checks, documentation, release signing,
-and a final print/export audit. `1.0.0` is the stability and interoperability
-milestone; the requested feature set is complete after `0.5.0`.
+Target: delivered baseline.
+
+- [x] Full `check`, JVM tests, and 21 on-device tests pass.
+- [x] Release signing and signed APK/AAB GitHub Releases.
+- [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
+  app upgrade verified on the test phone.
+- [x] Print/export audit: 300/600 dpi PNG, PDF with bleed and crop marks, and a
+  silent 1920×1080 30 fps MP4.
+- [x] Documentation, changelog, ADRs, and licence notices.
+- [ ] Device matrix beyond the current Android 15 phone.
+- [ ] Greek UI and the full accessibility pass.
+- [ ] 200-panel/1,000-stroke performance and long-session memory tests.
+- [ ] Remaining feature follow-ups: raster bucket/lasso fills, page-scoped
+  lettering, interactive tour editor, paper textures, and custom pose storage.
+
+`1.0.0` is the stability and interoperability milestone. The remaining feature
+follow-ups are tracked above and do not block the 1.0 format baseline.
 
 ## De-risking spikes
 

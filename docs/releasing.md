@@ -243,13 +243,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v0.7.0` release adds PNG 300/600 dpi presets and print-oriented PDF export
-with bleed and crop marks, plus documented sRGB print guidance and a deferred
-CMYK decision. It builds on the 0.1.x drawing/panel/archive foundation, 0.2.0
-3D mannequin, 0.3.0 colour/tone fills, 0.4.0 lettering, 0.5.0 silent camera-tour
-video, and 0.6.0 joint posing. It was published by the tag workflow and installed
-on the test phone. Paper textures, stress benchmarks, localization, and
-accessibility are follow-ups before 1.0.
+The `v1.0.0` release is the stability and interoperability baseline for the
+0.1–0.7 milestone sequence: drawing, panels, scaffolding, colour/tone, lettering,
+silent camera video, print export, archives, backups, and undo. It was published
+by the tag workflow and installed on the test phone as an in-place upgrade.
+Known follow-ups (raster fills, page-scoped lettering, interactive tour editor,
+paper textures, device matrix, Greek UI, accessibility, and performance
+benchmarks) are tracked in PLAN.md.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

@@ -6,6 +6,25 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-13
+
+### Added
+
+- Stable 1.0 baseline covering drawing, panels, scaffolding, colour/tone,
+  lettering, camera video, print export, archives, backups, and undo.
+- Final documentation and release notes for the 0.1–0.7 milestone sequence.
+- Verified migration from earlier project/archive schemas and an in-place app
+  upgrade on Android 15.
+- Print/export audit: 300/600 dpi PNG, PDF print with 9 pt bleed and crop marks,
+  and a silent 1920×1080 30 fps H.264 MP4.
+
+### Notes
+
+- Known follow-ups remain: raster bucket/lasso fills, page-scoped lettering,
+  an interactive camera-tour editor, paper textures, custom pose storage, a
+  wider device matrix, Greek UI, accessibility, and large-project performance
+  benchmarks. See PLAN.md.
+
 ## [0.7.0] - 2026-12-13
 
 ### Added
