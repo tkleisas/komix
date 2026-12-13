@@ -38,7 +38,7 @@ object SafBackupStore {
         now: Long = System.currentTimeMillis()
     ): BackupEntry {
         val root = documentUri(treeUri, DocumentsContract.getTreeDocumentId(treeUri))
-        val name = "komix-$now.komix"
+        val name = "komix-$now.komix.zip"
         val created = requireNotNull(
             DocumentsContract.createDocument(resolver, root, MIME_TYPE, name)
         ) { "Could not create a backup document" }
@@ -56,7 +56,7 @@ object SafBackupStore {
 
     fun latest(resolver: ContentResolver, treeUri: Uri): ComicProject? {
         val entries = list(resolver, treeUri)
-            .filter { it.name.endsWith(".komix") }
+            .filter { BackupRotation.isBackupName(it.name) }
             .sortedByDescending { it.lastModified }
         for (entry in entries) {
             val uri = documentUri(treeUri, entry.documentId)
@@ -88,7 +88,7 @@ object SafBackupStore {
         resolver.query(children, projection, null, null, null)?.use { cursor ->
             while (cursor.moveToNext()) {
                 val name = cursor.getString(1) ?: continue
-                if (!name.endsWith(".komix")) continue
+                if (!BackupRotation.isBackupName(name)) continue
                 val documentId = cursor.getString(0) ?: continue
                 val modified = cursor.getLong(2).takeIf { it > 0L }
                     ?: timestampOf(name)
@@ -109,6 +109,10 @@ object SafBackupStore {
     private fun documentUri(treeUri: Uri, documentId: String): Uri =
         DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId)
 
-    private fun timestampOf(name: String): Long =
-        name.removePrefix("komix-").removeSuffix(".komix").toLongOrNull() ?: 0L
+    private fun timestampOf(name: String): Long = name
+        .removePrefix("komix-")
+        .removeSuffix(".komix.zip")
+        .removeSuffix(".komix")
+        .toLongOrNull()
+        ?: 0L
 }

@@ -756,6 +756,10 @@ backups protect against corruption, deletion, and device loss. A user-selected
 SAF folder mirrors the same five-backup rotation. The editor reports save state
 as saved, unsaved, saving, or failed.
 
+SAF documents are named `komix-<timestamp>.komix.zip` because document providers
+may append a MIME-derived `.zip`; rotation and restore accept both `.komix` and
+`.komix.zip`.
+
 `ProjectFileStore` writes through a synced temporary file and atomically renames
 it. On load, a valid temporary file is promoted when the main file is missing or
 corrupt; the corrupt main file is preserved with a `.corrupt-*` suffix. An

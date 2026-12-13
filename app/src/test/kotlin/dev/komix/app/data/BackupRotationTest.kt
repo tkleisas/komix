@@ -31,6 +31,17 @@ class BackupRotationTest {
     }
 
     @Test
+    fun `saf provider zip suffix is recognised as a backup`() {
+        val entries = listOf(
+            BackupEntry("komix-2.komix.zip", 2, "two"),
+            BackupEntry("komix-1.komix", 1, "one")
+        )
+
+        assertEquals("two", BackupRotation.newest(entries)?.documentId)
+        assertEquals(emptyList<String>(), BackupRotation.stale(entries, maxBackups = 2).map { it.documentId })
+    }
+
+    @Test
     fun `newest returns null for an empty provider`() {
         assertNull(BackupRotation.newest(emptyList()))
     }

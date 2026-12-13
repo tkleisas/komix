@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-14
+
+### Fixed
+
+- SAF providers that append `.zip` to MIME-named documents are now handled.
+  SAF backups are named `komix-<timestamp>.komix.zip` and both `.komix` and
+  `.komix.zip` names participate in rotation and restore-latest lookup.
+
 ## [1.18.0] - 2026-12-14
 
 ### Added

@@ -243,10 +243,12 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.18.0` release adds user-selected SAF backup folders, a live save-state
-indicator, and the crash-recovery matrix. It was published by the tag workflow
-and installed on the connected Lenovo tablet as an in-place upgrade from
-1.17.0. Remaining backlog: SQLDelight persistence, full page-scene cache,
+The `v1.18.1` patch fixes SAF backup naming for providers that append `.zip`;
+SAF backups are now `komix-<timestamp>.komix.zip` and rotation/restore recognise
+both suffixes. The `v1.18.0` release added user-selected SAF backup folders, a
+live save-state indicator, and the crash-recovery matrix. Both were published
+by the tag workflow and installed on the connected Lenovo tablet as in-place
+upgrades. Remaining backlog: SQLDelight persistence, full page-scene cache,
 coverage/architecture gates, real-device ink latency benchmark, PDF margin
 controls, and a wider device matrix.
 
