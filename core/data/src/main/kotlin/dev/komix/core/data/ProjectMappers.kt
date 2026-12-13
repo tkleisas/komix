@@ -4,6 +4,10 @@ import dev.komix.core.model.CameraEasing
 import dev.komix.core.model.CameraKeyframe
 import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ComicProject
+import dev.komix.core.model.CustomPose
+import dev.komix.core.model.MannequinBodyType
+import dev.komix.core.model.MannequinJoint
+import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.PageSpec
 import dev.komix.core.model.ProjectId
 import dev.komix.core.model.ProjectSettings
@@ -29,6 +33,7 @@ private fun ProjectSettings.toDto(): ProjectSettingsDto = ProjectSettingsDto(
     paletteArgb = paletteArgb,
     fontIds = fontIds,
     customPoseIds = customPoseIds,
+    customPoses = customPoses.map { it.toDto() },
     cameraTour = cameraTour?.toDto()
 )
 
@@ -37,6 +42,7 @@ private fun ProjectSettingsDto.toDomain(): ProjectSettings = ProjectSettings(
     paletteArgb = paletteArgb,
     fontIds = fontIds,
     customPoseIds = customPoseIds,
+    customPoses = customPoses.map { it.toDomain() },
     cameraTour = cameraTour?.toDomain()
 )
 
@@ -73,4 +79,26 @@ private fun CameraTourDto.toDomain(): CameraTour = CameraTour(
     fps = fps,
     widthPx = widthPx,
     heightPx = heightPx
+)
+
+private fun CustomPose.toDto(): CustomPoseDto = CustomPoseDto(
+    id = id,
+    name = name,
+    pose = pose.name,
+    bodyType = bodyType.name,
+    heightHeadUnits = heightHeadUnits,
+    jointAdjustments = jointAdjustments.map { (joint, degrees) ->
+        JointAdjustmentDto(joint.name, degrees)
+    }
+)
+
+private fun CustomPoseDto.toDomain(): CustomPose = CustomPose(
+    id = id,
+    name = name,
+    pose = enumValue<MannequinPose>(pose, "custom pose preset"),
+    bodyType = enumValue<MannequinBodyType>(bodyType, "custom pose body type"),
+    heightHeadUnits = heightHeadUnits,
+    jointAdjustments = jointAdjustments.associate {
+        enumValue<MannequinJoint>(it.joint, "custom pose joint") to it.degrees
+    }
 )

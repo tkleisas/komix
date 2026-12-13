@@ -9,6 +9,7 @@ import dev.komix.core.model.LoomisView
 import dev.komix.core.model.MannequinBodyType
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
+import dev.komix.core.model.PlanarHeadView
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldKind
@@ -137,6 +138,14 @@ private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec)
         transform = transform.toDto(),
         style = style.toDto()
     )
+
+    is ScaffoldSpec.PlanarHead -> ScaffoldDto(
+        kind = current.kind.name,
+        planarView = current.view.name,
+        showPlanes = current.showPlanes,
+        transform = transform.toDto(),
+        style = style.toDto()
+    )
 }
 
 private fun ScaffoldDto.toSpec(): ScaffoldSpec = when (enumValue<ScaffoldKind>(kind, "scaffold kind")) {
@@ -144,6 +153,7 @@ private fun ScaffoldDto.toSpec(): ScaffoldSpec = when (enumValue<ScaffoldKind>(k
     ScaffoldKind.FACE_GRID -> faceGridSpec()
     ScaffoldKind.BODY_PROPORTIONS -> bodyProportionsSpec()
     ScaffoldKind.MANNEQUIN_3D -> mannequinSpec()
+    ScaffoldKind.PLANAR_HEAD -> planarHeadSpec()
 }
 
 private fun ScaffoldDto.loomisSpec(): ScaffoldSpec.LoomisHead = ScaffoldSpec.LoomisHead(
@@ -158,6 +168,11 @@ private fun ScaffoldDto.faceGridSpec(): ScaffoldSpec.FaceGrid = ScaffoldSpec.Fac
 
 private fun ScaffoldDto.bodyProportionsSpec(): ScaffoldSpec.BodyProportions = ScaffoldSpec.BodyProportions(
     headUnits = headUnits ?: ScaffoldSpec.BodyProportions.DEFAULT_HEAD_UNITS
+)
+
+private fun ScaffoldDto.planarHeadSpec(): ScaffoldSpec.PlanarHead = ScaffoldSpec.PlanarHead(
+    view = enumValue(planarView ?: PlanarHeadView.FRONT.name, "planar head view"),
+    showPlanes = showPlanes ?: true
 )
 
 private fun ScaffoldDto.mannequinSpec(): ScaffoldSpec.Mannequin3D = ScaffoldSpec.Mannequin3D(

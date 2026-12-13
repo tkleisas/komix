@@ -218,7 +218,13 @@ fun EditorScreen(
 
     if (showMannequin) {
         MannequinDialog(
-            onAdd = { spec -> editor.panels.addGuide(spec) },
+            customPoses = editor.project.settings.customPoses,
+            actions = MannequinDialogActions(
+                onAdd = { spec -> editor.panels.addGuide(spec) },
+                onSavePose = editor::saveCustomPose,
+                onRenamePose = editor::renameCustomPose,
+                onDeletePose = editor::deleteCustomPose
+            ),
             onDismiss = { showMannequin = false }
         )
     }

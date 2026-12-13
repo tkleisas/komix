@@ -16,11 +16,13 @@ import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
 import dev.komix.core.model.CompositeEdit
+import dev.komix.core.model.CustomPose
 import dev.komix.core.model.EditPage
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
+import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.NewInkStroke
 import dev.komix.core.model.PageEdit
 import dev.komix.core.model.Panel
@@ -28,6 +30,8 @@ import dev.komix.core.model.PanelId
 import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectHistory
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.ScaffoldBlock
+import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
 import dev.komix.core.model.ToneFill
@@ -35,6 +39,8 @@ import dev.komix.core.model.UpdatePageSceneItem
 import dev.komix.core.model.UpdatePanel
 import dev.komix.core.model.UpdateProjectSettings
 import dev.komix.render.BucketMasker
+import dev.komix.scaffold.MannequinScaffold
+import dev.komix.scaffold.ScaffoldEngine
 import java.time.Instant
 import kotlin.math.min
 
@@ -68,6 +74,7 @@ class EditorStateHolder(initialProject: ComicProject) {
     private var nextStrokeId = 0
     private var nextPageBubbleId = 0
     private var nextPageLayerId = 0
+    private var nextCustomPoseId = 0
 
     val viewports = EditorViewportState()
 
@@ -125,6 +132,9 @@ class EditorStateHolder(initialProject: ComicProject) {
     var selectedBubble: BubbleSelection? by mutableStateOf(null)
         private set
 
+    var selectedScaffold: ScaffoldSelection? by mutableStateOf(null)
+        private set
+
     val selectionBounds: RectPt?
         get() = lasso.selectionBounds()
 
@@ -148,6 +158,47 @@ class EditorStateHolder(initialProject: ComicProject) {
         showGuides = { showGuides = true }
     )
 
+    fun saveCustomPose(name: String, spec: ScaffoldSpec.Mannequin3D) {
+        val trimmed = name.trim()
+        require(trimmed.isNotEmpty()) { "Custom pose name must not be blank" }
+        val settings = project.settings
+        var id: String
+        do {
+            id = "custom-pose-${nextCustomPoseId++}"
+        } while (settings.customPoses.any { it.id == id })
+        val pose = CustomPose(
+            id = id,
+            name = trimmed,
+            pose = spec.pose,
+            bodyType = spec.bodyType,
+            heightHeadUnits = spec.heightHeadUnits,
+            jointAdjustments = spec.jointAdjustments
+        )
+        commitSettings(settings.copy(customPoses = settings.customPoses + pose))
+    }
+
+    fun renameCustomPose(id: String, name: String) {
+        val trimmed = name.trim()
+        require(trimmed.isNotEmpty()) { "Custom pose name must not be blank" }
+        val settings = project.settings
+        if (settings.customPoses.none { it.id == id }) return
+        commitSettings(
+            settings.copy(
+                customPoses = settings.customPoses.map {
+                    if (it.id == id) it.copy(name = trimmed) else it
+                }
+            )
+        )
+    }
+
+    fun deleteCustomPose(id: String) {
+        val settings = project.settings
+        if (settings.customPoses.none { it.id == id }) return
+        commitSettings(
+            settings.copy(customPoses = settings.customPoses.filterNot { it.id == id })
+        )
+    }
+
     fun setCameraTour(tour: CameraTour) {
         val old = project.settings
         val updated = old.copy(cameraTour = tour)
@@ -162,13 +213,17 @@ class EditorStateHolder(initialProject: ComicProject) {
         framing = false
         clearSelection()
         selectedBubble = null
+        selectedScaffold = null
     }
 
     fun selectTool(tool: EditorTool) {
         selectedTool = tool
         framing = false
         if (tool != EditorTool.LASSO) clearSelection()
-        if (tool != EditorTool.SELECT) selectedBubble = null
+        if (tool != EditorTool.SELECT) {
+            selectedBubble = null
+            selectedScaffold = null
+        }
     }
 
     fun clearSelection() {
@@ -179,6 +234,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         mode = newMode
         framing = false
         selectedBubble = null
+        selectedScaffold = null
         if (newMode == EditorMode.PANEL_FOCUS) {
             viewports.clearScene()
         }
@@ -350,6 +406,70 @@ class EditorStateHolder(initialProject: ComicProject) {
         selectedBubble = bubble?.let { BubbleSelection(it.first.id, it.second, panelId = null) }
     }
 
+    fun selectScaffoldAtScene(scenePoint: Point) {
+        val panel = activePanel ?: return
+        val block = panel.scene.layerOfKind(LayerKind.GUIDES)?.items
+            ?.filterIsInstance<ScaffoldBlock>()
+            ?.sortedByDescending { it.z }
+            ?.firstOrNull { it.bounds.contains(scenePoint) }
+        selectedBubble = null
+        selectedScaffold = block?.let {
+            ScaffoldSelection(
+                itemId = it.id,
+                layerId = requireNotNull(panel.scene.layerOfKind(LayerKind.GUIDES)).id,
+                panelId = panel.id
+            )
+        }
+    }
+
+    fun selectedScaffoldItem(): ScaffoldBlock? {
+        val selection = selectedScaffold ?: return null
+        return page.panel(selection.panelId)
+            ?.scene
+            ?.layer(selection.layerId)
+            ?.item(selection.itemId) as? ScaffoldBlock
+    }
+
+    fun selectedMannequinHandles(): List<Pair<MannequinJoint, Point>> {
+        val block = selectedScaffoldItem()
+        val spec = block?.spec as? ScaffoldSpec.Mannequin3D
+        if (block == null || spec == null) return emptyList()
+        val display = MannequinScaffold.build(spec)
+        return MannequinScaffold.jointHandles(spec).map { handle ->
+            handle.joint to display.mapPoint(handle.point, block.transform)
+        }
+    }
+
+    fun adjustSelectedMannequin(joint: MannequinJoint, deltaDegrees: Float) {
+        val selection = selectedScaffold
+        val block = selectedScaffoldItem()
+        val spec = block?.spec as? ScaffoldSpec.Mannequin3D
+        if (selection == null || block == null || spec == null) return
+        val adjusted = (spec.jointAdjustments[joint] ?: 0f) + deltaDegrees
+        val clamped = adjusted.coerceIn(
+            -ScaffoldSpec.Mannequin3D.MAX_JOINT_ADJUSTMENT,
+            ScaffoldSpec.Mannequin3D.MAX_JOINT_ADJUSTMENT
+        )
+        val updated = block.copy(
+            spec = spec.copy(
+                jointAdjustments = spec.jointAdjustments + (joint to clamped)
+            )
+        )
+        val panel = page.panel(selection.panelId)
+        val layer = panel?.scene?.layer(selection.layerId)
+        if (panel == null || layer == null) return
+        commit(
+            UpdatePanel(
+                page.id,
+                panel,
+                panel.withLayerItems(
+                    layer.id,
+                    layer.items.map { if (it.id == block.id) updated else it }
+                )
+            )
+        )
+    }
+
     fun selectedBubbleItem(): BubbleBlock? {
         val selection = selectedBubble ?: return null
         val layer = if (selection.panelId != null) {
@@ -421,6 +541,7 @@ class EditorStateHolder(initialProject: ComicProject) {
             project = history.current
             clearSelection()
             selectedBubble = null
+            selectedScaffold = null
             syncHistoryState()
         }
     }
@@ -429,6 +550,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         if (history.redo() != null) {
             project = history.current
             selectedBubble = null
+            selectedScaffold = null
             syncHistoryState()
         }
     }
@@ -458,6 +580,8 @@ class EditorStateHolder(initialProject: ComicProject) {
 
     data class BubbleSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId?)
 
+    data class ScaffoldSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId)
+
     private fun commit(edit: PageEdit) {
         commitProject(EditPage(project.id, page.id, edit))
     }
@@ -466,5 +590,11 @@ class EditorStateHolder(initialProject: ComicProject) {
         history.execute(edit)
         project = history.current
         syncHistoryState()
+    }
+
+    private fun commitSettings(updated: dev.komix.core.model.ProjectSettings) {
+        val old = project.settings
+        if (updated == old) return
+        commitProject(UpdateProjectSettings(project.id, old, updated))
     }
 }

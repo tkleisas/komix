@@ -12,9 +12,12 @@ import dev.komix.core.model.FillShape
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerKind
+import dev.komix.core.model.MannequinJoint
+import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.PageSpec
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.StrokePayload
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneSpec
@@ -438,6 +441,56 @@ class EditorStateHolderTest {
         assertEquals(tour, editor.cameraTour)
         editor.undo()
         assertEquals(null, editor.project.settings.cameraTour)
+    }
+
+    @Test
+    fun `custom poses save rename and delete with undo`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val spec = ScaffoldSpec.Mannequin3D(
+            pose = MannequinPose.PUNCH,
+            jointAdjustments = mapOf(MannequinJoint.ARM_SWING_L to 25f)
+        )
+
+        editor.saveCustomPose("Hero punch", spec)
+        val saved = editor.project.settings.customPoses.single()
+        assertEquals("Hero punch", saved.name)
+        assertEquals(MannequinPose.PUNCH, saved.pose)
+        assertEquals(25f, saved.jointAdjustments[MannequinJoint.ARM_SWING_L])
+
+        editor.renameCustomPose(saved.id, "Hero jab")
+        assertEquals("Hero jab", editor.project.settings.customPoses.single().name)
+
+        editor.deleteCustomPose(saved.id)
+        assertTrue(editor.project.settings.customPoses.isEmpty())
+        editor.undo()
+        assertEquals("Hero jab", editor.project.settings.customPoses.single().name)
+    }
+
+    @Test
+    fun `mannequin selection exposes screen handles and adjusts joints`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(
+            ScaffoldSpec.Mannequin3D(pose = MannequinPose.STANDING)
+        )
+        val mannequin = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.filterIsInstance<dev.komix.core.model.ScaffoldBlock>()
+                ?.last()
+        )
+
+        editor.selectScaffoldAtScene(mannequin.bounds.center)
+        val handles = editor.selectedMannequinHandles()
+        assertTrue(handles.isNotEmpty())
+
+        editor.adjustSelectedMannequin(MannequinJoint.ARM_SWING_L, 18f)
+        val adjusted = editor.selectedScaffoldItem()?.spec as? ScaffoldSpec.Mannequin3D
+        assertEquals(18f, adjusted?.jointAdjustments?.get(MannequinJoint.ARM_SWING_L))
+        editor.undo()
+        editor.selectScaffoldAtScene(mannequin.bounds.center)
+        val restored = editor.selectedScaffoldItem()?.spec as? ScaffoldSpec.Mannequin3D
+        assertEquals(null, restored?.jointAdjustments?.get(MannequinJoint.ARM_SWING_L))
     }
 
     @Test

@@ -3,6 +3,7 @@
 package dev.komix.scaffold
 
 import dev.komix.core.model.MannequinBodyType
+import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.Point
 import dev.komix.core.model.ScaffoldSpec
@@ -14,7 +15,31 @@ import kotlin.math.sqrt
  * A preset-driven primitive mannequin. Joints are evaluated in 3D, projected
  * through an orbit camera, and emitted as a 2D construction display list.
  */
+data class MannequinJointHandle(val joint: MannequinJoint, val point: Point)
+
 object MannequinScaffold {
+    fun jointHandles(spec: ScaffoldSpec.Mannequin3D): List<MannequinJointHandle> {
+        val proportions = proportions(spec.bodyType, spec.heightHeadUnits)
+        val pose = MannequinPoses.angles(spec.pose).adjusted(spec.jointAdjustments)
+        val camera = Camera(
+            yawDegrees = spec.yawDegrees,
+            pitchDegrees = spec.pitchDegrees,
+            rollDegrees = spec.rollDegrees
+        )
+        val skeleton = skeleton(pose, proportions)
+        fun handle(joint: MannequinJoint, world: Vec3): MannequinJointHandle? =
+            camera.project(world)?.let { MannequinJointHandle(joint, it.point) }
+        return listOfNotNull(
+            handle(MannequinJoint.TORSO_LEAN, skeleton.chest),
+            handle(MannequinJoint.ARM_SWING_L, skeleton.wristL),
+            handle(MannequinJoint.ARM_SWING_R, skeleton.wristR),
+            handle(MannequinJoint.ELBOW_BEND_L, skeleton.elbowL),
+            handle(MannequinJoint.ELBOW_BEND_R, skeleton.elbowR),
+            handle(MannequinJoint.KNEE_BEND_L, skeleton.kneeL),
+            handle(MannequinJoint.KNEE_BEND_R, skeleton.kneeR)
+        )
+    }
+
     fun build(spec: ScaffoldSpec.Mannequin3D): ScaffoldDisplayList {
         val proportions = proportions(spec.bodyType, spec.heightHeadUnits)
         val pose = MannequinPoses.angles(spec.pose).adjusted(spec.jointAdjustments)

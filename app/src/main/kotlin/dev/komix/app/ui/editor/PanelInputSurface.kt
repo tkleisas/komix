@@ -58,13 +58,24 @@ private fun SelectInputSurface(editor: EditorStateHolder, sceneViewport: PageVie
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val sceneStart = down.position.toScenePoint(sceneViewport)
                     down.consume()
-                    val tailDrag = editor.isNearSelectedTail(sceneStart, TAIL_HIT_RADIUS_PT)
-                    if (!tailDrag && editor.selectedBubbleItem()?.bounds?.contains(sceneStart) != true) {
+                    val handle = editor.selectedMannequinHandles().firstOrNull { (_, point) ->
+                        val dx = point.x - sceneStart.x
+                        val dy = point.y - sceneStart.y
+                        dx * dx + dy * dy <= HANDLE_HIT_RADIUS_PT * HANDLE_HIT_RADIUS_PT
+                    }
+                    val tailDrag = handle == null &&
+                        editor.isNearSelectedTail(sceneStart, TAIL_HIT_RADIUS_PT)
+                    if (handle == null && !tailDrag &&
+                        editor.selectedBubbleItem()?.bounds?.contains(sceneStart) != true
+                    ) {
                         editor.selectBubbleAtScene(sceneStart)
                     }
-                    val moving = !tailDrag &&
+                    if (handle == null && !tailDrag && editor.selectedBubbleItem() == null) {
+                        editor.selectScaffoldAtScene(sceneStart)
+                    }
+                    val moving = handle == null && !tailDrag &&
                         editor.selectedBubbleItem()?.bounds?.contains(sceneStart) == true
-                    if (tailDrag || moving) {
+                    if (handle != null || tailDrag || moving) {
                         var total = Offset.Zero
                         var lastScene = sceneStart
                         drag(down.id) { change ->
@@ -73,10 +84,22 @@ private fun SelectInputSurface(editor: EditorStateHolder, sceneViewport: PageVie
                             previewDelta = total
                             change.consume()
                         }
-                        if (tailDrag) {
-                            editor.moveSelectedBubbleTail(lastScene)
-                        } else {
-                            editor.moveSelectedBubble(
+                        when {
+                            handle != null -> {
+                                val delta = if (handle.first == dev.komix.core.model.MannequinJoint.TORSO_LEAN) {
+                                    total.x
+                                } else {
+                                    -total.y
+                                }
+                                editor.adjustSelectedMannequin(
+                                    handle.first,
+                                    delta / sceneViewport.scale / HANDLE_DEGREES_PER_PT
+                                )
+                            }
+
+                            tailDrag -> editor.moveSelectedBubbleTail(lastScene)
+
+                            else -> editor.moveSelectedBubble(
                                 total.x / sceneViewport.scale,
                                 total.y / sceneViewport.scale
                             )
@@ -87,39 +110,48 @@ private fun SelectInputSurface(editor: EditorStateHolder, sceneViewport: PageVie
             }
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val bubble = editor.selectedBubbleItem() ?: return@Canvas
-            if (editor.selectedBubble?.panelId == null) return@Canvas
-            val bounds = bubble.bounds
-            val left = sceneViewport.offsetX + bounds.x * sceneViewport.scale + previewDelta.x
-            val top = sceneViewport.offsetY + bounds.y * sceneViewport.scale + previewDelta.y
-            val size = Size(bounds.width * sceneViewport.scale, bounds.height * sceneViewport.scale)
-            drawRect(
-                color = SelectionColor.copy(alpha = 0.08f),
-                topLeft = Offset(left, top),
-                size = size
-            )
-            drawRect(
-                color = SelectionColor,
-                topLeft = Offset(left, top),
-                size = size,
-                style = Stroke(
-                    width = SELECTION_STROKE_PT * density,
-                    pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
-                        floatArrayOf(SELECTION_DASH_ON * density, SELECTION_DASH_OFF * density)
+            val bubble = editor.selectedBubbleItem()
+            if (bubble != null && editor.selectedBubble?.panelId != null) {
+                val bounds = bubble.bounds
+                val left = sceneViewport.offsetX + bounds.x * sceneViewport.scale + previewDelta.x
+                val top = sceneViewport.offsetY + bounds.y * sceneViewport.scale + previewDelta.y
+                val size = Size(bounds.width * sceneViewport.scale, bounds.height * sceneViewport.scale)
+                drawRect(
+                    color = SelectionColor.copy(alpha = 0.08f),
+                    topLeft = Offset(left, top),
+                    size = size
+                )
+                drawRect(
+                    color = SelectionColor,
+                    topLeft = Offset(left, top),
+                    size = size,
+                    style = Stroke(
+                        width = SELECTION_STROKE_PT * density,
+                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(
+                            floatArrayOf(SELECTION_DASH_ON * density, SELECTION_DASH_OFF * density)
+                        )
                     )
                 )
-            )
-            bubble.tail?.let { tail ->
-                val anchor = Offset(
-                    sceneViewport.offsetX + tail.anchor.x * sceneViewport.scale + previewDelta.x,
-                    sceneViewport.offsetY + tail.anchor.y * sceneViewport.scale + previewDelta.y
+                bubble.tail?.let { tail ->
+                    val anchor = Offset(
+                        sceneViewport.offsetX + tail.anchor.x * sceneViewport.scale + previewDelta.x,
+                        sceneViewport.offsetY + tail.anchor.y * sceneViewport.scale + previewDelta.y
+                    )
+                    drawCircle(SelectionColor, radius = 6f * density, center = anchor)
+                    drawCircle(
+                        color = Color.White,
+                        radius = 3f * density,
+                        center = anchor
+                    )
+                }
+            }
+            editor.selectedMannequinHandles().forEach { (_, point) ->
+                val centre = Offset(
+                    sceneViewport.offsetX + point.x * sceneViewport.scale,
+                    sceneViewport.offsetY + point.y * sceneViewport.scale
                 )
-                drawCircle(SelectionColor, radius = 6f * density, center = anchor)
-                drawCircle(
-                    color = Color.White,
-                    radius = 3f * density,
-                    center = anchor
-                )
+                drawCircle(HandleColor, radius = 7f * density, center = centre)
+                drawCircle(Color.White, radius = 3f * density, center = centre)
             }
         }
     }
@@ -395,6 +427,8 @@ private fun Offset.toScenePoint(viewport: PageViewport): Point = Point(
 )
 
 private const val TAIL_HIT_RADIUS_PT = 14f
+private const val HANDLE_HIT_RADIUS_PT = 16f
+private const val HANDLE_DEGREES_PER_PT = 2f
 private const val SELECTION_DASH_ON = 6f
 private const val SELECTION_DASH_OFF = 4f
 private const val MIN_LASSO_PT = 4f
@@ -407,3 +441,6 @@ private val LassoColor = Color(0xFF2B6CB0)
 
 @Suppress("MagicNumber") // Selection accent token.
 private val SelectionColor = Color(0xFFB02B6C)
+
+@Suppress("MagicNumber") // Joint handle accent token.
+private val HandleColor = Color(0xFF2B8C6C)

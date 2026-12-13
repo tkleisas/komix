@@ -452,6 +452,38 @@ class EditorScreenTest {
     }
 
     @Test
+    fun figureDialogAddsAPlanarHead() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.PLANAR_MODE).performClick()
+        compose.onNodeWithTag(EditorTestTags.PLANAR_ADD).performClick()
+        compose.runOnIdle {
+            val guides = requireNotNull(editor.activePanel)
+                .scene
+                .layerOfKind(LayerKind.GUIDES)
+                ?.items
+                .orEmpty()
+            assertTrue(
+                guides.any {
+                    it is dev.komix.core.model.ScaffoldBlock &&
+                        it.spec is dev.komix.core.model.ScaffoldSpec.PlanarHead
+                }
+            )
+        }
+    }
+
+    @Test
     fun layersDialogTogglesVisibility() {
         val editor = EditorStateHolder(SampleDocument.create())
         val colourLayer = requireNotNull(editor.activePanel?.scene?.layerOfKind(LayerKind.COLOUR))

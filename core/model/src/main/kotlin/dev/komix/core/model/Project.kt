@@ -1,5 +1,31 @@
 package dev.komix.core.model
 
+/** A reusable mannequin pose stored with the project. */
+data class CustomPose(
+    val id: String,
+    val name: String,
+    val pose: MannequinPose = MannequinPose.STANDING,
+    val bodyType: MannequinBodyType = MannequinBodyType.NEUTRAL,
+    val heightHeadUnits: Float = ScaffoldSpec.Mannequin3D.DEFAULT_HEIGHT_HEAD_UNITS,
+    val jointAdjustments: Map<MannequinJoint, Float> = emptyMap()
+) {
+    init {
+        require(id.isNotBlank()) { "Custom pose id must not be blank" }
+        require(name.isNotBlank()) { "Custom pose name must not be blank" }
+        val minHeight = ScaffoldSpec.Mannequin3D.MIN_HEIGHT_HEAD_UNITS
+        val maxHeight = ScaffoldSpec.Mannequin3D.MAX_HEIGHT_HEAD_UNITS
+        require(heightHeadUnits in minHeight..maxHeight) {
+            "Custom pose height is out of range"
+        }
+        val maxAdjustment = ScaffoldSpec.Mannequin3D.MAX_JOINT_ADJUSTMENT
+        require(
+            jointAdjustments.values.all {
+                it.isFinite() && it in -maxAdjustment..maxAdjustment
+            }
+        ) { "Custom pose joint adjustments are out of range" }
+    }
+}
+
 /**
  * Project-scoped data that must travel with the comic. App preferences such as
  * the last tool or UI chrome live outside this object.
@@ -9,6 +35,7 @@ data class ProjectSettings(
     val paletteArgb: List<Int> = emptyList(),
     val fontIds: List<String> = emptyList(),
     val customPoseIds: List<String> = emptyList(),
+    val customPoses: List<CustomPose> = emptyList(),
     val cameraTour: CameraTour? = null
 )
 

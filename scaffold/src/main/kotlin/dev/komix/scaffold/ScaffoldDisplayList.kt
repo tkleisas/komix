@@ -22,6 +22,9 @@ data class ScaffoldDisplayList(val primitives: List<GuidePrimitive>) {
 
     val bounds: RectPt = calculateBounds(primitives)
 
+    fun mapPoint(point: Point, transform: ScaffoldTransform): Point =
+        PointMapper(transform = transform, pivot = bounds.center).map(point)
+
     fun transformed(transform: ScaffoldTransform): ScaffoldDisplayList {
         val mapper = PointMapper(transform = transform, pivot = bounds.center)
         return ScaffoldDisplayList(

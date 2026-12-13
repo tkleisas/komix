@@ -18,7 +18,18 @@ internal data class ProjectSettingsDto(
     val paletteArgb: List<Int> = emptyList(),
     val fontIds: List<String> = emptyList(),
     val customPoseIds: List<String> = emptyList(),
+    val customPoses: List<CustomPoseDto> = emptyList(),
     val cameraTour: CameraTourDto? = null
+)
+
+@Serializable
+internal data class CustomPoseDto(
+    val id: String,
+    val name: String,
+    val pose: String = "STANDING",
+    val bodyType: String = "NEUTRAL",
+    val heightHeadUnits: Float = 8f,
+    val jointAdjustments: List<JointAdjustmentDto> = emptyList()
 )
 
 @Serializable
@@ -226,6 +237,8 @@ internal data class ScaffoldDto(
     val showCrossContours: Boolean? = null,
     val showGroundGrid: Boolean? = null,
     val jointAdjustments: List<JointAdjustmentDto> = emptyList(),
+    val planarView: String? = null,
+    val showPlanes: Boolean? = null,
     val transform: ScaffoldTransformDto,
     val style: ScaffoldStyleDto
 )

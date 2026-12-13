@@ -291,17 +291,24 @@ Target: delivered incrementally.
   knee bend sliders add to any preset; adjustments persist with the scaffold.
 - [x] Kneeling pose preset, bringing the library to nine poses.
 - [x] Joint adjustments and kneeling are covered by scaffold and codec tests.
-- [ ] Screen-space joint handles and hinge constraints.
-- [ ] Save/rename/delete custom pose presets.
-- [ ] Lying pose, planar (Asaro-style) head mode, and anatomy overlays.
+- [x] Screen-space joint handles for the chest, wrists, elbows, and knees.
+  Dragging a handle adjusts the mapped joint and commits one undoable edit.
+- [x] Custom pose save/rename/delete in project settings, with persistence,
+  codec round-trip, and undo.
+- [x] Planar (Asaro-style) head mode with front, 3/4, and profile views plus a
+  plane-facet toggle, insertable from the figure dialog.
+- [x] Kneeling pose and nine preset poses.
+- [ ] Lying pose and anatomy overlays (muscle volumes, cross-sections, lighting).
+- [ ] Hinge constraints and IK-safe handle motion.
 - [ ] Perspective matching against a panel horizon/vanishing points; the orbit
   camera and ground grid remain the current aids.
 - [ ] Additional staging presets.
 
-Acceptance: choose a preset, adjust torso/arm/knee joints, orbit the camera,
-place the figure, persist and reopen the project, and undo the insertion.
-Verified by scaffold/codec tests and 20 on-device tests. Screen-space handles
-and custom preset storage remain follow-ups.
+Acceptance: insert a mannequin, select it with the Select tool, drag joint
+handles, save/rename/delete a custom pose, insert a planar head in all views,
+persist and reopen the project, and undo each edit. Verified by scaffold,
+codec, model, controller, and 33 on-device tests. Lying pose, anatomy overlays,
+constraints, and perspective matching remain follow-ups.
 
 ### 0.7.0 — print and stability
 

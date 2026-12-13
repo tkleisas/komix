@@ -4,7 +4,8 @@ enum class ScaffoldKind {
     LOOMIS_HEAD,
     FACE_GRID,
     BODY_PROPORTIONS,
-    MANNEQUIN_3D
+    MANNEQUIN_3D,
+    PLANAR_HEAD
 }
 
 enum class LoomisView {
@@ -43,6 +44,12 @@ enum class MannequinBodyType {
     MASCULINE,
     FEMININE,
     CHILD
+}
+
+enum class PlanarHeadView {
+    FRONT,
+    THREE_QUARTER,
+    PROFILE
 }
 
 /** Parametric construction guide. The renderer derives all geometry from this. */
@@ -111,6 +118,11 @@ sealed interface ScaffoldSpec {
             const val DEFAULT_HEIGHT_HEAD_UNITS: Float = 8f
             const val MAX_JOINT_ADJUSTMENT: Float = 180f
         }
+    }
+
+    data class PlanarHead(val view: PlanarHeadView = PlanarHeadView.FRONT, val showPlanes: Boolean = true) :
+        ScaffoldSpec {
+        override val kind: ScaffoldKind = ScaffoldKind.PLANAR_HEAD
     }
 }
 

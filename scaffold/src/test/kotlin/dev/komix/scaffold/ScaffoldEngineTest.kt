@@ -5,6 +5,7 @@ import dev.komix.core.model.LoomisView
 import dev.komix.core.model.MannequinBodyType
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
+import dev.komix.core.model.PlanarHeadView
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.ScaffoldBlock
@@ -233,6 +234,49 @@ class ScaffoldEngineTest {
                 jointAdjustments = mapOf(MannequinJoint.TORSO_LEAN to 181f)
             )
         }
+    }
+
+    @Test
+    fun `planar head views expose plane facets`() {
+        val front = ScaffoldEngine.build(block(ScaffoldSpec.PlanarHead(PlanarHeadView.FRONT)))
+        val threeQuarter = ScaffoldEngine.build(
+            block(ScaffoldSpec.PlanarHead(PlanarHeadView.THREE_QUARTER))
+        )
+        val profile = ScaffoldEngine.build(block(ScaffoldSpec.PlanarHead(PlanarHeadView.PROFILE)))
+
+        assertTrue(front.primitives.size >= 10)
+        assertTrue(threeQuarter.primitives.size >= 10)
+        assertTrue(profile.primitives.size >= 6)
+        assertTrue(front != threeQuarter)
+        assertTrue(threeQuarter != profile)
+        assertTrue(front.primitives.any { it.role == GuideRole.SILHOUETTE })
+    }
+
+    @Test
+    fun `planar head can hide plane facets`() {
+        val withPlanes = ScaffoldEngine.build(block(ScaffoldSpec.PlanarHead()))
+        val withoutPlanes = ScaffoldEngine.build(
+            block(ScaffoldSpec.PlanarHead(showPlanes = false))
+        )
+
+        assertTrue(withPlanes.primitives.size > withoutPlanes.primitives.size)
+    }
+
+    @Test
+    fun `mannequin joint handles follow joint adjustments`() {
+        val base = MannequinScaffold.jointHandles(
+            ScaffoldSpec.Mannequin3D(pose = MannequinPose.STANDING)
+        )
+        val adjusted = MannequinScaffold.jointHandles(
+            ScaffoldSpec.Mannequin3D(
+                pose = MannequinPose.STANDING,
+                jointAdjustments = mapOf(MannequinJoint.ARM_SWING_L to 40f)
+            )
+        )
+
+        assertTrue(base.size >= 5)
+        assertTrue(base.map { it.joint }.distinct().size >= 5)
+        assertTrue(base != adjusted)
     }
 
     @Test

@@ -6,6 +6,24 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-13
+
+### Added
+
+- Screen-space mannequin joint handles for chest, wrists, elbows, and knees;
+  dragging a handle adjusts the mapped joint with one undoable edit.
+- Custom pose save, rename, and delete stored in project settings, included in
+  the codec, and undoable.
+- Asaro-style planar head scaffold with front, three-quarter, and profile views,
+  optional plane facets, and insertion from the figure dialog.
+- Scaffold handle-projection tests, custom-pose/controller tests, planar head
+  scaffold/codec tests, and a planar-head UI test (33 on-device tests total).
+
+### Notes
+
+- Lying pose, anatomy overlays, hinge/IK constraints, perspective matching,
+  and additional staging presets remain follow-ups.
+
 ## [1.3.1] - 2026-12-13
 
 ### Fixed

@@ -11,6 +11,7 @@ import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
+import dev.komix.core.model.CustomPose
 import dev.komix.core.model.FillBlendMode
 import dev.komix.core.model.FillShape
 import dev.komix.core.model.InkStroke
@@ -18,6 +19,7 @@ import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.LoomisView
+import dev.komix.core.model.MannequinBodyType
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.PageId
@@ -26,6 +28,7 @@ import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelBorder
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.PanelScene
+import dev.komix.core.model.PlanarHeadView
 import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectId
 import dev.komix.core.model.ProjectSettings
@@ -77,7 +80,8 @@ class ProjectCodecTest {
                     MannequinJoint.KNEE_BEND_R to -15f
                 )
             ),
-            fourthScaffold = ScaffoldSpec.BodyProportions(headUnits = 6)
+            fourthScaffold = ScaffoldSpec.BodyProportions(headUnits = 6),
+            fifthScaffold = ScaffoldSpec.PlanarHead(PlanarHeadView.THREE_QUARTER, showPlanes = false)
         )
 
         assertEquals(project, ProjectCodec.decode(ProjectCodec.encode(project)))
@@ -110,7 +114,8 @@ class ProjectCodecTest {
         firstScaffold: ScaffoldSpec = ScaffoldSpec.LoomisHead(),
         secondScaffold: ScaffoldSpec = ScaffoldSpec.LoomisHead(view = LoomisView.THREE_QUARTER),
         thirdScaffold: ScaffoldSpec = ScaffoldSpec.FaceGrid(),
-        fourthScaffold: ScaffoldSpec = ScaffoldSpec.BodyProportions()
+        fourthScaffold: ScaffoldSpec = ScaffoldSpec.BodyProportions(),
+        fifthScaffold: ScaffoldSpec = ScaffoldSpec.PlanarHead()
     ): ComicProject {
         val projectId = ProjectId("project")
         val pageId = PageId("page")
@@ -134,6 +139,11 @@ class ProjectCodecTest {
             position = 3,
             scaffold = fourthScaffold
         )
+        val fifthPanel = panel(
+            id = PanelId("panel-5"),
+            position = 4,
+            scaffold = fifthScaffold
+        )
         return ComicProject(
             id = projectId,
             title = "Codec fixture",
@@ -143,7 +153,7 @@ class ProjectCodecTest {
                     projectId = projectId,
                     position = 0,
                     spec = PageSpec.A4Portrait,
-                    panels = listOf(firstPanel, secondPanel, thirdPanel, fourthPanel),
+                    panels = listOf(firstPanel, secondPanel, thirdPanel, fourthPanel, fifthPanel),
                     pageLayers = pageLayers()
                 )
             ),
@@ -156,6 +166,16 @@ class ProjectCodecTest {
         paletteArgb = listOf(0xFF112233.toInt(), 0xFFAABBCC.toInt()),
         fontIds = listOf("lettering-main"),
         customPoseIds = listOf("hero"),
+        customPoses = listOf(
+            CustomPose(
+                id = "pose-hero",
+                name = "Hero landing",
+                pose = dev.komix.core.model.MannequinPose.CROUCH,
+                bodyType = MannequinBodyType.FEMININE,
+                heightHeadUnits = 7.5f,
+                jointAdjustments = mapOf(MannequinJoint.ARM_SWING_L to 25f)
+            )
+        ),
         cameraTour = CameraTour(
             keyframes = listOf(
                 CameraKeyframe(
