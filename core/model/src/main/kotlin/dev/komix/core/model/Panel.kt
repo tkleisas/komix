@@ -77,6 +77,14 @@ data class Panel(
         y = scene.view.originYpt + (pagePoint.y - frame.y) / scene.view.scale
     )
 
+    /** The scene-space rectangle currently visible through this panel frame. */
+    fun visibleSceneBounds(): RectPt = RectPt(
+        x = scene.view.originXpt,
+        y = scene.view.originYpt,
+        width = frame.width / scene.view.scale,
+        height = frame.height / scene.view.scale
+    )
+
     fun withLayerItems(layerId: LayerId, items: List<SceneItem>): Panel {
         val index = scene.layers.indexOfFirst { it.id == layerId }
         require(index >= 0) { "Unknown layer $layerId in panel $id" }

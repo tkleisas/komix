@@ -66,6 +66,7 @@ class GeometryTest {
         assertEquals(Point(10f, 20f), panel.sceneToPage(sceneOrigin))
         assertEquals(Point(20f, 40f), panel.sceneToPage(Point(10f, 16f)))
         assertEquals(sceneOrigin, panel.pageToScene(panel.sceneToPage(sceneOrigin)))
+        assertEquals(RectPt(5f, 6f, 100f, 75f), panel.visibleSceneBounds())
     }
 
     @Test

@@ -207,21 +207,26 @@ on-device UI tests.
 
 ### 0.3.0 — colour and halftone
 
-Target: 3–4 weeks.
+Target: delivered incrementally.
 
-- [ ] Colour and tone layers under ink with visibility, lock, opacity, and blend
-  mode.
-- [ ] Bucket fill from a rasterised ink mask; lasso fill and manual fill.
-- [ ] Flat colour palette, swatches, eyedropper, fill-gap controls.
-- [ ] Procedural halftone: dot screen, line screen, crosshatch, noise; angle,
-  frequency, dot size/gain, gradient tones.
-- [ ] Print-space pattern coordinates so dots stay consistent across panels.
-- [ ] Mask storage, cache, eviction, and export at 300 dpi (600 dpi option).
-- [ ] Colour/tone export parity across PNG, PDF, and video frames.
+- [x] Colour and tone layers under ink with opacity and blend-mode rendering.
+  Layer visibility/lock controls in a dedicated layer panel are a follow-up.
+- [x] Panel-scoped flat colour fills and procedural tone fills with one-step
+  undo; missing colour/tone layers are created atomically for old projects.
+- [x] Flat colour palette and swatches. Eyedropper and fill-gap controls are
+  follow-ups.
+- [x] Procedural halftone: dot, line, crosshatch, noise, and solid screens with
+  coverage, angle, frequency, dot gain, background, and gradient tone.
+- [x] Same compositor path for the editor, PNG, and PDF exports; guides remain
+  excluded from export.
+- [ ] Bucket/lasso raster masks and expand/feather controls.
+- [ ] Print-space tone coordinates, mask assets, 300/600 dpi raster export, and
+  tone caching. Tones currently follow scene coordinates and are vector-clipped.
+- [ ] Video frame parity (arrives with 0.5.0).
 
-Acceptance: flat-colour a page, add a halftone shadow, hide scaffolding, and
-export the page with line art still vector and tone rasterised at the chosen
-DPI.
+Acceptance: flat-colour a panel, add a halftone shadow, hide scaffolding, and
+export the page with line art above the fills. Verified by model, codec,
+controller, and 17 on-device UI/export tests.
 
 ### 0.4.0 — lettering
 

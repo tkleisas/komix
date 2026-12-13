@@ -37,6 +37,7 @@ data class ToneSpec(
     val kind: ToneKind = ToneKind.DOTS,
     val foregroundArgb: Int = 0xFF111111.toInt(),
     val backgroundArgb: Int? = null,
+    val coverage: Float = 0.5f,
     val frequencyLpi: Float = 60f,
     val angleDegrees: Float = 45f,
     val dotGain: Float = 0f,
@@ -51,6 +52,9 @@ data class ToneSpec(
             "Tone frequency must be positive"
         }
         require(angleDegrees.isFinite()) { "Tone angle must be finite" }
+        require(coverage.isFinite() && coverage in 0f..1f) {
+            "Tone coverage must be between 0 and 1"
+        }
         require(dotGain in -1f..1f) { "Tone dot gain must be between -1 and 1" }
         require(softness in 0f..1f) { "Tone softness must be between 0 and 1" }
         require(minDotRatio in 0f..1f && maxDotRatio in 0f..1f) {

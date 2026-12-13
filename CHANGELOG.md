@@ -6,6 +6,30 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+
+### Added
+
+- Colour and tone layers under ink, with opacity and multiply/screen blend
+  rendering.
+- Fill dialog with a flat-colour swatch palette and panel-scoped fills.
+- Procedural halftone: dots, lines, crosshatch, noise, and solid screens, with
+  coverage, frequency, angle, dot-gain, background, and gradient controls.
+- Atomic creation of missing colour/tone layers for projects created before
+  0.3, keeping each fill a single undo step.
+- Persistence and codec round-trip for colour fills, polygon fill shapes, tone
+  settings, and gradients.
+- Guides now render as an editing overlay above fills and ink while remaining
+  excluded from export.
+- Model, codec, controller, UI, and export-render tests (17 on-device tests total).
+
+### Notes
+
+- Bucket/lasso raster masks, eyedropper, fill expand/feather, layer-panel
+  controls, and 300/600 dpi mask assets remain follow-ups.
+- Tone patterns are currently scene-space and vector-clipped; print-space
+  pattern locking and tone caching are planned before 1.0.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

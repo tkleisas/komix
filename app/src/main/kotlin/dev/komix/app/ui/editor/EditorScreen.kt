@@ -53,6 +53,7 @@ fun EditorScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var showMannequin by remember { mutableStateOf(false) }
+    var showFill by remember { mutableStateOf(false) }
     val pngDoneMessage = stringResource(R.string.export_png_done)
     val pdfDoneMessage = stringResource(R.string.export_pdf_done)
     val exportFailedMessage = stringResource(R.string.export_failed)
@@ -148,7 +149,8 @@ fun EditorScreen(
                 collapsed = settings.paletteCollapsed,
                 onPlacement = onPalettePlacement,
                 onCollapsedChange = onPaletteCollapsed,
-                onOpenMannequin = { showMannequin = true }
+                onOpenMannequin = { showMannequin = true },
+                onOpenFill = { showFill = true }
             )
         }
     }
@@ -157,6 +159,14 @@ fun EditorScreen(
         MannequinDialog(
             onAdd = { spec -> editor.panels.addGuide(spec) },
             onDismiss = { showMannequin = false }
+        )
+    }
+
+    if (showFill) {
+        FillDialog(
+            onFillColor = editor.panels::fillPanel,
+            onApplyTone = editor.panels::tonePanel,
+            onDismiss = { showFill = false }
         )
     }
 }

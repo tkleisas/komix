@@ -2,6 +2,7 @@ package dev.komix.app.editor
 
 import dev.komix.app.data.SampleDocument
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
@@ -10,6 +11,8 @@ import dev.komix.core.model.PageSpec
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.StrokePayload
+import dev.komix.core.model.ToneFill
+import dev.komix.core.model.ToneSpec
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -185,6 +188,59 @@ class EditorStateHolderTest {
         ).items.size
         assertEquals(guidesBefore + 1, guidesAfter)
         assertTrue(editor.canUndo)
+    }
+
+    @Test
+    fun `flat fill lands on the colour layer below ink and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val panelId = editor.activePanelId
+        val colour = 0xFF3366CC.toInt()
+
+        editor.panels.fillPanel(colour)
+
+        val panel = requireNotNull(editor.page.panel(panelId))
+        val colourLayer = requireNotNull(panel.scene.layerOfKind(LayerKind.COLOUR))
+        val inkLayer = requireNotNull(panel.scene.layerOfKind(LayerKind.INK))
+        val fill = colourLayer.items.filterIsInstance<ColorFill>().single()
+        assertEquals(colour, fill.colorArgb)
+        assertEquals(panel.visibleSceneBounds(), fill.bounds)
+        assertTrue(colourLayer.z < inkLayer.z)
+        assertTrue(editor.canUndo)
+
+        editor.undo()
+        assertTrue(
+            requireNotNull(editor.page.panel(panelId)).scene
+                .layerOfKind(LayerKind.COLOUR)!!
+                .items
+                .isEmpty()
+        )
+    }
+
+    @Test
+    fun `legacy panel gains colour and tone layers in one undoable fill`() {
+        val page = SampleDocument.create()
+        val source = page.panels.first()
+        val legacyLayers = source.scene.layers.filterNot {
+            it.kind == LayerKind.COLOUR || it.kind == LayerKind.TONE
+        }
+        val legacyPage = page.mapPanel(source.id) {
+            it.copy(scene = it.scene.copy(layers = legacyLayers))
+        }
+        val editor = EditorStateHolder(legacyPage)
+
+        editor.panels.tonePanel(ToneSpec(kind = dev.komix.core.model.ToneKind.LINES, coverage = 0.4f))
+
+        val panel = requireNotNull(editor.activePanel)
+        val toneLayer = requireNotNull(panel.scene.layerOfKind(LayerKind.TONE))
+        val inkLayer = requireNotNull(panel.scene.layerOfKind(LayerKind.INK))
+        assertTrue(toneLayer.z < inkLayer.z)
+        assertEquals(1, toneLayer.items.filterIsInstance<ToneFill>().size)
+        assertTrue(panel.scene.layerOfKind(LayerKind.COLOUR) != null)
+
+        editor.undo()
+        val restored = requireNotNull(editor.activePanel)
+        assertTrue(restored.scene.layerOfKind(LayerKind.COLOUR) == null)
+        assertTrue(restored.scene.layerOfKind(LayerKind.TONE) == null)
     }
 
     @Test

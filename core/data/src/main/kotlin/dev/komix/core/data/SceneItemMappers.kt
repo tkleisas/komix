@@ -1,6 +1,7 @@
 package dev.komix.core.data
 
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.ColorFill
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LoomisView
@@ -14,6 +15,7 @@ import dev.komix.core.model.ScaffoldStyle
 import dev.komix.core.model.ScaffoldTransform
 import dev.komix.core.model.SceneItem
 import dev.komix.core.model.StrokePayload
+import dev.komix.core.model.ToneFill
 import java.time.Instant
 import java.util.Base64
 
@@ -37,6 +39,10 @@ internal fun SceneItem.toDto(): ItemDto = when (this) {
         bounds = bounds.toDto(),
         scaffold = scaffoldDto()
     )
+
+    is ColorFill -> colorFillDto()
+
+    is ToneFill -> toneFillDto()
 }
 
 internal fun ItemDto.toDomain(): SceneItem = when (type) {
@@ -74,12 +80,16 @@ internal fun ItemDto.toDomain(): SceneItem = when (type) {
         )
     }
 
+    "colorFill" -> colorFillItem()
+
+    "toneFill" -> toneFillItem()
+
     else -> throw IllegalArgumentException("Unknown item type: $type")
 }
 
-private fun RectPt.toDto(): RectDto = RectDto(x, y, width, height)
+internal fun RectPt.toDto(): RectDto = RectDto(x, y, width, height)
 
-private fun RectDto.toDomain(): RectPt = RectPt(x, y, width, height)
+internal fun RectDto.toDomain(): RectPt = RectPt(x, y, width, height)
 
 private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec) {
     is ScaffoldSpec.LoomisHead -> ScaffoldDto(

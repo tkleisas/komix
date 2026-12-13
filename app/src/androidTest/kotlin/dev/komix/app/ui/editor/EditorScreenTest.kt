@@ -12,6 +12,7 @@ import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.settings.AppSettings
 import dev.komix.app.ui.theme.KomixTheme
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
@@ -190,6 +191,56 @@ class EditorScreenTest {
                         it.spec is dev.komix.core.model.ScaffoldSpec.Mannequin3D
                 }
             )
+        }
+    }
+
+    @Test
+    fun fillFromThePaletteAddsColourUnderTheInkLayer() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performClick()
+        compose.onNodeWithTag(EditorTestTags.FILL_APPLY).performClick()
+        compose.runOnIdle {
+            val panel = requireNotNull(editor.activePanel)
+            val colour = panel.scene.layerOfKind(LayerKind.COLOUR)
+            val ink = panel.scene.layerOfKind(LayerKind.INK)
+            assertTrue(colour?.items?.any { it is ColorFill } == true)
+            assertTrue(colour!!.z < ink!!.z)
+        }
+    }
+
+    @Test
+    fun toneFromThePaletteAddsAProceduralFill() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performClick()
+        compose.onNodeWithTag(EditorTestTags.TONE_APPLY).performClick()
+        compose.runOnIdle {
+            val panel = requireNotNull(editor.activePanel)
+            val tone = panel.scene.layerOfKind(LayerKind.TONE)
+            val ink = panel.scene.layerOfKind(LayerKind.INK)
+            assertTrue(tone?.items?.any { it is dev.komix.core.model.ToneFill } == true)
+            assertTrue(tone!!.z < ink!!.z)
         }
     }
 

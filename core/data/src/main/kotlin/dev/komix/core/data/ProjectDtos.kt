@@ -94,7 +94,46 @@ internal data class ItemDto(
     val brush: BrushDto? = null,
     val createdAtEpochMs: Long? = null,
     val inputBase64: String? = null,
-    val scaffold: ScaffoldDto? = null
+    val scaffold: ScaffoldDto? = null,
+    val fillShape: FillShapeDto? = null,
+    val colorFill: ColorFillDto? = null,
+    val toneFill: ToneFillDto? = null
+)
+
+@Serializable
+internal data class FillShapeDto(val type: String, val points: List<PointDto> = emptyList())
+
+@Serializable
+internal data class PointDto(val x: Float, val y: Float)
+
+@Serializable
+internal data class ColorFillDto(val colorArgb: Int, val opacity: Float = 1f, val blendMode: String = "NORMAL")
+
+@Serializable
+internal data class ToneFillDto(val tone: ToneSpecDto, val opacity: Float = 1f, val blendMode: String = "NORMAL")
+
+@Serializable
+internal data class ToneSpecDto(
+    val kind: String = "DOTS",
+    val foregroundArgb: Int = 0xFF111111.toInt(),
+    val backgroundArgb: Int? = null,
+    val coverage: Float = 0.5f,
+    val frequencyLpi: Float = 60f,
+    val angleDegrees: Float = 45f,
+    val dotGain: Float = 0f,
+    val softness: Float = 0f,
+    val minDotRatio: Float = 0.02f,
+    val maxDotRatio: Float = 0.98f,
+    val channel: String = "KEY",
+    val gradient: ToneGradientDto? = null
+)
+
+@Serializable
+internal data class ToneGradientDto(
+    val start: Float,
+    val end: Float,
+    val angleDegrees: Float,
+    val radial: Boolean = false
 )
 
 @Serializable

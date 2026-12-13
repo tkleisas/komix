@@ -2,7 +2,9 @@ package dev.komix.app.editor
 
 import dev.komix.core.model.AddPanel
 import dev.komix.core.model.AddSceneItem
+import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
+import dev.komix.core.model.CompositeEdit
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
@@ -19,6 +21,8 @@ import dev.komix.core.model.ScaffoldStyle
 import dev.komix.core.model.ScaffoldTransform
 import dev.komix.core.model.SceneItem
 import dev.komix.core.model.SceneLayer
+import dev.komix.core.model.ToneFill
+import dev.komix.core.model.ToneSpec
 import dev.komix.core.model.UpdatePanel
 
 /** Page-layout mutations: panels, cloning, and construction guide placement. */
@@ -33,6 +37,7 @@ class PanelCompositionController(
     private var nextPanelId = PANEL_ID_START
     private var nextCloneId = 0
     private var nextGuideId = 0
+    private var nextFillId = 0
 
     fun addPanel() {
         val currentPage = page()
@@ -50,23 +55,7 @@ class PanelCompositionController(
             frame = frame,
             z = currentPage.panels.maxOf { it.z } + 1,
             readingOrder = currentPage.panels.maxOf { it.readingOrder } + 1,
-            scene = PanelScene(
-                layers = listOf(
-                    SceneLayer(
-                        id = LayerId("guides-$suffix"),
-                        name = "Construction",
-                        kind = LayerKind.GUIDES,
-                        z = 0,
-                        exportable = false
-                    ),
-                    SceneLayer(
-                        id = LayerId("ink-$suffix"),
-                        name = "Ink",
-                        kind = LayerKind.INK,
-                        z = 1
-                    )
-                )
-            )
+            scene = PanelScene(layers = defaultLayers(suffix))
         )
         commit(AddPanel(currentPage.id, panel))
         setActivePanel(id)
@@ -137,7 +126,7 @@ class PanelCompositionController(
         }
         val width = CANONICAL_WIDTH_PT * GUIDE_SCALE
         val guide = ScaffoldBlock(
-            id = ItemId("guide-${nextGuideId++}"),
+            id = nextUniqueId("guide", layer) { nextGuideId++ },
             z = (layer.items.maxOfOrNull { it.z } ?: -1) + 1,
             bounds = RectPt(
                 x = panel.frame.width / 2f - width / 2f,
@@ -157,11 +146,117 @@ class PanelCompositionController(
         showGuides()
     }
 
+    fun fillPanel(colorArgb: Int) {
+        val panel = activePanel() ?: return
+        val prepared = panel.withFillLayers()
+        val layer = requireNotNull(prepared.scene.layerOfKind(LayerKind.COLOUR)) {
+            "Panel ${panel.id} has no colour layer"
+        }
+        val fill = ColorFill(
+            id = nextUniqueId("fill", layer) { nextFillId++ },
+            z = nextItemZ(layer),
+            bounds = prepared.visibleSceneBounds(),
+            colorArgb = colorArgb
+        )
+        insertFill(panel, prepared, layer, fill)
+    }
+
+    fun tonePanel(tone: ToneSpec) {
+        val panel = activePanel() ?: return
+        val prepared = panel.withFillLayers()
+        val layer = requireNotNull(prepared.scene.layerOfKind(LayerKind.TONE)) {
+            "Panel ${panel.id} has no tone layer"
+        }
+        val fill = ToneFill(
+            id = nextUniqueId("tone", layer) { nextFillId++ },
+            z = nextItemZ(layer),
+            bounds = prepared.visibleSceneBounds(),
+            tone = tone
+        )
+        insertFill(panel, prepared, layer, fill)
+    }
+
+    private fun insertFill(panel: Panel, prepared: Panel, layer: SceneLayer, item: SceneItem) {
+        val edits = mutableListOf<PageEdit>()
+        if (prepared != panel) edits += UpdatePanel(page().id, panel, prepared)
+        edits += AddSceneItem(page().id, prepared.id, layer.id, item)
+        commit(if (edits.size == 1) edits.single() else CompositeEdit(page().id, edits))
+    }
+
+    private fun nextItemZ(layer: SceneLayer): Int = (layer.items.maxOfOrNull { it.z } ?: -1) + 1
+
+    private inline fun nextUniqueId(prefix: String, layer: SceneLayer, next: () -> Int): ItemId {
+        var candidate: ItemId
+        do {
+            candidate = ItemId("$prefix-${next()}")
+        } while (layer.items.any { it.id == candidate })
+        return candidate
+    }
+
+    private fun defaultLayers(suffix: String): List<SceneLayer> = listOf(
+        SceneLayer(
+            id = LayerId("guides-$suffix"),
+            name = "Construction",
+            kind = LayerKind.GUIDES,
+            z = 0,
+            exportable = false
+        ),
+        SceneLayer(
+            id = LayerId("colour-$suffix"),
+            name = "Colour",
+            kind = LayerKind.COLOUR,
+            z = 1
+        ),
+        SceneLayer(
+            id = LayerId("tone-$suffix"),
+            name = "Tone",
+            kind = LayerKind.TONE,
+            z = 2
+        ),
+        SceneLayer(
+            id = LayerId("ink-$suffix"),
+            name = "Ink",
+            kind = LayerKind.INK,
+            z = 3
+        )
+    )
+
+    private fun Panel.withFillLayers(): Panel {
+        if (scene.layerOfKind(LayerKind.COLOUR) != null && scene.layerOfKind(LayerKind.TONE) != null) {
+            return this
+        }
+        val colour = scene.layerOfKind(LayerKind.COLOUR) ?: SceneLayer(
+            id = LayerId("colour-${id.value}-auto"),
+            name = "Colour",
+            kind = LayerKind.COLOUR,
+            z = 0
+        )
+        val tone = scene.layerOfKind(LayerKind.TONE) ?: SceneLayer(
+            id = LayerId("tone-${id.value}-auto"),
+            name = "Tone",
+            kind = LayerKind.TONE,
+            z = 0
+        )
+        val construction = scene.layers
+            .filter { it.kind == LayerKind.GUIDES || it.kind == LayerKind.SKETCH }
+            .sortedBy { it.z }
+        val above = scene.layers
+            .filterNot { it.kind == LayerKind.GUIDES || it.kind == LayerKind.SKETCH }
+            .filterNot { it.kind == LayerKind.COLOUR || it.kind == LayerKind.TONE }
+            .sortedBy { it.z }
+        val ordered = (construction + colour + tone + above).mapIndexed { index, layer ->
+            layer.copy(z = index)
+        }
+        return copy(scene = scene.copy(layers = ordered))
+    }
+
     private fun cloneItem(item: SceneItem, cloneId: Int): SceneItem {
         val copyId = ItemId("${item.id.value}-copy-$cloneId")
         return when (item) {
             is InkStroke -> item.copy(id = copyId)
             is ScaffoldBlock -> item.copy(id = copyId)
+            is ColorFill -> item.copy(id = copyId)
+            is ToneFill -> item.copy(id = copyId)
         }
     }
 

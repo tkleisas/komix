@@ -3,6 +3,7 @@ package dev.komix.app.ui.editor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
@@ -59,6 +61,7 @@ fun FloatingToolPalette(
     onPlacement: (Float, Float) -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
     onOpenMannequin: () -> Unit,
+    onOpenFill: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -103,6 +106,7 @@ fun FloatingToolPalette(
                     editor = editor,
                     onCollapse = { onCollapsedChange(true) },
                     onOpenMannequin = onOpenMannequin,
+                    onOpenFill = onOpenFill,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
                             val baseX = paletteX * availableX
@@ -167,6 +171,7 @@ private fun ExpandedPalette(
     editor: EditorStateHolder,
     onCollapse: () -> Unit,
     onOpenMannequin: () -> Unit,
+    onOpenFill: () -> Unit,
     dragModifier: Modifier
 ) {
     Column(
@@ -203,7 +208,10 @@ private fun ExpandedPalette(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             FilterChip(
                 selected = editor.selectedTool == EditorTool.PEN,
                 onClick = { editor.selectTool(EditorTool.PEN) },
@@ -222,6 +230,12 @@ private fun ExpandedPalette(
                 label = { Text(stringResource(R.string.lasso_tool)) },
                 modifier = Modifier.testTag(EditorTestTags.LASSO_TOOL)
             )
+            TextButton(
+                onClick = onOpenFill,
+                modifier = Modifier.testTag(EditorTestTags.FILL_TOOL)
+            ) {
+                Text(stringResource(R.string.fill_tool))
+            }
             TextButton(
                 onClick = onOpenMannequin,
                 modifier = Modifier.testTag(EditorTestTags.MANNEQUIN_TOOL)

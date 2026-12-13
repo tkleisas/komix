@@ -3,12 +3,14 @@ package dev.komix.render
 import android.graphics.Canvas
 import android.graphics.Matrix
 import androidx.ink.rendering.android.canvas.CanvasStrokeRenderer
+import dev.komix.core.model.ColorFill
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.PanelScene
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.SceneItem
 import dev.komix.core.model.SceneLayer
+import dev.komix.core.model.ToneFill
 import dev.komix.scaffold.ScaffoldEngine
 import kotlin.math.roundToInt
 
@@ -18,9 +20,11 @@ object ScenePainter {
 
     fun drawLayers(canvas: Canvas, scene: PanelScene, inkScale: Float, showGuides: Boolean, inkAlpha: Float = 1f) {
         val inkRenderer = CanvasStrokeRenderer.create()
-        scene.layers.sortedBy { it.z }.forEach { layer ->
-            drawLayer(canvas, layer, inkScale, showGuides, inkAlpha, inkRenderer)
-        }
+        scene.layers
+            .sortedWith(compareBy({ if (showGuides && it.kind == LayerKind.GUIDES) 1 else 0 }, { it.z }))
+            .forEach { layer ->
+                drawLayer(canvas, layer, inkScale, showGuides, inkAlpha, inkRenderer)
+            }
     }
 
     private fun drawLayer(
@@ -64,6 +68,10 @@ object ScenePainter {
                 inkRenderer.draw(canvas, stroke, matrix)
                 canvas.restore()
             }
+
+            is ColorFill -> FillPainter.drawColor(canvas, item)
+
+            is ToneFill -> FillPainter.drawTone(canvas, item)
         }
     }
 }

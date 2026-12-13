@@ -102,12 +102,6 @@ object SampleDocument {
             exportable = false,
             items = listOf(scaffold)
         )
-        val ink = SceneLayer(
-            id = LayerId("ink-$suffix"),
-            name = "Ink",
-            kind = LayerKind.INK,
-            z = 1
-        )
         return Panel(
             id = id,
             frame = frame,
@@ -117,8 +111,29 @@ object SampleDocument {
             scene = PanelScene(
                 background = SceneBackground.White,
                 view = SceneView(),
-                layers = listOf(guides, ink)
+                layers = listOf(guides) + fillAndInkLayers(suffix)
             )
         )
     }
+
+    private fun fillAndInkLayers(suffix: String): List<SceneLayer> = listOf(
+        SceneLayer(
+            id = LayerId("colour-$suffix"),
+            name = "Colour",
+            kind = LayerKind.COLOUR,
+            z = 1
+        ),
+        SceneLayer(
+            id = LayerId("tone-$suffix"),
+            name = "Tone",
+            kind = LayerKind.TONE,
+            z = 2
+        ),
+        SceneLayer(
+            id = LayerId("ink-$suffix"),
+            name = "Ink",
+            kind = LayerKind.INK,
+            z = 3
+        )
+    )
 }

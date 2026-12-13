@@ -243,11 +243,12 @@ Recommended repository settings:
 
 ## Current status
 
-The `v0.2.0` release adds the preset-driven 3D mannequin, body types, orbit
-camera, ground grid, trace mode, and mannequin persistence on top of the 0.1.x
-drawing, panel, archive, and backup foundation. It was published by the tag
-workflow and installed on the test phone. Direct joint posing and the remaining
-figure templates are planned for 0.6.0; colour/halftone starts 0.3.0.
+The `v0.3.0` release adds flat colour fills and procedural halftone/tone fills
+under ink, a swatch-based fill dialog, colour/tone persistence, and guide
+overlays. It builds on the 0.1.x drawing/panel/archive foundation and the 0.2.0
+3D mannequin. It was published by the tag workflow and installed on the test
+phone. Bucket/lasso masks, print-space tone patterns, and a full layer panel are
+follow-ups; lettering starts 0.4.0.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

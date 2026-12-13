@@ -1,8 +1,11 @@
 package dev.komix.core.data
 
 import dev.komix.core.model.BrushSpec
+import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
+import dev.komix.core.model.FillBlendMode
+import dev.komix.core.model.FillShape
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
@@ -15,6 +18,7 @@ import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelBorder
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.PanelScene
+import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectId
 import dev.komix.core.model.ProjectSettings
 import dev.komix.core.model.RectPt
@@ -25,6 +29,10 @@ import dev.komix.core.model.SceneBackground
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
 import dev.komix.core.model.StrokePayload
+import dev.komix.core.model.ToneFill
+import dev.komix.core.model.ToneGradient
+import dev.komix.core.model.ToneKind
+import dev.komix.core.model.ToneSpec
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -160,11 +168,13 @@ class ProjectCodecTest {
             exportable = false,
             items = listOf(scaffoldBlock)
         )
+        val colour = colourLayer(id)
+        val tone = toneLayer(id)
         val ink = SceneLayer(
             id = LayerId("ink-${id.value}"),
             name = "Ink",
             kind = LayerKind.INK,
-            z = 1,
+            z = 3,
             items = listOf(stroke)
         )
         return Panel(
@@ -176,8 +186,55 @@ class ProjectCodecTest {
             scene = PanelScene(
                 background = SceneBackground.White,
                 view = SceneView(originXpt = 2f, originYpt = 3f, scale = 1.25f),
-                layers = listOf(guides, ink)
+                layers = listOf(guides, colour, tone, ink)
             )
         )
     }
+
+    private fun colourLayer(id: PanelId): SceneLayer = SceneLayer(
+        id = LayerId("colour-${id.value}"),
+        name = "Colour",
+        kind = LayerKind.COLOUR,
+        z = 1,
+        items = listOf(
+            ColorFill(
+                id = ItemId("fill-${id.value}"),
+                z = 0,
+                bounds = RectPt(15f, 15f, 170f, 60f),
+                colorArgb = 0xFFDDAACC.toInt(),
+                opacity = 0.85f,
+                blendMode = FillBlendMode.MULTIPLY
+            )
+        )
+    )
+
+    private fun toneLayer(id: PanelId): SceneLayer = SceneLayer(
+        id = LayerId("tone-${id.value}"),
+        name = "Tone",
+        kind = LayerKind.TONE,
+        z = 2,
+        items = listOf(
+            ToneFill(
+                id = ItemId("tone-${id.value}"),
+                z = 0,
+                bounds = RectPt(20f, 20f, 120f, 50f),
+                shape = FillShape.Polygon(
+                    listOf(
+                        Point(20f, 20f),
+                        Point(140f, 25f),
+                        Point(80f, 70f)
+                    )
+                ),
+                tone = ToneSpec(
+                    kind = ToneKind.LINES,
+                    coverage = 0.35f,
+                    angleDegrees = 15f,
+                    backgroundArgb = 0xFFFFFFFF.toInt(),
+                    gradient = ToneGradient(0.1f, 0.9f, 30f)
+                ),
+                opacity = 0.7f,
+                blendMode = FillBlendMode.SCREEN
+            )
+        )
+    )
 }
