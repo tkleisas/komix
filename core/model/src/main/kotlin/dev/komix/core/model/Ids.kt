@@ -9,6 +9,20 @@ value class ProjectId(val value: String) {
 }
 
 @JvmInline
+value class BookId(val value: String) {
+    init {
+        require(value.isNotBlank()) { "Book id must not be blank" }
+    }
+}
+
+@JvmInline
+value class StoryId(val value: String) {
+    init {
+        require(value.isNotBlank()) { "Story id must not be blank" }
+    }
+}
+
+@JvmInline
 value class PageId(val value: String) {
     init {
         require(value.isNotBlank()) { "Page id must not be blank" }

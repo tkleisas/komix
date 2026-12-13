@@ -58,7 +58,7 @@ object ProjectArchive {
         }
         return ProjectCodec.decode(
             requireNotNull(entries.projectJson) { "Archive has no project" }
-        )
+        ).normalized()
     }
 
     private fun readEntries(bytes: ByteArray): ArchiveEntries {

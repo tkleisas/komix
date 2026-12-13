@@ -61,6 +61,10 @@ object EditorTestTags {
     const val ORIENTATION_AUTO = "orientation-auto"
     const val ORIENTATION_PORTRAIT = "orientation-portrait"
     const val ORIENTATION_LANDSCAPE = "orientation-landscape"
+    const val PAPER_NONE = "paper-none"
+    const val PAPER_GRAIN = "paper-grain"
+    const val PAPER_FIBER = "paper-fiber"
+    const val PAPER_CANVAS = "paper-canvas"
 
     fun panelChip(panelId: String): String = "panel-chip-$panelId"
 

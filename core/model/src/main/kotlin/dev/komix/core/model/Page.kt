@@ -1,7 +1,29 @@
 package dev.komix.core.model
 
+enum class PaperTexture {
+    NONE,
+    GRAIN,
+    FIBER,
+    CANVAS
+}
+
 sealed interface PageBackground {
-    data class Paper(val colorArgb: Int = 0xFFFFFFFF.toInt()) : PageBackground
+    data class Paper(
+        val colorArgb: Int = 0xFFFFFFFF.toInt(),
+        val texture: PaperTexture = PaperTexture.NONE,
+        val grainStrength: Float = 0f
+    ) : PageBackground {
+        init {
+            require(grainStrength.isFinite() && grainStrength in 0f..MAX_GRAIN) {
+                "Paper grain strength must be between 0 and $MAX_GRAIN"
+            }
+        }
+
+        companion object {
+            const val MAX_GRAIN: Float = 0.5f
+        }
+    }
+
     data object Transparent : PageBackground
 }
 

@@ -13,7 +13,7 @@ object ProjectFileStore {
     fun load(context: Context, fileName: String = FILE_NAME): ComicProject? {
         val file = File(context.filesDir, fileName)
         if (!file.exists()) return null
-        return runCatching { ProjectCodec.decode(file.readText()) }.getOrElse {
+        return runCatching { ProjectCodec.decode(file.readText()).normalized() }.getOrElse {
             val corrupt = File(context.filesDir, "$fileName.corrupt-${System.currentTimeMillis()}")
             runCatching { file.copyTo(corrupt, overwrite = true) }
             null

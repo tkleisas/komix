@@ -31,6 +31,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.core.model.ToneKind
@@ -215,6 +217,7 @@ private fun ColorSwatches(selected: Int, onSelected: (Int) -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         FILL_SWATCHES.forEachIndexed { index, colorArgb ->
+            val description = stringResource(R.string.fill_swatch, index + 1)
             val borderColor = if (colorArgb == selected) {
                 MaterialTheme.colorScheme.primary
             } else {
@@ -226,6 +229,7 @@ private fun ColorSwatches(selected: Int, onSelected: (Int) -> Unit) {
                     .clip(CircleShape)
                     .background(Color(colorArgb))
                     .border(SWATCH_BORDER_DP.dp, borderColor, CircleShape)
+                    .semantics(mergeDescendants = true) { contentDescription = description }
                     .clickable { onSelected(colorArgb) }
                     .testTag("${EditorTestTags.FILL_SWATCH}-$index")
             )

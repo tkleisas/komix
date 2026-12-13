@@ -43,7 +43,8 @@ data class ComicProject(
     val id: ProjectId,
     val title: String,
     val pages: List<ComicPage>,
-    val settings: ProjectSettings = ProjectSettings()
+    val settings: ProjectSettings = ProjectSettings(),
+    val books: List<Book> = emptyList()
 ) {
     init {
         require(title.isNotBlank()) { "Project title must not be blank" }
@@ -53,7 +54,56 @@ data class ComicProject(
         require(pages.map { it.position }.toSet().size == pages.size) {
             "Page positions must be unique within a project"
         }
+        require(books.map { it.id }.toSet().size == books.size) {
+            "Book ids must be unique within a project"
+        }
+        val pageIds = pages.map { it.id }.toSet()
+        books.forEach { book ->
+            book.coverPageId?.let { cover ->
+                require(cover in pageIds) { "Book ${book.id} cover page $cover does not exist" }
+            }
+            book.stories.forEach { story ->
+                story.pageIds.forEach { pageId ->
+                    require(pageId in pageIds) {
+                        "Story ${story.id} references unknown page $pageId"
+                    }
+                }
+            }
+        }
+        val storyIds = books.flatMap { it.stories }.map { it.id }
+        require(storyIds.toSet().size == storyIds.size) {
+            "Story ids must be unique within a project"
+        }
+        val assigned = books.flatMap { it.stories }.flatMap { it.pageIds }
+        require(assigned.toSet().size == assigned.size) {
+            "A page can belong to at most one story"
+        }
     }
+
+    /** The structural default used by projects created before books/stories. */
+    fun structuredBooks(): List<Book> = books.ifEmpty {
+        listOf(
+            Book(
+                id = BookId("book-1"),
+                title = title,
+                stories = listOf(
+                    Story(
+                        id = StoryId("story-1"),
+                        title = title,
+                        pageIds = pages.map { it.id }
+                    )
+                )
+            )
+        )
+    }
+
+    fun normalized(): ComicProject = if (books.isEmpty()) copy(books = structuredBooks()) else this
+
+    fun storyForPage(pageId: PageId): Story? =
+        structuredBooks().flatMap { it.stories }.firstOrNull { pageId in it.pageIds }
+
+    fun bookForPage(pageId: PageId): Book? =
+        structuredBooks().firstOrNull { book -> book.stories.any { pageId in it.pageIds } }
 
     fun page(pageId: PageId): ComicPage? = pages.firstOrNull { it.id == pageId }
 

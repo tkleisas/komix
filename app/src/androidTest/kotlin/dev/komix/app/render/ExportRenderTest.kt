@@ -17,6 +17,7 @@ import dev.komix.core.model.PageSpec
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.PanelScene
+import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.ProjectId
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.SceneLayer
@@ -127,6 +128,27 @@ class ExportRenderTest {
             }
         }
         assertTrue(darkPixels > 0)
+    }
+
+    @Test
+    fun paperTextureChangesExportPixels() {
+        val plain = SampleDocument.create()
+        val textured = plain.copy(
+            background = PageBackground.Paper(
+                colorArgb = 0xFFF7F4EE.toInt(),
+                texture = PaperTexture.CANVAS,
+                grainStrength = 0.35f
+            )
+        )
+        val plainBitmap = render(plain)
+        val texturedBitmap = render(textured)
+        var differences = 0
+        for (x in 5 until 30) {
+            for (y in 5 until 30) {
+                if (plainBitmap.getPixel(x, y) != texturedBitmap.getPixel(x, y)) differences++
+            }
+        }
+        assertTrue(differences > 0)
     }
 
     @Test

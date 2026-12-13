@@ -1,5 +1,7 @@
 package dev.komix.core.data
 
+import dev.komix.core.model.Book
+import dev.komix.core.model.BookId
 import dev.komix.core.model.CameraEasing
 import dev.komix.core.model.CameraKeyframe
 import dev.komix.core.model.CameraTour
@@ -8,23 +10,28 @@ import dev.komix.core.model.CustomPose
 import dev.komix.core.model.MannequinBodyType
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
+import dev.komix.core.model.PageId
 import dev.komix.core.model.PageSpec
 import dev.komix.core.model.ProjectId
 import dev.komix.core.model.ProjectSettings
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.Story
+import dev.komix.core.model.StoryId
 
 internal fun ComicProject.toDto(): ProjectDto = ProjectDto(
     id = id.value,
     title = title,
     settings = settings.toDto(),
-    pages = pages.map { it.toDto() }
+    pages = pages.map { it.toDto() },
+    books = books.map { it.toDto() }
 )
 
 internal fun ProjectDto.toDomain(): ComicProject = ComicProject(
     id = ProjectId(id),
     title = title,
     pages = pages.map { it.toDomain() },
-    settings = settings.toDomain()
+    settings = settings.toDomain(),
+    books = books.map { it.toDomain() }
 )
 
 private fun ProjectSettings.toDto(): ProjectSettingsDto = ProjectSettingsDto(
@@ -101,4 +108,30 @@ private fun CustomPoseDto.toDomain(): CustomPose = CustomPose(
     jointAdjustments = jointAdjustments.associate {
         enumValue<MannequinJoint>(it.joint, "custom pose joint") to it.degrees
     }
+)
+
+private fun Book.toDto(): BookDto = BookDto(
+    id = id.value,
+    title = title,
+    coverPageId = coverPageId?.value,
+    stories = stories.map { it.toDto() }
+)
+
+private fun BookDto.toDomain(): Book = Book(
+    id = BookId(id),
+    title = title,
+    coverPageId = coverPageId?.let(::PageId),
+    stories = stories.map { it.toDomain() }
+)
+
+private fun Story.toDto(): StoryDto = StoryDto(
+    id = id.value,
+    title = title,
+    pageIds = pageIds.map { it.value }
+)
+
+private fun StoryDto.toDomain(): Story = Story(
+    id = StoryId(id),
+    title = title,
+    pageIds = pageIds.map(::PageId)
 )

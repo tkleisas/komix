@@ -243,14 +243,14 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.4.0` release adds screen-space mannequin joint handles, custom pose
-save/rename/delete, and Asaro-style planar head scaffolding with front,
-three-quarter, and profile views. It was published by the tag workflow and
-installed on the test phone as an in-place upgrade from 1.3.1. Lying pose,
-anatomy overlays, IK constraints, perspective matching, drag-on-canvas tour
-shots, safe-area guides, 1440p/60 fps, sharing, rich text, bundled fonts, paper
-textures, device matrix, Greek UI, accessibility, and performance benchmarks
-remain tracked in PLAN.md.
+The `v1.5.0` release adds publication structure (Book/issue → Story → Page →
+Panel → Scene with optional cover pages), paper grain/fibre/canvas textures,
+200-panel and 1,000-item render benchmarks, full Greek resources, and
+accessibility labels for colour, layer, and palette controls. It was published
+by the tag workflow and installed on the connected Lenovo tablet as an in-place
+upgrade from 1.4.0. Archive fuzzing, a full TalkBack traversal audit, the
+remaining construction follow-ups, drag-on-canvas tour shots, safe-area guides,
+1440p/60 fps, sharing, rich text, and bundled fonts remain tracked in PLAN.md.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

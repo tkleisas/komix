@@ -1,5 +1,7 @@
 package dev.komix.core.data
 
+import dev.komix.core.model.Book
+import dev.komix.core.model.BookId
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
@@ -22,12 +24,14 @@ import dev.komix.core.model.LoomisView
 import dev.komix.core.model.MannequinBodyType
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
+import dev.komix.core.model.PageBackground
 import dev.komix.core.model.PageId
 import dev.komix.core.model.PageSpec
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelBorder
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.PanelScene
+import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.PlanarHeadView
 import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectId
@@ -39,6 +43,8 @@ import dev.komix.core.model.ScaffoldTransform
 import dev.komix.core.model.SceneBackground
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
+import dev.komix.core.model.Story
+import dev.komix.core.model.StoryId
 import dev.komix.core.model.StrokePayload
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneGradient
@@ -119,31 +125,6 @@ class ProjectCodecTest {
     ): ComicProject {
         val projectId = ProjectId("project")
         val pageId = PageId("page")
-        val firstPanel = panel(
-            id = PanelId("panel-1"),
-            position = 0,
-            scaffold = firstScaffold
-        )
-        val secondPanel = panel(
-            id = PanelId("panel-2"),
-            position = 1,
-            scaffold = secondScaffold
-        )
-        val thirdPanel = panel(
-            id = PanelId("panel-3"),
-            position = 2,
-            scaffold = thirdScaffold
-        )
-        val fourthPanel = panel(
-            id = PanelId("panel-4"),
-            position = 3,
-            scaffold = fourthScaffold
-        )
-        val fifthPanel = panel(
-            id = PanelId("panel-5"),
-            position = 4,
-            scaffold = fifthScaffold
-        )
         return ComicProject(
             id = projectId,
             title = "Codec fixture",
@@ -153,13 +134,44 @@ class ProjectCodecTest {
                     projectId = projectId,
                     position = 0,
                     spec = PageSpec.A4Portrait,
-                    panels = listOf(firstPanel, secondPanel, thirdPanel, fourthPanel, fifthPanel),
+                    background = PageBackground.Paper(
+                        colorArgb = 0xFFF7F4EE.toInt(),
+                        texture = PaperTexture.CANVAS,
+                        grainStrength = 0.2f
+                    ),
+                    panels = listOf(
+                        firstScaffold,
+                        secondScaffold,
+                        thirdScaffold,
+                        fourthScaffold,
+                        fifthScaffold
+                    ).mapIndexed { index, scaffold ->
+                        panel(
+                            id = PanelId("panel-${index + 1}"),
+                            position = index,
+                            scaffold = scaffold
+                        )
+                    },
                     pageLayers = pageLayers()
                 )
             ),
-            settings = settings()
+            settings = settings(),
+            books = listOf(book(pageId))
         )
     }
+
+    private fun book(pageId: PageId): Book = Book(
+        id = BookId("book-1"),
+        title = "Codec book",
+        coverPageId = pageId,
+        stories = listOf(
+            Story(
+                id = StoryId("story-1"),
+                title = "Codec story",
+                pageIds = listOf(pageId)
+            )
+        )
+    )
 
     private fun settings(): ProjectSettings = ProjectSettings(
         defaultPageSpec = PageSpec.USComicTrim,

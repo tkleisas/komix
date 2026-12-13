@@ -2,6 +2,16 @@
 
 Terms are grouped by concept. Where a word has two meanings, both are listed.
 
+## Publication
+
+**Book / issue** — the top-level publication. It owns an optional cover and one
+or more stories.
+
+**Story** — an ordered subset of the project's pages inside a book.
+
+**Cover** — the page a book designates as its cover; it may sit outside the
+story page order.
+
 ## Page and layout
 
 **Comic page** — one physical page: page size, background, margins, bleed,

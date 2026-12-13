@@ -27,7 +27,7 @@ class ProjectArchiveTest {
         val project = sampleProject()
         val bytes = ProjectArchive.encode(project, appVersion = "0.1.1")
 
-        assertEquals(project, ProjectArchive.decode(bytes))
+        assertEquals(project.normalized(), ProjectArchive.decode(bytes))
         assertEquals('P'.code, bytes[0].toInt() and 0xFF)
         assertEquals('K'.code, bytes[1].toInt() and 0xFF)
     }

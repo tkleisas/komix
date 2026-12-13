@@ -1,11 +1,14 @@
 package dev.komix.app.ui.settings
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,16 +20,23 @@ import dev.komix.app.R
 import dev.komix.app.settings.AppSettings
 import dev.komix.app.settings.OrientationLock
 import dev.komix.app.ui.editor.EditorTestTags
+import dev.komix.core.model.PageBackground
+import dev.komix.core.model.PaperTexture
 
 @Composable
 fun SettingsDialog(
     settings: AppSettings,
+    pageBackground: PageBackground,
     onOrientationChange: (OrientationLock) -> Unit,
+    onPaperChange: (PaperTexture, Float) -> Unit,
     onExportArchive: () -> Unit,
     onImportArchive: () -> Unit,
     onRestoreLatestBackup: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val paper = pageBackground as? PageBackground.Paper
+    val texture = paper?.texture ?: PaperTexture.NONE
+    val grain = paper?.grainStrength ?: 0f
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings)) },
@@ -58,6 +68,44 @@ fun SettingsDialog(
                     style = MaterialTheme.typography.bodySmall
                 )
 
+                Text(stringResource(R.string.page_paper))
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PaperChip(
+                        label = stringResource(R.string.paper_none),
+                        selected = texture == PaperTexture.NONE,
+                        onClick = { onPaperChange(PaperTexture.NONE, grain) },
+                        tag = EditorTestTags.PAPER_NONE
+                    )
+                    PaperChip(
+                        label = stringResource(R.string.paper_grain),
+                        selected = texture == PaperTexture.GRAIN,
+                        onClick = { onPaperChange(PaperTexture.GRAIN, grain.coerceAtLeast(MIN_GRAIN)) },
+                        tag = EditorTestTags.PAPER_GRAIN
+                    )
+                    PaperChip(
+                        label = stringResource(R.string.paper_fiber),
+                        selected = texture == PaperTexture.FIBER,
+                        onClick = { onPaperChange(PaperTexture.FIBER, grain.coerceAtLeast(MIN_GRAIN)) },
+                        tag = EditorTestTags.PAPER_FIBER
+                    )
+                    PaperChip(
+                        label = stringResource(R.string.paper_canvas),
+                        selected = texture == PaperTexture.CANVAS,
+                        onClick = { onPaperChange(PaperTexture.CANVAS, grain.coerceAtLeast(MIN_GRAIN)) },
+                        tag = EditorTestTags.PAPER_CANVAS
+                    )
+                }
+                Text(stringResource(R.string.paper_grain_strength, (grain * PERCENT_SCALE).toInt()))
+                Slider(
+                    value = grain,
+                    onValueChange = { onPaperChange(texture, it) },
+                    valueRange = 0f..PageBackground.Paper.MAX_GRAIN,
+                    enabled = texture != PaperTexture.NONE
+                )
+
                 Text(stringResource(R.string.project_archive))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onExportArchive) {
@@ -81,6 +129,19 @@ fun SettingsDialog(
                 Text(stringResource(R.string.close))
             }
         }
+    )
+}
+
+private const val MIN_GRAIN = 0.08f
+private const val PERCENT_SCALE = 100
+
+@Composable
+private fun PaperChip(label: String, selected: Boolean, onClick: () -> Unit, tag: String) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        modifier = Modifier.testTag(tag)
     )
 }
 

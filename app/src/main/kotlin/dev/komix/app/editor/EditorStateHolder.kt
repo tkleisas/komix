@@ -24,9 +24,11 @@ import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.NewInkStroke
+import dev.komix.core.model.PageBackground
 import dev.komix.core.model.PageEdit
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
+import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectHistory
 import dev.komix.core.model.RectPt
@@ -35,6 +37,7 @@ import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
 import dev.komix.core.model.ToneFill
+import dev.komix.core.model.UpdatePageBackground
 import dev.komix.core.model.UpdatePageSceneItem
 import dev.komix.core.model.UpdatePanel
 import dev.komix.core.model.UpdateProjectSettings
@@ -197,6 +200,20 @@ class EditorStateHolder(initialProject: ComicProject) {
         commitSettings(
             settings.copy(customPoses = settings.customPoses.filterNot { it.id == id })
         )
+    }
+
+    fun setPagePaper(texture: PaperTexture, grainStrength: Float) {
+        val old = page.background
+        val updated = when (old) {
+            is PageBackground.Paper -> old.copy(texture = texture, grainStrength = grainStrength)
+
+            PageBackground.Transparent -> PageBackground.Paper(
+                texture = texture,
+                grainStrength = grainStrength
+            )
+        }
+        if (updated == old) return
+        commit(UpdatePageBackground(page.id, old, updated))
     }
 
     fun setCameraTour(tour: CameraTour) {

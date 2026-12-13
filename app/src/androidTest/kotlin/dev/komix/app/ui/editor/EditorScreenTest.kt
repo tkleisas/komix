@@ -1,5 +1,6 @@
 package dev.komix.app.ui.editor
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -7,10 +8,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ApplicationProvider
 import dev.komix.app.data.SampleDocument
 import dev.komix.app.editor.EditorMode
 import dev.komix.app.editor.EditorStateHolder
@@ -481,6 +484,26 @@ class EditorScreenTest {
                 }
             )
         }
+    }
+
+    @Test
+    fun fillSwatchesExposeAccessibilityLabels() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performScrollTo().performClick()
+        val label = ApplicationProvider.getApplicationContext<Context>()
+            .getString(dev.komix.app.R.string.fill_swatch, 1)
+        compose.onNodeWithContentDescription(label).fetchSemanticsNode()
     }
 
     @Test

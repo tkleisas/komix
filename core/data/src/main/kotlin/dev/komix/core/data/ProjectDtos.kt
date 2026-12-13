@@ -8,8 +8,20 @@ internal data class ProjectDto(
     val id: String,
     val title: String,
     val settings: ProjectSettingsDto,
-    val pages: List<PageDto>
+    val pages: List<PageDto>,
+    val books: List<BookDto> = emptyList()
 )
+
+@Serializable
+internal data class BookDto(
+    val id: String,
+    val title: String,
+    val coverPageId: String? = null,
+    val stories: List<StoryDto> = emptyList()
+)
+
+@Serializable
+internal data class StoryDto(val id: String, val title: String, val pageIds: List<String> = emptyList())
 
 @Serializable
 internal data class ProjectSettingsDto(
@@ -67,7 +79,12 @@ internal data class PageDto(
 )
 
 @Serializable
-internal data class PageBackgroundDto(val type: String, val colorArgb: Int? = null)
+internal data class PageBackgroundDto(
+    val type: String,
+    val colorArgb: Int? = null,
+    val texture: String = "NONE",
+    val grainStrength: Float = 0f
+)
 
 @Serializable
 internal data class PanelDto(

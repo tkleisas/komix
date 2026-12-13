@@ -121,9 +121,11 @@ fun KomixApp(settingsRepository: SettingsRepository) {
     if (showSettings) {
         SettingsDialog(
             settings = settings,
+            pageBackground = editor.page.background,
             onOrientationChange = { lock ->
                 scope.launch { settingsRepository.setOrientationLock(lock) }
             },
+            onPaperChange = editor::setPagePaper,
             onExportArchive = { exportArchive.launch("komix-project.komix") },
             onImportArchive = {
                 importArchive.launch(arrayOf("application/zip", "application/octet-stream"))

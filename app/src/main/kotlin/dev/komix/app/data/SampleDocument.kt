@@ -1,5 +1,7 @@
 package dev.komix.app.data
 
+import dev.komix.core.model.Book
+import dev.komix.core.model.BookId
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
 import dev.komix.core.model.ItemId
@@ -21,6 +23,8 @@ import dev.komix.core.model.ScaffoldTransform
 import dev.komix.core.model.SceneBackground
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
+import dev.komix.core.model.Story
+import dev.komix.core.model.StoryId
 
 /** A two-panel demonstration page for the 0.1 foundation slice. */
 object SampleDocument {
@@ -32,11 +36,28 @@ object SampleDocument {
     private const val HEAD_CANONICAL_WIDTH = 100f
     private const val HEAD_CANONICAL_HEIGHT = 120f
 
-    fun createProject(): ComicProject = ComicProject(
-        id = projectId,
-        title = "Komix demo",
-        pages = listOf(create())
-    )
+    fun createProject(): ComicProject {
+        val page = create()
+        return ComicProject(
+            id = projectId,
+            title = "Komix demo",
+            pages = listOf(page),
+            books = listOf(
+                Book(
+                    id = BookId("sample-book"),
+                    title = "Komix demo",
+                    coverPageId = page.id,
+                    stories = listOf(
+                        Story(
+                            id = StoryId("sample-story"),
+                            title = "Demo story",
+                            pageIds = listOf(page.id)
+                        )
+                    )
+                )
+            )
+        )
+    }
 
     fun create(): ComicPage {
         val spec = PageSpec.A4Portrait

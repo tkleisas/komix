@@ -6,6 +6,28 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-13
+
+### Added
+
+- Publication hierarchy: `Book`/issue → `Story` → `Page` → `Panel` → `Scene`,
+  with optional cover-page IDs, persistence, validation, and normalization of
+  legacy projects to one default book and story.
+- Page paper textures: grain, fibre, and canvas with a strength control,
+  procedural page-space rendering, persistence, and print/export coverage.
+- 200-panel/1,000-item model and render benchmarks, plus a 1,000-stroke scene
+  validation benchmark.
+- Full Greek string resources, with a locale resource test.
+- Accessibility labels for fill swatches, layer visibility/lock switches, and
+  palette expand/collapse controls.
+- 37 on-device tests total, including performance, localization, and
+  accessibility coverage.
+
+### Notes
+
+- Archive fuzzing and a full TalkBack traversal/dynamic-type audit remain
+  follow-ups.
+
 ## [1.4.0] - 2026-12-13
 
 ### Added

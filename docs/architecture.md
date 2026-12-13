@@ -186,7 +186,23 @@ presets, not hard constraints; a user can create a second ink or colour layer.
 The guide and sketch defaults implement the traditional comic workflow: construct
 in blue, ink in black, colour underneath, letter on top.
 
-### Page layers
+### Publication structure
+
+```text
+Project
+└── Book / issue (optional cover page)
+    └── Story
+        └── Comic page
+            └── Panel
+                └── Panel scene
+```
+
+Pages remain a flat ordered list for the editor and renderer; `Book.stories`
+store page IDs. Projects created before the hierarchy normalize to one book and
+one story containing every page. Page-level layers sit above all panels and are
+clipped to the page trim.
+
+## Page layers
 
 Page layers sit above all panel content:
 

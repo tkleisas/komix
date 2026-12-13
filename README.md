@@ -8,7 +8,10 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** the 1.0.0 baseline is released. The app has independent panel scenes,
+**Status:** 1.5.0 is released. Projects are organized as **Book/issue → Story →
+Page → Panel → Scene**, with an optional cover page per book. The release also
+adds paper grain/fibre/canvas textures, Greek UI resources, accessibility
+labels, and 200-panel/1,000-item performance benchmarks. The app has independent panel scenes,
 pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection,
 project-level undo/redo, face/body/mannequin construction scaffolding with planar heads and custom poses, flat
 colour, bucket/lasso fills, procedural tone fills, layer visibility/lock,
@@ -98,9 +101,8 @@ python3 -m unittest scripts.test_version -v
   scripts/release.sh 0.1.0
   ```
 
-The `v1.0.0` release is the stability and interoperability milestone; the
-milestone history and known follow-ups are listed in the
-[product plan](PLAN.md) and [changelog](CHANGELOG.md).
+The latest release notes, milestone history, and known follow-ups are listed in
+the [product plan](PLAN.md) and [changelog](CHANGELOG.md).
 
 ## Licence
 

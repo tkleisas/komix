@@ -9,6 +9,7 @@ import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelBorder
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.PanelScene
+import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.ProjectId
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.SceneBackground
@@ -39,13 +40,25 @@ internal fun PageDto.toDomain(): ComicPage = ComicPage(
 )
 
 private fun PageBackground.toDto(): PageBackgroundDto = when (this) {
-    is PageBackground.Paper -> PageBackgroundDto("PAPER", colorArgb)
+    is PageBackground.Paper -> PageBackgroundDto(
+        type = "PAPER",
+        colorArgb = colorArgb,
+        texture = texture.name,
+        grainStrength = grainStrength
+    )
+
     PageBackground.Transparent -> PageBackgroundDto("TRANSPARENT")
 }
 
 private fun PageBackgroundDto.toDomain(): PageBackground = when (type) {
-    "PAPER" -> PageBackground.Paper(colorArgb = colorArgb ?: 0xFFFFFFFF.toInt())
+    "PAPER" -> PageBackground.Paper(
+        colorArgb = colorArgb ?: 0xFFFFFFFF.toInt(),
+        texture = enumValue<PaperTexture>(texture, "paper texture"),
+        grainStrength = grainStrength
+    )
+
     "TRANSPARENT" -> PageBackground.Transparent
+
     else -> throw IllegalArgumentException("Unknown page background type: $type")
 }
 

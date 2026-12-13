@@ -320,22 +320,30 @@ Target: delivered incrementally.
   and silent video choices.
 - [x] CMYK decision documented: RGB sRGB print guidance for 1.0, CMYK
   separation deferred with tone-channel metadata retained.
-- [ ] Page background paper textures and optional grain.
-- [ ] 200-panel/1,000-stroke performance benchmarks and long-session memory
-  checks.
-- [ ] Expanded migration/archive fuzz and cross-version round-trip coverage.
-- [ ] Accessibility pass, Greek UI, and completed licence notices.
+- [x] Page background paper textures (grain, fibre, canvas) with a strength
+  control, procedural rendering, and persistence.
+- [x] 200-panel/1,000-item validation and render benchmarks, plus a 1,000-stroke
+  scene validation benchmark.
+- [x] Greek UI resources covering the full string catalogue, with a locale test.
+- [x] Accessibility labels for canvases, colour swatches, layer visibility/lock
+  switches, and palette expand/collapse controls.
+- [x] Publication hierarchy: Book/issue → Story → Page → Panel → Scene, with an
+  optional cover page and legacy-project normalization.
+- [ ] Expanded migration/archive fuzz and long-session memory checks.
+- [ ] Full TalkBack traversal audit and dynamic-type review.
 
-Acceptance: export a 300 dpi PNG, a 600 dpi PNG, and a print PDF with 9 pt bleed
-and crop marks; confirm the shared compositor excludes guides by default.
-Verified by export tests and 21 on-device tests. Paper textures, stress
-benchmarks, localization, and accessibility remain follow-ups.
+Acceptance: apply and persist paper grain, run the 200-panel and 1,000-item
+benchmarks, switch the device to Greek and verify translated core UI, navigate
+the palette and layer controls with TalkBack labels, and confirm the
+Book/Story/Page hierarchy round-trips. Verified by model, codec, render,
+localization, accessibility, and 37 on-device tests. Archive fuzzing and a full
+TalkBack audit remain follow-ups.
 
 ### 1.0.0 — stable release
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 21 on-device tests pass.
+- [x] Full `check`, JVM tests, and 37 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.

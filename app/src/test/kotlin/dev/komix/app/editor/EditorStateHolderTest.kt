@@ -14,7 +14,9 @@ import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
+import dev.komix.core.model.PageBackground
 import dev.komix.core.model.PageSpec
+import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.ScaffoldSpec
@@ -491,6 +493,21 @@ class EditorStateHolderTest {
         editor.selectScaffoldAtScene(mannequin.bounds.center)
         val restored = editor.selectedScaffoldItem()?.spec as? ScaffoldSpec.Mannequin3D
         assertEquals(null, restored?.jointAdjustments?.get(MannequinJoint.ARM_SWING_L))
+    }
+
+    @Test
+    fun `page paper texture update is undoable`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+
+        editor.setPagePaper(PaperTexture.FIBER, 0.15f)
+
+        val paper = editor.page.background as PageBackground.Paper
+        assertEquals(PaperTexture.FIBER, paper.texture)
+        assertEquals(0.15f, paper.grainStrength)
+
+        editor.undo()
+        val restored = editor.page.background as PageBackground.Paper
+        assertEquals(PaperTexture.NONE, restored.texture)
     }
 
     @Test

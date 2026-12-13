@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
@@ -51,15 +53,21 @@ fun LayerDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                                 .weight(1f)
                                 .padding(end = 4.dp)
                         )
+                        val visibleDescription = stringResource(R.string.layer_visible_for, layer.name)
+                        val lockedDescription = stringResource(R.string.layer_locked_for, layer.name)
                         Switch(
                             checked = layer.visible,
                             onCheckedChange = { editor.panels.setLayerVisible(layer.id, it) },
-                            modifier = Modifier.testTag(EditorTestTags.layerVisible(layer.id.value))
+                            modifier = Modifier
+                                .semantics { contentDescription = visibleDescription }
+                                .testTag(EditorTestTags.layerVisible(layer.id.value))
                         )
                         Switch(
                             checked = layer.locked,
                             onCheckedChange = { editor.panels.setLayerLocked(layer.id, it) },
-                            modifier = Modifier.testTag(EditorTestTags.layerLocked(layer.id.value))
+                            modifier = Modifier
+                                .semantics { contentDescription = lockedDescription }
+                                .testTag(EditorTestTags.layerLocked(layer.id.value))
                         )
                     }
                 }

@@ -156,6 +156,7 @@ private fun Modifier.paletteDrag(onDragEnd: () -> Unit, onDrag: (Offset) -> Unit
 
 @Composable
 private fun CompactPalette(editor: EditorStateHolder, onExpand: () -> Unit, dragModifier: Modifier) {
+    val expandDescription = stringResource(R.string.palette_expand)
     Row(
         modifier = Modifier.height(52.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -169,7 +170,9 @@ private fun CompactPalette(editor: EditorStateHolder, onExpand: () -> Unit, drag
         InkColorDot(editor.inkColorArgb)
         TextButton(
             onClick = onExpand,
-            modifier = Modifier.testTag(EditorTestTags.PALETTE_EXPAND)
+            modifier = Modifier
+                .semantics { contentDescription = expandDescription }
+                .testTag(EditorTestTags.PALETTE_EXPAND)
         ) {
             Text("▾")
         }

@@ -23,6 +23,22 @@ data class EditPage(override val projectId: ProjectId, val pageId: PageId, val e
     override fun inverse(): ProjectEdit = EditPage(projectId, pageId, edit.inverse())
 }
 
+data class UpdatePageBackground(
+    override val pageId: PageId,
+    val oldBackground: PageBackground,
+    val newBackground: PageBackground
+) : PageEdit {
+    override fun apply(page: ComicPage): ComicPage {
+        require(page.id == pageId) { "Edit targets page $pageId, got ${page.id}" }
+        require(page.background == oldBackground) {
+            "UpdatePageBackground payload does not match the current background"
+        }
+        return page.copy(background = newBackground)
+    }
+
+    override fun inverse(): PageEdit = UpdatePageBackground(pageId, newBackground, oldBackground)
+}
+
 data class AddPage(override val projectId: ProjectId, val page: ComicPage, val index: Int) : ProjectEdit {
     init {
         require(index >= 0) { "Page index must not be negative" }

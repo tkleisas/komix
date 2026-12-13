@@ -8,11 +8,12 @@ The model is pure Kotlin. Android types, SQL rows, and archive JSON are adapters
 around it. All coordinates are floats in points (pt). A point is one physical
 PDF point (1/72 inch) unless a scene view says otherwise.
 
-**Implementation status.** The walking skeleton implements `ComicProject`,
-`ProjectSettings`, `ComicPage`, `Panel`, `PanelScene`, `SceneLayer`,
-`InkStroke`, and `ScaffoldBlock`, with project-level undo. Fields and types
-marked *planned* below are the target model for later milestones; they are not
-in the current schema until the corresponding feature lands.
+**Implementation status.** The current model implements `ComicProject`, `Book`,
+`Story`, `ProjectSettings`, `ComicPage`, `Panel`, `PanelScene`, `SceneLayer`,
+`InkStroke`, `ScaffoldBlock`, and the colour/tone/lettering/camera-tour types,
+with project-level undo. Fields and types marked *planned* below are the target
+model for later milestones; they are not in the current schema until the
+corresponding feature lands.
 
 ## Identity
 
@@ -20,6 +21,8 @@ Typed IDs prevent mixing pages, panels, layers, items, and assets:
 
 ```kotlin
 @JvmInline value class ProjectId(val value: String)
+@JvmInline value class BookId(val value: String)
+@JvmInline value class StoryId(val value: String)
 @JvmInline value class PageId(val value: String)
 @JvmInline value class PanelId(val value: String)
 @JvmInline value class LayerId(val value: String)
@@ -39,18 +42,23 @@ data class ProjectSettings(
     val defaultPageSpec: PageSpec = PageSpec.A4Portrait,
     val paletteArgb: List<Int> = emptyList(),
     val fontIds: List<String> = emptyList(),
-    val customPoseIds: List<String> = emptyList()
+    val customPoseIds: List<String> = emptyList(),
+    val customPoses: List<CustomPose> = emptyList(),
+    val cameraTour: CameraTour? = null
 )
 
 data class ComicProject(
     val id: ProjectId,
     val title: String,
     val pages: List<ComicPage>,
-    val settings: ProjectSettings = ProjectSettings()
+    val settings: ProjectSettings = ProjectSettings(),
+    val books: List<Book> = emptyList()
 )
 ```
 
-A project owns pages in order. **Project data** — page setup defaults, palette,
+A project owns pages in order and organizes them into one or more books. A
+project with no explicit books normalizes to one default book with one story
+containing every page; this keeps older project files opening cleanly. **Project data** — page setup defaults, palette,
 imported fonts, shared pose presets, and anything needed to reproduce the comic
 on another device — lives in the project database and `.komix` archive.
 
@@ -60,6 +68,35 @@ data. The last-used tool must not be serialized into a project.
 
 Created/updated timestamps are database/archive metadata; they are not undoable
 document fields.
+
+## Book, story, and cover
+
+```kotlin
+data class Book(
+    val id: BookId,
+    val title: String,
+    val coverPageId: PageId? = null,
+    val stories: List<Story> = emptyList()
+)
+
+data class Story(
+    val id: StoryId,
+    val title: String,
+    val pageIds: List<PageId> = emptyList()
+)
+```
+
+A **book** (or issue) is the top-level publication object. It may designate one
+page as its cover and contains one or more stories. A **story** is an ordered
+subset of the project pages. Story page assignments are unique: a page belongs
+to at most one story. The cover page must reference an existing page; it may be
+outside the story page lists, which matches a cover being part of the
+publication but not the narrative.
+
+The editor currently edits the flat ordered `pages` list; book/story membership
+is persisted and available to the structure model, page ordering, and future
+library/navigation UI. Page-level panels remain independent scenes, so the
+hierarchy is `Book → Story → Page → Panel → Scene`.
 
 ## Page
 
@@ -71,18 +108,24 @@ data class ComicPage(
     val spec: PageSpec,
     val background: PageBackground = PageBackground.Paper(),
     val panels: List<Panel> = emptyList(),
+    val pageLayers: List<SceneLayer> = emptyList(),
     val notes: String = ""
-    // planned: margins, bleedPt, page-level Layer list
+    // planned: margins and bleedPt
 )
 ```
 
 ```kotlin
 data class PageSpec(val widthPt: Float, val heightPt: Float)
 
+enum class PaperTexture { NONE, GRAIN, FIBER, CANVAS }
+
 sealed interface PageBackground {
-    data class Paper(val colorArgb: Int = 0xFFFFFFFF.toInt()) : PageBackground
+    data class Paper(
+        val colorArgb: Int = 0xFFFFFFFF.toInt(),
+        val texture: PaperTexture = PaperTexture.NONE,
+        val grainStrength: Float = 0f
+    ) : PageBackground
     data object Transparent : PageBackground
-    // planned: image/paper texture assets
 }
 ```
 
@@ -101,8 +144,8 @@ Page invariants:
 - Panel ids, z-indices, and reading-order values are unique within a page.
 - Panels are inside the page plus bleed; content may extend beyond the trim but
   is clipped on export.
-- Page-level layer ordering (planned) is stable; z values are unique within the
-  page layer stack.
+- Page layer ordering is stable; z values are unique within the page layer
+  stack, and page items use page points.
 - Zero panels is allowed (a text/illustration page).
 
 ## Panel

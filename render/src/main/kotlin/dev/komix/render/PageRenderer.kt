@@ -78,7 +78,8 @@ object PageRenderer {
     }
 
     private fun drawPageBackground(canvas: Canvas, page: ComicPage) {
-        val color = when (val background = page.background) {
+        val background = page.background
+        val color = when (background) {
             is PageBackground.Paper -> background.colorArgb
             PageBackground.Transparent -> return
         }
@@ -89,6 +90,9 @@ object PageRenderer {
             page.spec.heightPt,
             Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
         )
+        if (background is PageBackground.Paper) {
+            PaperTexturePainter.draw(canvas, page.spec, background)
+        }
     }
 
     private fun drawPanel(canvas: Canvas, panel: Panel, view: PageRenderView, active: Boolean) {
