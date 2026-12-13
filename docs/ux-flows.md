@@ -170,3 +170,12 @@ first, then page/panel modes and document actions. The header shows the active
 tool name, drag handle, and collapse control. Every icon has a content
 description and test tag; selecting a tool highlights its icon. The palette is
 height-bounded and vertically scrollable at large font scales.
+
+
+## Page layout presets
+
+The palette **Layout** action opens page templates: 2×2, 3×2, splash, and top
+splash. Margin and gutter sliders apply to the generated frames. Applying a
+template replaces the current panel frames/scenes as one undoable edit. Layer
+up/down controls in the Layers dialog reorder adjacent scene layers and are
+also undoable.

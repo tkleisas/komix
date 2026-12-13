@@ -14,12 +14,15 @@ import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.PageEdit
+import dev.komix.core.model.PageLayoutPreset
+import dev.komix.core.model.PageLayoutPresets
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.PanelScene
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.RemovePanel
+import dev.komix.core.model.ReplacePagePanels
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.ScaffoldStyle
@@ -185,6 +188,42 @@ class PanelCompositionController(
             featherPt = featherPt
         )
         insertSceneItem(panel, prepared, layer, fill)
+    }
+
+    fun moveLayer(layerId: LayerId, direction: Int) {
+        val panel = activePanel() ?: return
+        val layers = panel.scene.layers.sortedBy { it.z }
+        val index = layers.indexOfFirst { it.id == layerId }
+        val target = index + direction
+        if (index < 0 || target !in layers.indices) return
+        val moving = layers[index]
+        val swapped = layers[target]
+        val updated = layers.map {
+            when (it.id) {
+                moving.id -> it.copy(z = swapped.z)
+                swapped.id -> it.copy(z = moving.z)
+                else -> it
+            }
+        }
+        commit(UpdatePanel(page().id, panel, panel.copy(scene = panel.scene.copy(layers = updated))))
+    }
+
+    fun applyLayout(preset: PageLayoutPreset, marginPt: Float, gutterPt: Float) {
+        val currentPage = page()
+        val frames = PageLayoutPresets.frames(currentPage.spec, preset, marginPt, gutterPt)
+        val newPanels = frames.mapIndexed { index, frame ->
+            val id = PanelId("panel-${nextPanelId++}")
+            Panel(
+                id = id,
+                frame = frame,
+                z = index,
+                readingOrder = index,
+                scene = PanelScene(layers = defaultLayers(id.value))
+            )
+        }
+        commit(ReplacePagePanels(currentPage.id, currentPage.panels, newPanels))
+        setActivePanel(newPanels.first().id)
+        setMode(EditorMode.PAGE_LAYOUT)
     }
 
     fun setLayerVisible(layerId: LayerId, visible: Boolean) {

@@ -62,6 +62,10 @@ object EditorTestTags {
     const val FILL_LASSO = "fill-lasso"
     const val LAYERS = "layers"
     const val PALETTE_LAYERS = "palette-layers"
+    const val LAYOUT_TOOL = "layout-tool"
+    const val LAYOUT_APPLY = "layout-apply"
+    const val LAYOUT_MARGIN = "layout-margin"
+    const val LAYOUT_GUTTER = "layout-gutter"
     const val DELETE_SELECTION = "delete-selection"
     const val PAGE_MODE = "page-mode"
     const val PANEL_MODE = "panel-mode"
@@ -88,4 +92,10 @@ object EditorTestTags {
     fun layerVisible(layerId: String): String = "layer-visible-$layerId"
 
     fun layerLocked(layerId: String): String = "layer-locked-$layerId"
+
+    fun layerUp(layerId: String): String = "layer-up-$layerId"
+
+    fun layerDown(layerId: String): String = "layer-down-$layerId"
+
+    fun layoutPreset(name: String): String = "layout-preset-$name"
 }

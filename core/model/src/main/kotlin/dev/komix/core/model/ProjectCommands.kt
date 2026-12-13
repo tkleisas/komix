@@ -23,6 +23,21 @@ data class EditPage(override val projectId: ProjectId, val pageId: PageId, val e
     override fun inverse(): ProjectEdit = EditPage(projectId, pageId, edit.inverse())
 }
 
+data class ReplacePagePanels(override val pageId: PageId, val oldPanels: List<Panel>, val newPanels: List<Panel>) :
+    PageEdit {
+    override fun apply(page: ComicPage): ComicPage {
+        require(page.id == pageId) { "Edit targets page $pageId, got ${page.id}" }
+        require(page.panels == oldPanels) { "ReplacePagePanels old panels do not match" }
+        require(newPanels.isNotEmpty()) { "A page must keep at least one panel" }
+        require(newPanels.map { it.id }.toSet().size == newPanels.size) {
+            "Replacement panel ids must be unique"
+        }
+        return page.copy(panels = newPanels)
+    }
+
+    override fun inverse(): PageEdit = ReplacePagePanels(pageId, newPanels, oldPanels)
+}
+
 data class UpdatePageBackground(
     override val pageId: PageId,
     val oldBackground: PageBackground,

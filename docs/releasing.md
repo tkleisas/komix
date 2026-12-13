@@ -243,12 +243,11 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.13.0` release adds the compact icon-only drawing palette, PDF text
-outline fallback, long-session memory coverage, and the documented hardware
-TalkBack traversal. It was published by the tag workflow and installed on the
-connected Lenovo tablet as an in-place upgrade from 1.12.0. Remaining backlog:
-SQLDelight persistence, layer reorder UI, grid/layout presets, lasso rotation,
-hand/foot templates, scaffold lock/cache, coverage/architecture gates, a
+The `v1.14.0` release adds page layout presets with adjustable margins and
+gutters and layer reorder controls. It was published by the tag workflow and
+installed on the connected Lenovo tablet as an in-place upgrade from 1.13.0.
+Remaining backlog: SQLDelight persistence, layer creation UI, lasso rotation,
+hand/foot templates, scaffold lock/cache, coverage/architecture gates,
 real-device ink latency benchmark, SAF backup directory, crash-recovery matrix,
 PDF margin controls, and a wider device matrix.
 

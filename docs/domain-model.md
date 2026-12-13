@@ -788,3 +788,11 @@ Rules:
   kind may be clearer once the UI exists.
 - Font references: `fontId` points to a project font registry; embedding and
   missing-font substitution need a stable fallback policy.
+
+
+## Page layout presets
+
+`PageLayoutPreset` is a pure geometry helper over `PageSpec`:
+`GRID_2X2`, `GRID_3X2`, `SPLASH`, and `TOP_SPLASH`, with configurable margin
+and gutter in page points. Applying a preset replaces the page's panel list
+through `ReplacePagePanels`, preserving undo and page-layer content.

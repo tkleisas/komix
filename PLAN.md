@@ -172,8 +172,10 @@ Target: delivered incrementally.
 - [x] Face-grid guide placement from the palette; Loomis/body/proportion code
   exists for the next template-library pass.
 - [x] One project-level undo timeline covering panel edits and ink edits.
-- [ ] Grid presets, gutters/margins, border-style editing, reading-order UI.
-- [ ] Layer creation/reorder/visibility/lock for scene and page layers.
+- [x] Grid/layout presets (2×2, 3×2, splash, top splash) with adjustable
+  margins and gutters; applying a layout replaces panels undoably.
+- [x] Layer visibility/lock and reorder UI for scene layers.
+- [ ] Layer creation, border-style editing, and reading-order UI.
 - [ ] Full page-scene cache and 1,000-stroke benchmark.
 - [ ] Lasso rotation and cross-panel moving.
 - [ ] Hand/foot and body-proportion template picker.
@@ -357,7 +359,7 @@ model, codec, render, localization, accessibility, and 46 on-device tests.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 46 on-device tests pass.
+- [x] Full `check`, JVM tests, and 48 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.
@@ -367,10 +369,10 @@ Target: delivered baseline.
 - [ ] Device matrix beyond the current Lenovo TB361FU tablet.
 - [x] Greek UI and the accessibility pass.
 - [x] 200-panel/1,000-item performance and long-session memory checks.
-- [ ] Remaining backlog: SQLDelight persistence, layer reorder UI, grid/layout
-  presets, lasso rotation, hand/foot templates, scaffold lock/cache, Kover and
-  Konsist gates, real-device ink latency/page-cache benchmark, SAF backup
-  directory, crash-recovery matrix, PDF margin controls.
+- [ ] Remaining backlog: SQLDelight persistence, layer creation UI, lasso
+  rotation, hand/foot templates, scaffold lock/cache, Kover and Konsist gates,
+  real-device ink latency/page-cache benchmark, SAF backup directory,
+  crash-recovery matrix, PDF margin controls.
 
 `1.0.0` is the stability and interoperability milestone. The remaining feature
 follow-ups are tracked above and do not block the 1.0 format baseline.

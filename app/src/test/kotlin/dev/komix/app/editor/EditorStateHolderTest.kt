@@ -16,6 +16,7 @@ import dev.komix.core.model.LayerKind
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.PageBackground
+import dev.komix.core.model.PageLayoutPreset
 import dev.komix.core.model.PageSpec
 import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.Point
@@ -577,6 +578,35 @@ class EditorStateHolderTest {
         editor.undo()
         editor.selectBubbleAtScene(originalBounds.center)
         assertEquals(originalBounds.width, requireNotNull(editor.selectedBubbleItem()).bounds.width)
+    }
+
+    @Test
+    fun `layout preset replaces panel frames and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val original = editor.page.panels.map { it.id }
+
+        editor.panels.applyLayout(PageLayoutPreset.GRID_3X2, marginPt = 30f, gutterPt = 12f)
+
+        assertEquals(6, editor.page.panels.size)
+        assertTrue(editor.page.panels.map { it.id }.none { it in original })
+        assertEquals(0, editor.page.panels.minOf { it.readingOrder })
+        editor.undo()
+        assertEquals(original, editor.page.panels.map { it.id })
+    }
+
+    @Test
+    fun `layer reorder swaps z-indices and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val panel = requireNotNull(editor.activePanel)
+        val ink = requireNotNull(panel.scene.layerOfKind(LayerKind.INK))
+        val originalInkZ = ink.z
+
+        editor.panels.moveLayer(ink.id, -1)
+
+        val updated = requireNotNull(editor.activePanel)
+        assertTrue(updated.scene.layer(ink.id)!!.z < originalInkZ)
+        editor.undo()
+        assertEquals(originalInkZ, requireNotNull(editor.activePanel).scene.layer(ink.id)!!.z)
     }
 
     @Test

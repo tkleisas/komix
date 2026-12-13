@@ -5,9 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -25,7 +31,7 @@ import dev.komix.app.editor.EditorStateHolder
 
 @Composable
 fun LayerDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
-    val layers = editor.activePanel?.scene?.layers.orEmpty().sortedBy { it.z }
+    val layers = editor.activePanel?.scene?.layers.orEmpty().sortedByDescending { it.z }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.layer_title)) },
@@ -53,6 +59,28 @@ fun LayerDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                                 .weight(1f)
                                 .padding(end = 4.dp)
                         )
+                        IconButton(
+                            onClick = { editor.panels.moveLayer(layer.id, 1) },
+                            modifier = Modifier
+                                .size(34.dp)
+                                .testTag(EditorTestTags.layerUp(layer.id.value))
+                        ) {
+                            Icon(
+                                Icons.Outlined.KeyboardArrowUp,
+                                contentDescription = stringResource(R.string.layer_move_up)
+                            )
+                        }
+                        IconButton(
+                            onClick = { editor.panels.moveLayer(layer.id, -1) },
+                            modifier = Modifier
+                                .size(34.dp)
+                                .testTag(EditorTestTags.layerDown(layer.id.value))
+                        ) {
+                            Icon(
+                                Icons.Outlined.KeyboardArrowDown,
+                                contentDescription = stringResource(R.string.layer_move_down)
+                            )
+                        }
                         val visibleDescription = stringResource(R.string.layer_visible_for, layer.name)
                         val lockedDescription = stringResource(R.string.layer_locked_for, layer.name)
                         Switch(

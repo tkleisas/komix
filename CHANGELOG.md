@@ -6,6 +6,24 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-13
+
+### Added
+
+- Page layout presets (2×2, 3×2, splash, top splash) with adjustable margins
+  and gutters; applying a layout replaces panel frames/scenes as one undoable
+  edit.
+- Layer reorder controls in the Layers dialog; up/down swaps adjacent scene
+  layers and is undoable.
+- Layout and layer-reorder UI tests (48 on-device tests total).
+
+### Notes
+
+- Remaining backlog: SQLDelight persistence, layer creation UI, lasso rotation,
+  hand/foot templates, scaffold lock/cache, coverage/architecture gates,
+  real-device ink latency benchmark, SAF backup directory, crash-recovery
+  matrix, and PDF margin controls.
+
 ## [1.13.0] - 2026-12-13
 
 ### Added

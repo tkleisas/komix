@@ -612,6 +612,28 @@ class EditorScreenTest {
     }
 
     @Test
+    fun layoutPresetReplacesPanelGrid() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.LAYOUT_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.layoutPreset("GRID_3X2")).performClick()
+        compose.onNodeWithTag(EditorTestTags.LAYOUT_APPLY).performClick()
+        compose.runOnIdle {
+            assertEquals(6, editor.page.panels.size)
+        }
+    }
+
+    @Test
     fun layersDialogTogglesVisibility() {
         val editor = EditorStateHolder(SampleDocument.create())
         val colourLayer = requireNotNull(editor.activePanel?.scene?.layerOfKind(LayerKind.COLOUR))
@@ -631,6 +653,31 @@ class EditorScreenTest {
         compose.runOnIdle {
             assertFalse(
                 requireNotNull(editor.activePanel).scene.layer(colourLayer.id)!!.visible
+            )
+        }
+    }
+
+    @Test
+    fun layerUpButtonReordersTheInkLayer() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val ink = requireNotNull(editor.activePanel?.scene?.layerOfKind(LayerKind.INK))
+        val originalZ = ink.z
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.LAYERS).performClick()
+        compose.onNodeWithTag(EditorTestTags.layerUp(ink.id.value)).performClick()
+        compose.runOnIdle {
+            assertTrue(
+                requireNotNull(editor.activePanel).scene.layer(ink.id)!!.z > originalZ
             )
         }
     }

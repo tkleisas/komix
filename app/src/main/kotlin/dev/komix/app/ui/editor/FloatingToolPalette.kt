@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Colorize
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.CropFree
 import androidx.compose.material.icons.outlined.CropSquare
+import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
@@ -90,6 +91,7 @@ fun FloatingToolPalette(
     onOpenBubble: () -> Unit,
     onEditBubble: () -> Unit,
     onOpenLayers: () -> Unit,
+    onOpenLayout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -139,6 +141,7 @@ fun FloatingToolPalette(
                     onOpenBubble = onOpenBubble,
                     onEditBubble = onEditBubble,
                     onOpenLayers = onOpenLayers,
+                    onOpenLayout = onOpenLayout,
                     maxHeight = maxHeightDp,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
@@ -219,6 +222,7 @@ private fun ExpandedPalette(
     onOpenBubble: () -> Unit,
     onEditBubble: () -> Unit,
     onOpenLayers: () -> Unit,
+    onOpenLayout: () -> Unit,
     maxHeight: androidx.compose.ui.unit.Dp,
     dragModifier: Modifier
 ) {
@@ -421,6 +425,7 @@ private fun ExpandedPalette(
                 editor.traceMode
             )
             PaletteIcon(Icons.Outlined.Layers, R.string.layers, onOpenLayers, EditorTestTags.PALETTE_LAYERS)
+            PaletteIcon(Icons.Outlined.Dashboard, R.string.layout_tool, onOpenLayout, EditorTestTags.LAYOUT_TOOL)
         }
     }
 }
