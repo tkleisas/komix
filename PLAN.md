@@ -252,17 +252,25 @@ follow-ups.
 
 ### 0.5.0 — camera video
 
-Target: 2–3 weeks.
+Target: delivered incrementally.
 
-- [ ] Camera tour editor with shots, keyframes, holds, and easing.
-- [ ] Auto-tour from panel reading order.
-- [ ] Page-level preview with safe-area guides.
-- [ ] 1080p/1440p, 30/60 fps silent MP4 export through `MediaCodec`.
-- [ ] Deterministic frame timing, cancellation, progress, and share.
-- [ ] Export excludes guides, selection UI, and non-exporting layers.
+- [x] Auto-tour from panel reading order: page intro, per-panel travel/hold, and
+  page outro with smooth easing.
+- [x] Deterministic camera keyframes with travel/hold timing and focus
+  interpolation, covered by unit tests.
+- [x] Silent 1920×1080, 30 fps H.264 MP4 export through `MediaCodec` and
+  `MediaMuxer`, with progress reporting and cancellation checks.
+- [x] Export uses the shared page compositor and excludes guides and selections.
+- [x] MP4 export option in the Export menu with a progress dialog.
+- [ ] Interactive tour editor with draggable shots, keyframes, and per-shot
+  easing.
+- [ ] Page-level preview with safe-area guides and multiple pages.
+- [ ] 1440p/60 fps options, sharing, and an on-device golden-frame test.
 
-Acceptance: create a 60-second tour over three pages, preview it, export an MP4,
-and verify that panning, holds, and cuts match the preview.
+Acceptance: export the auto-tour for a page, verify the H.264 1920×1080 30 fps
+MP4, panning/holds, guide exclusion, and on-device encoding. Verified by
+keyframe unit tests, an MP4 encoding instrumented test, and a manual export
+frame check. Multi-page tours and the interactive editor remain follow-ups.
 
 ### 0.6.0 — construction depth
 

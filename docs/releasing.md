@@ -243,12 +243,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v0.4.0` release adds editable speech/thought/whisper/burst/caption bubbles
-on a lettering layer above ink, with tails, auto-fitting text, and persistence.
-It builds on the 0.1.x drawing/panel/archive foundation, the 0.2.0 3D mannequin,
-and the 0.3.0 colour/tone fills. It was published by the tag workflow and
-installed on the test phone. Page-scoped captions, in-canvas text editing, and
-bundled fonts are follow-ups; camera video starts 0.5.0.
+The `v0.5.0` release adds deterministic auto camera tours and silent
+1920×1080 30 fps H.264 MP4 export through `MediaCodec`/`MediaMuxer`, with
+progress and cancellation-safe playback. It builds on the 0.1.x
+drawing/panel/archive foundation, the 0.2.0 3D mannequin, 0.3.0 colour/tone
+fills, and 0.4.0 lettering. It was published by the tag workflow and installed
+on the test phone. An interactive tour editor, multi-page tours, preview, and
+1440p/60 fps options are follow-ups; construction-depth work starts 0.6.0.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

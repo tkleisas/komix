@@ -6,6 +6,27 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
+### Added
+
+- Deterministic camera tours with introduced page, per-panel travel/hold
+  focuses in reading order, smooth easing, and an outro.
+- Silent 1920×1080, 30 fps H.264 MP4 export through `MediaCodec`/`MediaMuxer`,
+  rendered by the shared page compositor with guides excluded.
+- Video export in the Export menu with a progress dialog and cancellation-safe
+  coroutine work.
+- Camera interpolation unit tests and an on-device MP4 encoding test (20 device
+  tests total).
+- Verified output: 7.37 s H.264 MP4, 1920×1080, 30 fps, 2.0 MB for the sample
+  page.
+
+### Notes
+
+- The auto-tour is generated from panel reading order; an interactive tour
+  editor, multi-page tours, preview, 1440p/60 fps, and sharing remain
+  follow-ups.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

@@ -4,11 +4,15 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -27,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -35,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.export.PageExporter
+import dev.komix.app.export.VideoExporter
 import dev.komix.app.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -55,9 +61,12 @@ fun EditorScreen(
     var showMannequin by remember { mutableStateOf(false) }
     var showFill by remember { mutableStateOf(false) }
     var showBubble by remember { mutableStateOf(false) }
+    var videoProgress by remember { mutableStateOf<Int?>(null) }
     val pngDoneMessage = stringResource(R.string.export_png_done)
     val pdfDoneMessage = stringResource(R.string.export_pdf_done)
     val exportFailedMessage = stringResource(R.string.export_failed)
+    val videoDoneMessage = stringResource(R.string.export_video_done)
+    val videoFailedMessage = stringResource(R.string.export_video_failed)
 
     val pngLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("image/png")
@@ -95,6 +104,34 @@ fun EditorScreen(
         }
     }
 
+    val videoLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("video/mp4")
+    ) { uri ->
+        if (uri != null) {
+            val page = editor.page
+            videoProgress = 0
+            scope.launch {
+                val message = runCatching {
+                    withContext(Dispatchers.IO) {
+                        VideoExporter.writeMp4(
+                            resolver = context.contentResolver,
+                            uri = uri,
+                            page = page,
+                            onProgress = { done, total ->
+                                videoProgress = (done * PERCENT_SCALE / total).coerceIn(0, PERCENT_SCALE)
+                            }
+                        )
+                    }
+                }.fold(
+                    onSuccess = { videoDoneMessage },
+                    onFailure = { videoFailedMessage }
+                )
+                videoProgress = null
+                snackbarHostState.showSnackbar(message)
+            }
+        }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -117,7 +154,8 @@ fun EditorScreen(
                     }
                     ExportMenu(
                         onExportPng = { pngLauncher.launch("komix-page.png") },
-                        onExportPdf = { pdfLauncher.launch("komix-page.pdf") }
+                        onExportPdf = { pdfLauncher.launch("komix-page.pdf") },
+                        onExportVideo = { videoLauncher.launch("komix-tour.mp4") }
                     )
                     TextButton(
                         onClick = onOpenSettings,
@@ -178,10 +216,29 @@ fun EditorScreen(
             onDismiss = { showBubble = false }
         )
     }
+
+    videoProgress?.let { percent ->
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.export_video_title)) },
+            text = {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(48.dp))
+                    Text(stringResource(R.string.export_video_progress, percent))
+                }
+            },
+            confirmButton = {}
+        )
+    }
 }
 
+private const val PERCENT_SCALE = 100
+
 @Composable
-private fun ExportMenu(onExportPng: () -> Unit, onExportPdf: () -> Unit) {
+private fun ExportMenu(onExportPng: () -> Unit, onExportPdf: () -> Unit, onExportVideo: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { expanded = true }) {
@@ -203,6 +260,13 @@ private fun ExportMenu(onExportPng: () -> Unit, onExportPdf: () -> Unit) {
                 onClick = {
                     expanded = false
                     onExportPdf()
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.export_video)) },
+                onClick = {
+                    expanded = false
+                    onExportVideo()
                 }
             )
         }
