@@ -38,6 +38,7 @@ import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.render.PageRenderView
 import dev.komix.render.PageRenderer
+import dev.komix.render.PageSceneCache
 import dev.komix.render.SceneRenderView
 import dev.komix.render.SceneRenderer
 import kotlin.math.abs
@@ -158,18 +159,27 @@ private fun PageCanvas(
                 .testTag(EditorTestTags.PAGE_CANVAS)
                 .semantics { contentDescription = canvasDescription }
         ) {
-            PageRenderer.draw(
-                canvas = drawContext.canvas.nativeCanvas,
-                page = displayPage,
-                view = PageRenderView(
-                    scale = viewport.scale,
-                    offsetX = viewport.offsetX,
-                    offsetY = viewport.offsetY,
-                    showGuides = editor.showGuides,
-                    activePanelId = editor.activePanelId,
-                    traceMode = editor.traceMode
-                )
+            val view = PageRenderView(
+                scale = viewport.scale,
+                offsetX = viewport.offsetX,
+                offsetY = viewport.offsetY,
+                showGuides = editor.showGuides,
+                activePanelId = editor.activePanelId,
+                traceMode = editor.traceMode
             )
+            if (previewPanel != null) {
+                PageRenderer.draw(
+                    canvas = drawContext.canvas.nativeCanvas,
+                    page = displayPage,
+                    view = view
+                )
+            } else {
+                PageSceneCache.draw(
+                    canvas = drawContext.canvas.nativeCanvas,
+                    page = displayPage,
+                    view = view
+                )
+            }
         }
         PageLayoutOverlay(
             editor = editor,

@@ -410,3 +410,13 @@ A feature is done when:
 - size/complexity budgets are met and static analysis passes,
 - docs/ADRs/changelog are updated,
 - the target tablet smoke test passes.
+
+
+## Coverage and architecture gates
+
+- Kover aggregate line coverage must stay at or above 40% (`koverVerify`).
+- Konsist rules keep core model/data platform-independent, keep the app layer
+  out of render/data/scaffold, and forbid test frameworks in production code.
+- Kotlin production files are capped at 800 lines and test files at 1,200 by
+  `scripts/check_size.py`; Detekt enforces class and method budgets.
+- CI runs instrumentation on API 29 and API 35 emulators.

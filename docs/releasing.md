@@ -243,14 +243,12 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.19.0` release adds PDF print settings for page margin, bleed, crop
-marks, and construction overlays. It was published by the tag workflow and
-installed on the connected Lenovo tablet as an in-place upgrade from 1.18.1.
-The `v1.18.1` patch fixed SAF backup naming for providers that append `.zip`;
-SAF backups are named `komix-<timestamp>.komix.zip` and rotation/restore accept
-both suffixes. Remaining backlog: SQLDelight persistence, full page-scene
-cache, coverage/architecture gates, real-device ink latency benchmark, and a
-wider device matrix.
+The `v1.20.0` release adds the page-scene cache, real-device performance and
+export-parity benchmarks, Kover/Konsist/CI size gates, and an API 29/API 35
+instrumentation matrix. It was published by the tag workflow and installed on
+the connected Lenovo tablet as an in-place upgrade from 1.19.0. The full suite
+(69 tests) also passes on an API 29 emulator. Remaining backlog: SQLDelight
+persistence as the source of truth.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

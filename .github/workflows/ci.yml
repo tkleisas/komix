@@ -24,6 +24,9 @@ jobs:
       - name: Check documentation links and required files
         run: python3 scripts/check_docs.py
 
+      - name: Check Kotlin file budgets
+        run: python3 scripts/check_size.py
+
       - name: Test the versioning rules
         run: python3 -m unittest scripts.test_version -v
 
@@ -72,10 +75,14 @@ jobs:
           if-no-files-found: ignore
 
   instrumented:
-    name: Android instrumentation tests
+    name: Android instrumentation (API ${{ matrix.api-level }})
     runs-on: ubuntu-latest
     needs: android
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [29, 35]
     steps:
       - uses: actions/checkout@v7
 
@@ -109,10 +116,10 @@ jobs:
       - name: Run instrumentation tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: default
-          avd-name: komix-ci
+          avd-name: komix-ci-${{ matrix.api-level }}
           disable-animations: true
           emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: ./gradlew :app:connectedDebugAndroidTest --no-daemon

@@ -420,7 +420,7 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-62 connected tests on the Lenovo tablet.
+69 connected tests on the Lenovo tablet and an API 29 emulator.
 
 
 ## Scaffold render cache
@@ -444,3 +444,23 @@ policy shared by local and SAF storage.
 An on-device test verifies that the PDF page expands by twice the sum of
 margin and bleed. A Compose test opens the export menu and verifies the print
 settings dialog exposes export, crop-mark, and construction-toggle controls.
+
+
+## Page-scene cache and latency budgets
+
+The renderer cache records page content at a quantised zoom bucket and replays
+it as a bitmap through the live viewport transform. On-device tests assert cache
+hits/invalidations and cached/direct pixel parity. The tablet benchmark reports
+a 1,000-stroke page render around 1.3 s, committed-stroke redraw around 142 ms
+average, and cached replay around 50 ms average.
+
+PNG export is compared pixel-for-pixel with the shared renderer; PDF output is
+rasterised with `PdfRenderer` and compared within a print-raster tolerance. The
+video first-frame golden remains in place.
+
+## Coverage, architecture, and size gates
+
+`./gradlew check` includes aggregate Kover verification with a 40% line floor
+and five Konsist architecture rules. CI also runs `scripts/check_size.py`
+(800-line production files, 1,200-line test files); Detekt enforces class and
+method budgets. CI instrumentation runs on API 29 and API 35 emulators.

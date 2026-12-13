@@ -6,6 +6,25 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-14
+
+### Added
+
+- Page-scene bitmap cache with zoom bucketing, invalidation on page or view-flag
+  changes, and cached-replay parity coverage.
+- 1,000-stroke render, committed-stroke latency, and cached-replay benchmarks
+  on the Lenovo tablet.
+- PNG/direct-render parity and PDF/direct-render parity tests alongside the
+  existing video-frame golden.
+- Kover aggregate line-coverage floor at 40%, five Konsist architecture rules,
+  a CI Kotlin file-size budget, and Detekt class/method budgets.
+- CI instrumentation matrix for API 29 and API 35; the suite also passes on a
+  local API 29 emulator (69 tests total).
+
+### Notes
+
+- Remaining backlog: SQLDelight persistence as the source of truth.
+
 ## [1.19.0] - 2026-12-14
 
 ### Added

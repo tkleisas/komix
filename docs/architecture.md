@@ -473,3 +473,11 @@ TDD is the default workflow, and size/complexity budgets are merge gates; see
 | [0007](adr/0007-local-data-and-format.md) | SQLite, assets, and `.komix` archive |
 | [0008](adr/0008-tdd-and-maintainability.md) | TDD, coverage floors, and size/decomposition budgets |
 | [0009](adr/0009-document-history-and-project-ownership.md) | Project-level history; project data vs app preferences |
+
+
+## Page-scene cache
+
+`PageSceneCache` rasterises the page at a zoom bucket and replays the bitmap
+through the current viewport transform. The page object identity, guide/trace
+flags, active panel, and zoom bucket form the cache key. Panel drag previews
+bypass the cache; exports use the direct renderer so output parity is exact.

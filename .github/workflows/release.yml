@@ -50,6 +50,7 @@ jobs:
       - name: Check documentation and versioning
         run: |
           python3 scripts/check_docs.py
+          python3 scripts/check_size.py
           python3 -m unittest scripts.test_version -v
 
       - name: Require release signing secrets

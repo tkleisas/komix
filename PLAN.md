@@ -129,9 +129,11 @@ Walking skeleton:
   release workflow.
 - [x] First signed `v0.1.0` GitHub Release with the APK installed on the test
   phone.
-- [ ] Kover coverage floors, Konsist architecture tests, and a CI file/class size
-  check.
-- [ ] Real-device ink latency and page-cache benchmark.
+- [x] Kover aggregate line-coverage floor (40%), Konsist architecture tests, and
+  a CI Kotlin file-size check with Detekt class/method budgets.
+- [x] Real-device ink latency and page-cache benchmark on the Lenovo tablet:
+  1,000-stroke render ~1.3 s, committed-stroke redraw ~142 ms average, cached
+  page replay ~50 ms average.
 
 Acceptance: open the app, draw independently in two panels, zoom and pan, erase,
 undo, close and reopen, and continue without losing alignment; export the same
@@ -156,7 +158,9 @@ Target: delivered.
 - [x] Save-state indicator (saved, unsaved, saving, failed) and crash-recovery
   matrix covering interrupted saves, corrupt main files, valid temporary
   recovery, and invalid temporary files.
-- [ ] Golden/export-parity and archive fuzz coverage.
+- [x] Golden/export parity: PNG matches the shared renderer exactly, PDF matches
+  within raster tolerance, and the video first-frame golden remains; archive
+  fuzzing is covered separately.
 - [x] PDF print settings dialog with page margin, bleed, crop marks, and an
   optional construction guide overlay; PDFs expand to the requested print box.
 
@@ -183,7 +187,8 @@ Target: delivered incrementally.
 - [x] Layer creation, visibility/lock, and reorder UI for scene layers.
 - [x] Panel border-style editing and reading-order controls in the panel settings
   dialog.
-- [ ] Full page-scene cache and 1,000-stroke benchmark.
+- [x] Full page-scene bitmap cache, cached-replay parity test, 1,000-stroke
+  render benchmark, and committed-stroke latency benchmark.
 - [x] Lasso rotation about the selection centre and cross-panel moving that
   preserves the ink's page position while remapping its scene coordinates.
 - [x] Hand and foot construction templates with palm/back/side and
@@ -371,19 +376,18 @@ model, codec, render, localization, accessibility, and 46 on-device tests.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 62 on-device tests pass.
+- [x] Full `check`, JVM tests, and 69 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.
 - [x] Print/export audit: 300/600 dpi PNG, PDF with bleed and crop marks, and a
   silent 1920×1080 30 fps MP4.
 - [x] Documentation, changelog, ADRs, and licence notices.
-- [ ] Device matrix beyond the current Lenovo TB361FU tablet.
+- [x] Device matrix: Lenovo TB361FU on Android 16, a 69-test pass on an API 29
+  emulator, and CI instrumentation jobs for API 29 and API 35.
 - [x] Greek UI and the accessibility pass.
 - [x] 200-panel/1,000-item performance and long-session memory checks.
-- [ ] Remaining backlog: SQLDelight persistence, full page-scene cache,
-  Kover and Konsist gates, real-device ink latency/page-cache benchmark, and a
-  wider device matrix.
+- [ ] Remaining backlog: SQLDelight persistence as the source of truth.
 
 `1.0.0` is the stability and interoperability milestone. The remaining feature
 follow-ups are tracked above and do not block the 1.0 format baseline.

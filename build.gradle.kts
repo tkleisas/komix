@@ -7,4 +7,27 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.spotless) apply false
+    alias(libs.plugins.kover)
+}
+
+dependencies {
+    kover(project(":app"))
+    kover(project(":core:data"))
+    kover(project(":core:model"))
+    kover(project(":render"))
+    kover(project(":scaffold"))
+}
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(40)
+            }
+        }
+    }
+}
+
+tasks.named("check") {
+    dependsOn("koverVerify")
 }
