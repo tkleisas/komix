@@ -17,7 +17,8 @@ data class PageRenderView(
     val offsetX: Float,
     val offsetY: Float,
     val showGuides: Boolean = false,
-    val activePanelId: PanelId? = null
+    val activePanelId: PanelId? = null,
+    val traceMode: Boolean = false
 ) {
     init {
         require(scale.isFinite() && scale > 0f) { "Page render scale must be positive" }
@@ -38,6 +39,7 @@ object PageRenderer {
     private const val DOUBLE_BORDER_INSET_FACTOR = 2f
     private const val DOUBLE_BORDER_WIDTH_FACTOR = 0.6f
     private const val SCENE_WHITE = 0xFFFFFFFF.toInt()
+    private const val TRACE_INK_ALPHA = 0.28f
 
     fun draw(canvas: Canvas, page: ComicPage, view: PageRenderView) {
         canvas.save()
@@ -83,7 +85,8 @@ object PageRenderer {
             canvas = canvas,
             scene = panel.scene,
             inkScale = view.scale * panel.scene.view.scale,
-            showGuides = view.showGuides
+            showGuides = view.showGuides,
+            inkAlpha = if (view.traceMode) TRACE_INK_ALPHA else 1f
         )
         canvas.restore()
         canvas.restore()

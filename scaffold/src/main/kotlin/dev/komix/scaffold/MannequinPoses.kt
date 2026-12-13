@@ -1,0 +1,129 @@
+@file:Suppress("MagicNumber")
+
+package dev.komix.scaffold
+
+import dev.komix.core.model.MannequinPose
+
+internal data class PoseAngles(
+    val rootDrop: Float = 0f,
+    val torsoLean: Float = 0f,
+    val torsoTwist: Float = 0f,
+    val armSwingL: Float = 0f,
+    val armSwingR: Float = 0f,
+    val shoulderLiftL: Float = 0f,
+    val shoulderLiftR: Float = 0f,
+    val elbowBendL: Float = 0f,
+    val elbowBendR: Float = 0f,
+    val hipSwingL: Float = 0f,
+    val hipSwingR: Float = 0f,
+    val kneeBendL: Float = 0f,
+    val kneeBendR: Float = 0f
+)
+
+/** Preset joint-angle tables. Direct joint posing arrives in 0.6. */
+internal object MannequinPoses {
+    fun angles(pose: MannequinPose): PoseAngles = when (pose) {
+        MannequinPose.STANDING -> standing()
+        MannequinPose.CONTRAPPOSTO -> contrapposto()
+        MannequinPose.WALK -> walk()
+        MannequinPose.RUN -> run()
+        MannequinPose.SIT -> sit()
+        MannequinPose.CROUCH -> crouch()
+        MannequinPose.REACH -> reach()
+        MannequinPose.PUNCH -> punch()
+    }
+
+    private fun standing() = PoseAngles(
+        shoulderLiftL = -8f,
+        shoulderLiftR = 8f,
+        elbowBendL = 6f,
+        elbowBendR = 6f
+    )
+
+    private fun contrapposto() = PoseAngles(
+        shoulderLiftL = -10f,
+        shoulderLiftR = 12f,
+        hipSwingL = 4f,
+        hipSwingR = -6f,
+        kneeBendL = 12f,
+        kneeBendR = 6f,
+        torsoLean = 3f,
+        torsoTwist = 5f
+    )
+
+    private fun walk() = PoseAngles(
+        armSwingL = -28f,
+        armSwingR = 28f,
+        elbowBendL = 18f,
+        elbowBendR = 18f,
+        hipSwingL = 24f,
+        hipSwingR = -24f,
+        kneeBendL = 14f,
+        kneeBendR = 26f,
+        torsoLean = 3f,
+        torsoTwist = -6f
+    )
+
+    private fun run() = PoseAngles(
+        armSwingL = -58f,
+        armSwingR = 58f,
+        elbowBendL = 62f,
+        elbowBendR = 62f,
+        hipSwingL = 42f,
+        hipSwingR = -46f,
+        kneeBendL = 32f,
+        kneeBendR = 76f,
+        torsoLean = 12f,
+        torsoTwist = -10f
+    )
+
+    private fun sit() = PoseAngles(
+        rootDrop = -1.6f,
+        armSwingL = -20f,
+        armSwingR = 20f,
+        elbowBendL = 45f,
+        elbowBendR = 45f,
+        hipSwingL = 82f,
+        hipSwingR = 82f,
+        kneeBendL = 88f,
+        kneeBendR = 88f,
+        torsoLean = 6f
+    )
+
+    private fun crouch() = PoseAngles(
+        rootDrop = -1.2f,
+        armSwingL = -20f,
+        armSwingR = 20f,
+        elbowBendL = 35f,
+        elbowBendR = 35f,
+        hipSwingL = 62f,
+        hipSwingR = 62f,
+        kneeBendL = 112f,
+        kneeBendR = 112f,
+        torsoLean = 18f
+    )
+
+    private fun reach() = PoseAngles(
+        armSwingL = -145f,
+        armSwingR = -110f,
+        elbowBendL = -8f,
+        elbowBendR = 12f,
+        hipSwingL = -5f,
+        hipSwingR = 5f,
+        torsoLean = -5f,
+        torsoTwist = 8f
+    )
+
+    private fun punch() = PoseAngles(
+        armSwingL = -82f,
+        armSwingR = 22f,
+        elbowBendL = 6f,
+        elbowBendR = 62f,
+        hipSwingL = 18f,
+        hipSwingR = -18f,
+        kneeBendL = 18f,
+        kneeBendR = 10f,
+        torsoLean = 8f,
+        torsoTwist = 26f
+    )
+}

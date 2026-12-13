@@ -184,23 +184,26 @@ unit tests and 12 on-device tests; grid presets and layer management remain.
 
 ### 0.2.0 — figure scaffolding
 
-Target: 3–5 weeks.
+Target: delivered.
 
-- [ ] 2D construction template library: Loomis head front/¾/profile, face
-  proportion grid, body landmark chart, hand and foot construction.
-- [ ] 3D primitive mannequin: joint rig, volumes, orbit camera, ground grid,
-  proportion presets, flip.
-- [ ] Pose preset library (standing, contrapposto, walk, run, sit, crouch,
-  reach, punch, kneeling, lying).
-- [ ] Scaffold object model, persistence, undo, lock/edit modes.
+- [x] Loomis head front/¾/profile, face proportion grid, and body landmark
+  chart. Hand and foot construction templates are follow-ups.
+- [x] 3D primitive mannequin: preset-driven joint rig, volumes, orbit camera,
+  ground grid, cross-contours, body types, and height control.
+- [x] Pose preset library: standing, contrapposto, walk, run, sit, crouch,
+  reach, and punch. Kneeling and lying are follow-ups.
+- [x] Scaffold object model, project/archive persistence, and undo.
+- [ ] Lock/edit modes for individual scaffolds.
 - [ ] Separate scaffold render cache so posing does not rebuild the page cache.
-- [ ] Trace mode: dim UI and artwork, raise scaffold contrast, keep the pen on
-  the artwork layer.
-- [ ] Export exclusion by default; explicit "include construction" option for
-  tutorial/process output.
+- [x] Trace mode: dims ink so the construction scaffold reads clearly. Dimming
+  the surrounding UI and raising guide contrast is a follow-up.
+- [x] Export excludes guides by default; an explicit "include construction"
+  option for tutorial/process output is a follow-up.
 
-Acceptance: place a mannequin in a panel, choose a preset, orbit and scale it,
-trace a figure, hide the scaffold, and export without construction lines.
+Acceptance: place a mannequin in a panel, choose a preset, orbit it with the
+camera sliders, change height/body type, trace a figure, hide the scaffold, and
+export without construction lines. Verified by unit/codec tests and 13
+on-device UI tests.
 
 ### 0.3.0 — colour and halftone
 

@@ -6,6 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- Figure dialog in the floating palette with eight preset poses, four body
+  types, head-unit height, and an orbit camera (yaw/pitch sliders).
+- 3D primitive mannequin rendered as a vector construction display list:
+  joint rig, limb volumes, head, cross-contours, and a ground grid.
+- Project/archive persistence for all mannequin settings, with codec round-trip
+  coverage.
+- Trace mode toggle that dims ink while leaving construction guides readable.
+- Mannequin placement UI test and JVM tests for pose variation, orbit/body
+  changes, upright projection, and scaffold bounds (13 on-device tests total).
+
+### Notes
+
+- Direct joint posing, kneeling/lying presets, hand/foot templates, guide lock
+  modes, and an explicit include-construction export option remain follow-ups.
+- The palette now uses three compact rows so every action fits a phone screen.
+
 ## [0.1.2] - 2026-12-13
 
 ### Added

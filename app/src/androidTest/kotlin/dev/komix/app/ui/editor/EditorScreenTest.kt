@@ -165,6 +165,34 @@ class EditorScreenTest {
         }
     }
 
+    @Test
+    fun addingAMannequinFromThePalettePlacesAThreeDimensionalGuide() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performClick()
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_ADD).performClick()
+        compose.runOnIdle {
+            val panel = requireNotNull(editor.activePanel)
+            val guides = panel.scene.layerOfKind(LayerKind.GUIDES)?.items.orEmpty()
+            assertTrue(
+                guides.any {
+                    it is dev.komix.core.model.ScaffoldBlock &&
+                        it.spec is dev.komix.core.model.ScaffoldSpec.Mannequin3D
+                }
+            )
+        }
+    }
+
     private fun pageWithStroke(): ComicPage {
         val page = SampleDocument.create()
         val panel = page.panels.first()

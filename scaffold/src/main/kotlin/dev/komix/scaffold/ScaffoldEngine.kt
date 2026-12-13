@@ -9,5 +9,6 @@ object ScaffoldEngine {
         is ScaffoldSpec.LoomisHead -> LoomisHeadScaffold.build(spec)
         is ScaffoldSpec.FaceGrid -> FaceGridScaffold.build(spec)
         is ScaffoldSpec.BodyProportions -> BodyProportionsScaffold.build(spec)
+        is ScaffoldSpec.Mannequin3D -> MannequinScaffold.build(spec)
     }.transformed(block.transform)
 }

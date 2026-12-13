@@ -243,11 +243,11 @@ Recommended repository settings:
 
 ## Current status
 
-The `v0.1.0` release contains the two-panel walking skeleton, project-level
-undo, atomic autosave with close/reopen recovery, PNG/PDF export, and the
-versioned project codec. It was published by the tag workflow and installed on
-the test phone. Transactional SQLDelight persistence, portable archives, and
-rotating backups are planned for 0.1.1.
+The `v0.2.0` release adds the preset-driven 3D mannequin, body types, orbit
+camera, ground grid, trace mode, and mannequin persistence on top of the 0.1.x
+drawing, panel, archive, and backup foundation. It was published by the tag
+workflow and installed on the test phone. Direct joint posing and the remaining
+figure templates are planned for 0.6.0; colour/halftone starts 0.3.0.
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

@@ -132,6 +132,7 @@ class PanelCompositionController(
         }
         val height = when (spec) {
             is ScaffoldSpec.BodyProportions -> spec.headUnits * HEAD_UNIT_PT * GUIDE_SCALE
+            is ScaffoldSpec.Mannequin3D -> spec.heightHeadUnits * HEAD_UNIT_PT * GUIDE_SCALE
             else -> CANONICAL_HEIGHT_PT * GUIDE_SCALE
         }
         val width = CANONICAL_WIDTH_PT * GUIDE_SCALE

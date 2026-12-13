@@ -64,6 +64,9 @@ class EditorStateHolder(initialProject: ComicProject) {
     var framing: Boolean by mutableStateOf(false)
         private set
 
+    var traceMode: Boolean by mutableStateOf(false)
+        private set
+
     var selectedTool: EditorTool by mutableStateOf(EditorTool.PEN)
         private set
 
@@ -139,6 +142,10 @@ class EditorStateHolder(initialProject: ComicProject) {
             framing = !framing
             selectedTool = EditorTool.PEN
         }
+    }
+
+    fun toggleTraceMode() {
+        traceMode = !traceMode
     }
 
     fun setInkColor(colorArgb: Int) {

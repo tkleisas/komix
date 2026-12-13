@@ -3,13 +3,32 @@ package dev.komix.core.model
 enum class ScaffoldKind {
     LOOMIS_HEAD,
     FACE_GRID,
-    BODY_PROPORTIONS
+    BODY_PROPORTIONS,
+    MANNEQUIN_3D
 }
 
 enum class LoomisView {
     FRONT,
     THREE_QUARTER,
     PROFILE
+}
+
+enum class MannequinPose {
+    STANDING,
+    CONTRAPPOSTO,
+    WALK,
+    RUN,
+    SIT,
+    CROUCH,
+    REACH,
+    PUNCH
+}
+
+enum class MannequinBodyType {
+    NEUTRAL,
+    MASCULINE,
+    FEMININE,
+    CHILD
 }
 
 /** Parametric construction guide. The renderer derives all geometry from this. */
@@ -38,6 +57,35 @@ sealed interface ScaffoldSpec {
             const val MIN_HEAD_UNITS: Int = 4
             const val MAX_HEAD_UNITS: Int = 10
             const val DEFAULT_HEAD_UNITS: Int = 8
+        }
+    }
+
+    data class Mannequin3D(
+        val pose: MannequinPose = MannequinPose.STANDING,
+        val bodyType: MannequinBodyType = MannequinBodyType.NEUTRAL,
+        val yawDegrees: Float = 0f,
+        val pitchDegrees: Float = 0f,
+        val rollDegrees: Float = 0f,
+        val heightHeadUnits: Float = 8f,
+        val showCrossContours: Boolean = true,
+        val showGroundGrid: Boolean = true
+    ) : ScaffoldSpec {
+        init {
+            require(yawDegrees.isFinite() && pitchDegrees.isFinite() && rollDegrees.isFinite()) {
+                "Mannequin camera angles must be finite"
+            }
+            require(heightHeadUnits in MIN_HEIGHT_HEAD_UNITS..MAX_HEIGHT_HEAD_UNITS) {
+                "Mannequin height must be between $MIN_HEIGHT_HEAD_UNITS and " +
+                    "$MAX_HEIGHT_HEAD_UNITS head units"
+            }
+        }
+
+        override val kind: ScaffoldKind = ScaffoldKind.MANNEQUIN_3D
+
+        companion object {
+            const val MIN_HEIGHT_HEAD_UNITS: Float = 4f
+            const val MAX_HEIGHT_HEAD_UNITS: Float = 10f
+            const val DEFAULT_HEIGHT_HEAD_UNITS: Float = 8f
         }
     }
 }

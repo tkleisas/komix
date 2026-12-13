@@ -124,6 +124,11 @@ class EditorStateHolderTest {
         editor.setInkSize(4f)
         assertEquals(0xFFC62828.toInt(), editor.inkColorArgb)
         assertEquals(4f, editor.inkSizePt)
+
+        editor.toggleTraceMode()
+        assertTrue(editor.traceMode)
+        editor.toggleTraceMode()
+        assertFalse(editor.traceMode)
     }
 
     @Test

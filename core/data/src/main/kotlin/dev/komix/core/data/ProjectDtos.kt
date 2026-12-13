@@ -111,6 +111,14 @@ internal data class ScaffoldDto(
     val showEyeColumns: Boolean? = null,
     val showEarLines: Boolean? = null,
     val headUnits: Int? = null,
+    val mannequinPose: String? = null,
+    val bodyType: String? = null,
+    val yawDegrees: Float? = null,
+    val pitchDegrees: Float? = null,
+    val rollDegrees: Float? = null,
+    val heightHeadUnits: Float? = null,
+    val showCrossContours: Boolean? = null,
+    val showGroundGrid: Boolean? = null,
     val transform: ScaffoldTransformDto,
     val style: ScaffoldStyleDto
 )

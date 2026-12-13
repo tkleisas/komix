@@ -2,6 +2,8 @@ package dev.komix.scaffold
 
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LoomisView
+import dev.komix.core.model.MannequinBodyType
+import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.ScaffoldBlock
@@ -135,6 +137,70 @@ class ScaffoldEngineTest {
         assertTrue(abs(line.start.x - 90f) < 0.01f)
         assertTrue(abs(line.end.x - 110f) < 0.01f)
         assertTrue(abs(line.start.y - 50f) < 0.01f)
+    }
+
+    @Test
+    fun `mannequin poses produce distinct 3d construction`() {
+        val standing = ScaffoldEngine.build(
+            block(ScaffoldSpec.Mannequin3D(pose = MannequinPose.STANDING))
+        )
+        val walk = ScaffoldEngine.build(
+            block(ScaffoldSpec.Mannequin3D(pose = MannequinPose.WALK))
+        )
+        val punch = ScaffoldEngine.build(
+            block(ScaffoldSpec.Mannequin3D(pose = MannequinPose.PUNCH))
+        )
+
+        assertTrue(standing.primitives.size > 20)
+        assertTrue(walk.primitives.isNotEmpty())
+        assertTrue(punch.primitives.isNotEmpty())
+        assertTrue(standing != walk)
+        assertTrue(walk != punch)
+        assertTrue(standing.bounds.height > 100f)
+    }
+
+    @Test
+    fun `mannequin orbit and body type change the projection`() {
+        val front = ScaffoldEngine.build(
+            block(ScaffoldSpec.Mannequin3D(yawDegrees = 0f, pitchDegrees = 0f))
+        )
+        val threeQuarter = ScaffoldEngine.build(
+            block(ScaffoldSpec.Mannequin3D(yawDegrees = 40f, pitchDegrees = -12f))
+        )
+        val feminine = ScaffoldEngine.build(
+            block(
+                ScaffoldSpec.Mannequin3D(
+                    bodyType = MannequinBodyType.FEMININE,
+                    heightHeadUnits = 7.5f
+                )
+            )
+        )
+
+        assertTrue(front != threeQuarter)
+        assertTrue(front != feminine)
+        assertTrue(threeQuarter.bounds.width > 40f)
+    }
+
+    @Test
+    fun `standing mannequin is upright with the ground below the head`() {
+        val display = ScaffoldEngine.build(
+            block(
+                ScaffoldSpec.Mannequin3D(
+                    pose = MannequinPose.STANDING,
+                    yawDegrees = 0f,
+                    pitchDegrees = 0f
+                )
+            )
+        )
+        val head = display.primitives
+            .filterIsInstance<GuidePrimitive.Ellipse>()
+            .maxBy { it.radiusX }
+        val lowestLine = display.primitives
+            .filterIsInstance<GuidePrimitive.Line>()
+            .maxOf { maxOf(it.start.y, it.end.y) }
+
+        assertTrue(head.center.y < display.bounds.center.y)
+        assertTrue(lowestLine > head.center.y + display.bounds.height * 0.5f)
     }
 
     @Test

@@ -52,6 +52,7 @@ fun EditorScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    var showMannequin by remember { mutableStateOf(false) }
     val pngDoneMessage = stringResource(R.string.export_png_done)
     val pdfDoneMessage = stringResource(R.string.export_pdf_done)
     val exportFailedMessage = stringResource(R.string.export_failed)
@@ -146,9 +147,17 @@ fun EditorScreen(
                 paletteY = settings.paletteY,
                 collapsed = settings.paletteCollapsed,
                 onPlacement = onPalettePlacement,
-                onCollapsedChange = onPaletteCollapsed
+                onCollapsedChange = onPaletteCollapsed,
+                onOpenMannequin = { showMannequin = true }
             )
         }
+    }
+
+    if (showMannequin) {
+        MannequinDialog(
+            onAdd = { spec -> editor.panels.addGuide(spec) },
+            onDismiss = { showMannequin = false }
+        )
     }
 }
 

@@ -4,6 +4,8 @@ import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LoomisView
+import dev.komix.core.model.MannequinBodyType
+import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldKind
@@ -102,23 +104,53 @@ private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec)
         transform = transform.toDto(),
         style = style.toDto()
     )
+
+    is ScaffoldSpec.Mannequin3D -> ScaffoldDto(
+        kind = current.kind.name,
+        mannequinPose = current.pose.name,
+        bodyType = current.bodyType.name,
+        yawDegrees = current.yawDegrees,
+        pitchDegrees = current.pitchDegrees,
+        rollDegrees = current.rollDegrees,
+        heightHeadUnits = current.heightHeadUnits,
+        showCrossContours = current.showCrossContours,
+        showGroundGrid = current.showGroundGrid,
+        transform = transform.toDto(),
+        style = style.toDto()
+    )
 }
 
 private fun ScaffoldDto.toSpec(): ScaffoldSpec = when (enumValue<ScaffoldKind>(kind, "scaffold kind")) {
-    ScaffoldKind.LOOMIS_HEAD -> ScaffoldSpec.LoomisHead(
-        view = enumValue(view ?: LoomisView.FRONT.name, "loomis view"),
-        showFeatureLines = showFeatureLines ?: true
-    )
-
-    ScaffoldKind.FACE_GRID -> ScaffoldSpec.FaceGrid(
-        showEyeColumns = showEyeColumns ?: true,
-        showEarLines = showEarLines ?: true
-    )
-
-    ScaffoldKind.BODY_PROPORTIONS -> ScaffoldSpec.BodyProportions(
-        headUnits = headUnits ?: ScaffoldSpec.BodyProportions.DEFAULT_HEAD_UNITS
-    )
+    ScaffoldKind.LOOMIS_HEAD -> loomisSpec()
+    ScaffoldKind.FACE_GRID -> faceGridSpec()
+    ScaffoldKind.BODY_PROPORTIONS -> bodyProportionsSpec()
+    ScaffoldKind.MANNEQUIN_3D -> mannequinSpec()
 }
+
+private fun ScaffoldDto.loomisSpec(): ScaffoldSpec.LoomisHead = ScaffoldSpec.LoomisHead(
+    view = enumValue(view ?: LoomisView.FRONT.name, "loomis view"),
+    showFeatureLines = showFeatureLines ?: true
+)
+
+private fun ScaffoldDto.faceGridSpec(): ScaffoldSpec.FaceGrid = ScaffoldSpec.FaceGrid(
+    showEyeColumns = showEyeColumns ?: true,
+    showEarLines = showEarLines ?: true
+)
+
+private fun ScaffoldDto.bodyProportionsSpec(): ScaffoldSpec.BodyProportions = ScaffoldSpec.BodyProportions(
+    headUnits = headUnits ?: ScaffoldSpec.BodyProportions.DEFAULT_HEAD_UNITS
+)
+
+private fun ScaffoldDto.mannequinSpec(): ScaffoldSpec.Mannequin3D = ScaffoldSpec.Mannequin3D(
+    pose = enumValue(mannequinPose ?: MannequinPose.STANDING.name, "mannequin pose"),
+    bodyType = enumValue(bodyType ?: MannequinBodyType.NEUTRAL.name, "body type"),
+    yawDegrees = yawDegrees ?: 0f,
+    pitchDegrees = pitchDegrees ?: 0f,
+    rollDegrees = rollDegrees ?: 0f,
+    heightHeadUnits = heightHeadUnits ?: ScaffoldSpec.Mannequin3D.DEFAULT_HEIGHT_HEAD_UNITS,
+    showCrossContours = showCrossContours ?: true,
+    showGroundGrid = showGroundGrid ?: true
+)
 
 private fun ScaffoldTransform.toDto(): ScaffoldTransformDto = ScaffoldTransformDto(
     xPt = xPt,

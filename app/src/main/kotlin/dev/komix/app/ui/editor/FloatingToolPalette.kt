@@ -46,7 +46,6 @@ import dev.komix.app.R
 import dev.komix.app.editor.EditorMode
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
-import dev.komix.core.model.ScaffoldSpec
 import kotlin.math.roundToInt
 
 private const val DRAG_HANDLE_LINES = 3
@@ -59,6 +58,7 @@ fun FloatingToolPalette(
     collapsed: Boolean,
     onPlacement: (Float, Float) -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
+    onOpenMannequin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -102,6 +102,7 @@ fun FloatingToolPalette(
                 ExpandedPalette(
                     editor = editor,
                     onCollapse = { onCollapsedChange(true) },
+                    onOpenMannequin = onOpenMannequin,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
                             val baseX = paletteX * availableX
@@ -162,10 +163,15 @@ private fun CompactPalette(editor: EditorStateHolder, onExpand: () -> Unit, drag
 }
 
 @Composable
-private fun ExpandedPalette(editor: EditorStateHolder, onCollapse: () -> Unit, dragModifier: Modifier) {
+private fun ExpandedPalette(
+    editor: EditorStateHolder,
+    onCollapse: () -> Unit,
+    onOpenMannequin: () -> Unit,
+    dragModifier: Modifier
+) {
     Column(
         modifier = Modifier
-            .width(300.dp)
+            .width(336.dp)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -174,6 +180,22 @@ private fun ExpandedPalette(editor: EditorStateHolder, onCollapse: () -> Unit, d
             Text(stringResource(R.string.palette_title), style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.weight(1f))
             TextButton(
+                onClick = editor::toggleTraceMode,
+                modifier = Modifier.testTag(EditorTestTags.TRACE_TOOL)
+            ) {
+                Text(
+                    text = stringResource(R.string.trace_mode),
+                    color = if (editor.traceMode) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
+            TextButton(onClick = editor.panels::cloneActivePanel) {
+                Text(stringResource(R.string.clone_panel))
+            }
+            TextButton(
                 onClick = onCollapse,
                 modifier = Modifier.testTag(EditorTestTags.PALETTE_COLLAPSE)
             ) {
@@ -181,67 +203,66 @@ private fun ExpandedPalette(editor: EditorStateHolder, onCollapse: () -> Unit, d
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = editor.selectedTool == EditorTool.PEN,
-                        onClick = { editor.selectTool(EditorTool.PEN) },
-                        label = { Text(stringResource(R.string.pen_tool)) },
-                        modifier = Modifier.testTag(EditorTestTags.PEN_TOOL)
-                    )
-                    FilterChip(
-                        selected = editor.selectedTool == EditorTool.ERASER,
-                        onClick = { editor.selectTool(EditorTool.ERASER) },
-                        label = { Text(stringResource(R.string.eraser_tool)) },
-                        modifier = Modifier.testTag(EditorTestTags.ERASER_TOOL)
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = editor.selectedTool == EditorTool.LASSO,
-                        onClick = { editor.selectTool(EditorTool.LASSO) },
-                        label = { Text(stringResource(R.string.lasso_tool)) },
-                        modifier = Modifier.testTag(EditorTestTags.LASSO_TOOL)
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = editor.mode == EditorMode.PAGE_LAYOUT,
-                        onClick = { editor.selectMode(EditorMode.PAGE_LAYOUT) },
-                        label = { Text(stringResource(R.string.page_layout)) },
-                        modifier = Modifier.testTag(EditorTestTags.PAGE_MODE)
-                    )
-                    FilterChip(
-                        selected = editor.mode == EditorMode.PANEL_FOCUS,
-                        onClick = { editor.selectMode(EditorMode.PANEL_FOCUS) },
-                        label = { Text(stringResource(R.string.panel_focus)) },
-                        modifier = Modifier.testTag(EditorTestTags.PANEL_MODE)
-                    )
-                }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(
+                selected = editor.selectedTool == EditorTool.PEN,
+                onClick = { editor.selectTool(EditorTool.PEN) },
+                label = { Text(stringResource(R.string.pen_tool)) },
+                modifier = Modifier.testTag(EditorTestTags.PEN_TOOL)
+            )
+            FilterChip(
+                selected = editor.selectedTool == EditorTool.ERASER,
+                onClick = { editor.selectTool(EditorTool.ERASER) },
+                label = { Text(stringResource(R.string.eraser_tool)) },
+                modifier = Modifier.testTag(EditorTestTags.ERASER_TOOL)
+            )
+            FilterChip(
+                selected = editor.selectedTool == EditorTool.LASSO,
+                onClick = { editor.selectTool(EditorTool.LASSO) },
+                label = { Text(stringResource(R.string.lasso_tool)) },
+                modifier = Modifier.testTag(EditorTestTags.LASSO_TOOL)
+            )
+            TextButton(
+                onClick = onOpenMannequin,
+                modifier = Modifier.testTag(EditorTestTags.MANNEQUIN_TOOL)
+            ) {
+                Text(stringResource(R.string.figure_tool))
             }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (editor.mode == EditorMode.PANEL_FOCUS) {
-                    FilterChip(
-                        selected = editor.framing,
-                        onClick = { editor.toggleFraming() },
-                        label = { Text(stringResource(R.string.frame_scene)) },
-                        modifier = Modifier.testTag(EditorTestTags.FRAME_TOOL)
-                    )
-                } else {
-                    TextButton(
-                        onClick = editor.panels::addPanel,
-                        modifier = Modifier.testTag(EditorTestTags.ADD_PANEL)
-                    ) {
-                        Text(stringResource(R.string.add_panel))
-                    }
-                    TextButton(
-                        onClick = editor.panels::deleteActivePanel,
-                        enabled = editor.page.panels.size > 1,
-                        modifier = Modifier.testTag(EditorTestTags.DELETE_PANEL)
-                    ) {
-                        Text(stringResource(R.string.delete_panel))
-                    }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilterChip(
+                selected = editor.mode == EditorMode.PAGE_LAYOUT,
+                onClick = { editor.selectMode(EditorMode.PAGE_LAYOUT) },
+                label = { Text(stringResource(R.string.page_layout)) },
+                modifier = Modifier.testTag(EditorTestTags.PAGE_MODE)
+            )
+            FilterChip(
+                selected = editor.mode == EditorMode.PANEL_FOCUS,
+                onClick = { editor.selectMode(EditorMode.PANEL_FOCUS) },
+                label = { Text(stringResource(R.string.panel_focus)) },
+                modifier = Modifier.testTag(EditorTestTags.PANEL_MODE)
+            )
+            if (editor.mode == EditorMode.PAGE_LAYOUT) {
+                TextButton(
+                    onClick = editor.panels::addPanel,
+                    modifier = Modifier.testTag(EditorTestTags.ADD_PANEL)
+                ) {
+                    Text(stringResource(R.string.add_panel))
+                }
+                TextButton(
+                    onClick = editor.panels::deleteActivePanel,
+                    enabled = editor.page.panels.size > 1,
+                    modifier = Modifier.testTag(EditorTestTags.DELETE_PANEL)
+                ) {
+                    Text(stringResource(R.string.delete_panel))
+                }
+            } else if (editor.selectedStrokeIds.isNotEmpty()) {
+                TextButton(
+                    onClick = editor.lasso::deleteSelection,
+                    modifier = Modifier.testTag(EditorTestTags.DELETE_SELECTION)
+                ) {
+                    Text(stringResource(R.string.delete_selection))
                 }
                 FilterChip(
                     selected = editor.showGuides,
@@ -249,26 +270,19 @@ private fun ExpandedPalette(editor: EditorStateHolder, onCollapse: () -> Unit, d
                     label = { Text(stringResource(R.string.guides)) },
                     modifier = Modifier.testTag(EditorTestTags.GUIDES)
                 )
-                if (editor.mode == EditorMode.PANEL_FOCUS) {
-                    if (editor.selectedStrokeIds.isEmpty()) {
-                        TextButton(
-                            onClick = { editor.panels.addGuide(ScaffoldSpec.FaceGrid()) },
-                            modifier = Modifier.testTag(EditorTestTags.GUIDE_TOOL)
-                        ) {
-                            Text(stringResource(R.string.guide_tool))
-                        }
-                    } else {
-                        TextButton(
-                            onClick = editor.lasso::deleteSelection,
-                            modifier = Modifier.testTag(EditorTestTags.DELETE_SELECTION)
-                        ) {
-                            Text(stringResource(R.string.delete_selection))
-                        }
-                    }
-                }
-                TextButton(onClick = editor.panels::cloneActivePanel) {
-                    Text(stringResource(R.string.clone_panel))
-                }
+            } else {
+                FilterChip(
+                    selected = editor.framing,
+                    onClick = { editor.toggleFraming() },
+                    label = { Text(stringResource(R.string.frame_scene)) },
+                    modifier = Modifier.testTag(EditorTestTags.FRAME_TOOL)
+                )
+                FilterChip(
+                    selected = editor.showGuides,
+                    onClick = editor::toggleGuides,
+                    label = { Text(stringResource(R.string.guides)) },
+                    modifier = Modifier.testTag(EditorTestTags.GUIDES)
+                )
             }
         }
     }

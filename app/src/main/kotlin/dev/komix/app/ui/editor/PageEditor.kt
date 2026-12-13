@@ -152,7 +152,8 @@ private fun PageCanvas(
                     offsetX = viewport.offsetX,
                     offsetY = viewport.offsetY,
                     showGuides = editor.showGuides,
-                    activePanelId = editor.activePanelId
+                    activePanelId = editor.activePanelId,
+                    traceMode = editor.traceMode
                 )
             )
         }
@@ -187,7 +188,8 @@ private fun SceneCanvas(editor: EditorStateHolder, panel: Panel, viewport: PageV
                     scale = viewport.scale,
                     offsetX = viewport.offsetX,
                     offsetY = viewport.offsetY,
-                    showGuides = editor.showGuides
+                    showGuides = editor.showGuides,
+                    traceMode = editor.traceMode
                 )
             )
         }

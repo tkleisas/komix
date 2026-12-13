@@ -8,6 +8,7 @@ import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.LoomisView
+import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.PageId
 import dev.komix.core.model.PageSpec
 import dev.komix.core.model.Panel
@@ -49,7 +50,14 @@ class ProjectCodecTest {
         val project = sampleProject(
             firstScaffold = ScaffoldSpec.LoomisHead(view = LoomisView.PROFILE),
             secondScaffold = ScaffoldSpec.FaceGrid(showEyeColumns = false),
-            thirdScaffold = ScaffoldSpec.BodyProportions(headUnits = 6)
+            thirdScaffold = ScaffoldSpec.Mannequin3D(
+                pose = MannequinPose.PUNCH,
+                yawDegrees = 35f,
+                pitchDegrees = -10f,
+                heightHeadUnits = 7.5f,
+                showGroundGrid = false
+            ),
+            fourthScaffold = ScaffoldSpec.BodyProportions(headUnits = 6)
         )
 
         assertEquals(project, ProjectCodec.decode(ProjectCodec.encode(project)))
@@ -81,7 +89,8 @@ class ProjectCodecTest {
     private fun sampleProject(
         firstScaffold: ScaffoldSpec = ScaffoldSpec.LoomisHead(),
         secondScaffold: ScaffoldSpec = ScaffoldSpec.LoomisHead(view = LoomisView.THREE_QUARTER),
-        thirdScaffold: ScaffoldSpec = ScaffoldSpec.FaceGrid()
+        thirdScaffold: ScaffoldSpec = ScaffoldSpec.FaceGrid(),
+        fourthScaffold: ScaffoldSpec = ScaffoldSpec.BodyProportions()
     ): ComicProject {
         val projectId = ProjectId("project")
         val pageId = PageId("page")
@@ -100,6 +109,11 @@ class ProjectCodecTest {
             position = 2,
             scaffold = thirdScaffold
         )
+        val fourthPanel = panel(
+            id = PanelId("panel-4"),
+            position = 3,
+            scaffold = fourthScaffold
+        )
         return ComicProject(
             id = projectId,
             title = "Codec fixture",
@@ -109,7 +123,7 @@ class ProjectCodecTest {
                     projectId = projectId,
                     position = 0,
                     spec = PageSpec.A4Portrait,
-                    panels = listOf(firstPanel, secondPanel, thirdPanel)
+                    panels = listOf(firstPanel, secondPanel, thirdPanel, fourthPanel)
                 )
             ),
             settings = ProjectSettings(
