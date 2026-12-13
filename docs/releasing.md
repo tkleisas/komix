@@ -243,11 +243,11 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.16.0` release adds scene layer creation and a panel settings dialog for
-border styles and reading order. It was published by the tag workflow and
-installed on the connected Lenovo tablet as an in-place upgrade from 1.15.0.
-Remaining backlog: SQLDelight persistence, hand/foot templates, scaffold
-lock/cache, coverage/architecture gates, real-device ink latency benchmark, SAF
+The `v1.17.0` release adds hand/foot/body construction templates, scaffold
+lock/edit controls, and a bounded scaffold display-list cache. It was published
+by the tag workflow and installed on the connected Lenovo tablet as an in-place
+upgrade from 1.16.0. Remaining backlog: SQLDelight persistence, full page-scene
+cache, coverage/architecture gates, real-device ink latency benchmark, SAF
 backup directory, crash-recovery matrix, PDF margin controls, and a wider
 device matrix.
 

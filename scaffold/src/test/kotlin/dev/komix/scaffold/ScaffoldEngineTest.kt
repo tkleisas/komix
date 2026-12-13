@@ -1,5 +1,7 @@
 package dev.komix.scaffold
 
+import dev.komix.core.model.FootView
+import dev.komix.core.model.HandView
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LoomisView
 import dev.komix.core.model.MannequinBodyType
@@ -17,6 +19,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
+@Suppress("LargeClass") // All scaffold geometry variants share one fixture.
 class ScaffoldEngineTest {
     private fun block(spec: ScaffoldSpec, transform: ScaffoldTransform = ScaffoldTransform()) = ScaffoldBlock(
         id = ItemId("scaffold"),
@@ -87,6 +90,38 @@ class ScaffoldEngineTest {
 
         assertTrue(eightHeads.bounds.height > sixHeads.bounds.height)
         assertTrue(eightHeads.primitives.any { it.role == GuideRole.MEASUREMENT })
+    }
+
+    @Test
+    fun `hand views are distinct and finger detail is optional`() {
+        val palm = ScaffoldEngine.build(block(ScaffoldSpec.Hand(HandView.PALM)))
+        val back = ScaffoldEngine.build(block(ScaffoldSpec.Hand(HandView.BACK)))
+        val side = ScaffoldEngine.build(block(ScaffoldSpec.Hand(HandView.SIDE)))
+        val noFingers = ScaffoldEngine.build(
+            block(ScaffoldSpec.Hand(HandView.PALM, showFingers = false))
+        )
+
+        assertTrue(palm.primitives.any { it.role == GuideRole.SILHOUETTE })
+        assertTrue(palm != back)
+        assertTrue(palm != side)
+        assertTrue(palm.primitives.size > noFingers.primitives.size)
+        assertTrue(palm.bounds.height > 80f)
+    }
+
+    @Test
+    fun `foot views are distinct and toe detail is optional`() {
+        val front = ScaffoldEngine.build(block(ScaffoldSpec.Foot(FootView.FRONT)))
+        val side = ScaffoldEngine.build(block(ScaffoldSpec.Foot(FootView.SIDE)))
+        val threeQuarter = ScaffoldEngine.build(block(ScaffoldSpec.Foot(FootView.THREE_QUARTER)))
+        val noToes = ScaffoldEngine.build(
+            block(ScaffoldSpec.Foot(FootView.FRONT, showToes = false))
+        )
+
+        assertTrue(front.primitives.any { it.role == GuideRole.SILHOUETTE })
+        assertTrue(front != side)
+        assertTrue(front != threeQuarter)
+        assertTrue(front.primitives.size > noToes.primitives.size)
+        assertTrue(front.bounds.width > 50f)
     }
 
     @Test

@@ -813,3 +813,15 @@ position while the target panel's camera remaps its scene coordinates.
 order controls swap the two adjacent values through `ReplacePagePanels`, which
 keeps the whole page valid and undoable. Scene layers are appended with the
 next z-index; their ids are generated independently of panel ids.
+
+
+## Hand and foot scaffolds
+
+`ScaffoldSpec.Hand` and `ScaffoldSpec.Foot` add canonical construction
+variants with view enums and optional detail flags. They are persisted through
+`ScaffoldDto` alongside the existing head, body, and mannequin variants.
+
+`ScaffoldRenderCache` stores resolved display lists in a bounded LRU keyed by
+`ScaffoldSpec` and `ScaffoldTransform`. A pose or transform change creates a new
+key; unchanged guides reuse their geometry. `ScaffoldBlock.locked` gates both
+joint handles and pose drags.

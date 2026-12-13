@@ -15,9 +15,9 @@ paper grain/fibre/canvas textures, Greek UI resources, accessibility labels,
 anatomy and perspective construction aids, custom poses, planar heads, rich
 text bubbles with a bundled Comic Neue font, in-canvas bubble resizing and text
 editing, an icon-only compact drawing palette, page layout presets, layer creation and
-reordering, panel border and reading-order controls, lasso rotation and
-cross-panel ink moves, outlined PDF text, and an immersive full-screen focus
-mode for drawing, and drag-adjustable camera shots with
+reordering, panel border and reading-order controls, hand/foot/body construction
+templates, lockable scaffold editing, lasso rotation and cross-panel ink moves,
+outlined PDF text, and an immersive full-screen focus mode for drawing, and drag-adjustable camera shots with
 safe-area guides, 1080p/1440p 30/60 fps video options, PNG/PDF/MP4 sharing,
 archive fuzzing, Greek resources, accessibility labels, and large-font layout
 coverage. The app has independent panel scenes,

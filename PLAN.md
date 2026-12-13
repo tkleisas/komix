@@ -180,25 +180,28 @@ Target: delivered incrementally.
 - [ ] Full page-scene cache and 1,000-stroke benchmark.
 - [x] Lasso rotation about the selection centre and cross-panel moving that
   preserves the ink's page position while remapping its scene coordinates.
-- [ ] Hand/foot and body-proportion template picker.
+- [x] Hand and foot construction templates with palm/back/side and
+  front/side/three-quarter views, plus a body-proportion head-unit picker.
 
 Acceptance: add/remove/move/resize panels, switch to panel focus, frame a scene,
 lasso/move/rotate/delete ink, move a selection to another panel, hide
-construction, and export the page. Verified by unit and 52 on-device tests.
+construction, and export the page. Verified by unit and 56 on-device tests.
 
 ### 0.2.0 — figure scaffolding
 
 Target: delivered.
 
-- [x] Loomis head front/¾/profile, face proportion grid, and body landmark
-  chart. Hand and foot construction templates are follow-ups.
+- [x] Loomis head front/¾/profile, face proportion grid, body landmark chart,
+  and hand/foot construction templates.
 - [x] 3D primitive mannequin: preset-driven joint rig, volumes, orbit camera,
   ground grid, cross-contours, body types, and height control.
 - [x] Pose preset library: standing, contrapposto, walk, run, sit, crouch,
   reach, and punch. Kneeling and lying are follow-ups.
 - [x] Scaffold object model, project/archive persistence, and undo.
-- [ ] Lock/edit modes for individual scaffolds.
-- [ ] Separate scaffold render cache so posing does not rebuild the page cache.
+- [x] Lock and edit modes for individual scaffolds: a settings dialog edits
+  scale, rotation, flips, and locking; locked guides cannot be posed or dragged.
+- [x] Separate LRU scaffold display-list cache keyed by spec and transform, so
+  unchanged guides are not rebuilt while posing another figure.
 - [x] Trace mode: dims ink so the construction scaffold reads clearly. Dimming
   the surrounding UI and raising guide contrast is a follow-up.
 - [x] Export excludes guides by default; an explicit "include construction"
@@ -206,8 +209,9 @@ Target: delivered.
 
 Acceptance: place a mannequin in a panel, choose a preset, orbit it with the
 camera sliders, change height/body type, trace a figure, hide the scaffold, and
-export without construction lines. Verified by unit/codec tests and 13
-on-device UI tests.
+export without construction lines. Add hand, foot, and body-proportion guides,
+then lock, scale, rotate, flip, or delete a selected guide. Verified by
+unit/codec/render tests and the connected editor suite.
 
 ### 0.3.0 — colour and halftone
 
@@ -361,7 +365,7 @@ model, codec, render, localization, accessibility, and 46 on-device tests.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 52 on-device tests pass.
+- [x] Full `check`, JVM tests, and 56 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.
@@ -371,9 +375,9 @@ Target: delivered baseline.
 - [ ] Device matrix beyond the current Lenovo TB361FU tablet.
 - [x] Greek UI and the accessibility pass.
 - [x] 200-panel/1,000-item performance and long-session memory checks.
-- [ ] Remaining backlog: SQLDelight persistence, hand/foot templates, scaffold
-  lock/cache, Kover and Konsist gates, real-device ink latency/page-cache
-  benchmark, SAF backup directory, crash-recovery matrix, PDF margin controls.
+- [ ] Remaining backlog: SQLDelight persistence, full page-scene cache,
+  Kover and Konsist gates, real-device ink latency/page-cache benchmark, SAF
+  backup directory, crash-recovery matrix, PDF margin controls.
 
 `1.0.0` is the stability and interoperability milestone. The remaining feature
 follow-ups are tracked above and do not block the 1.0 format baseline.

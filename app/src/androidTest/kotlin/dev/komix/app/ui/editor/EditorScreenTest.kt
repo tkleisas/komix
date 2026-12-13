@@ -39,6 +39,8 @@ import dev.komix.core.model.LayerKind
 import dev.komix.core.model.NewInkStroke
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.ScaffoldBlock
+import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.StrokePayload
 import java.io.ByteArrayOutputStream
 import java.time.Instant
@@ -512,6 +514,115 @@ class EditorScreenTest {
                         it.spec is dev.komix.core.model.ScaffoldSpec.PlanarHead
                 }
             )
+        }
+    }
+
+    @Test
+    fun figureDialogAddsBodyProportions() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.BODY_MODE).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.BODY_ADD).performClick()
+        compose.runOnIdle {
+            assertTrue(guideSpecs(editor).any { it is ScaffoldSpec.BodyProportions })
+        }
+    }
+
+    @Test
+    fun figureDialogAddsHandConstruction() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.HAND_MODE).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.HAND_ADD).performClick()
+        compose.runOnIdle {
+            assertTrue(guideSpecs(editor).any { it is ScaffoldSpec.Hand })
+        }
+    }
+
+    @Test
+    fun figureDialogAddsFootConstruction() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.FOOT_MODE).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.FOOT_ADD).performClick()
+        compose.runOnIdle {
+            assertTrue(guideSpecs(editor).any { it is ScaffoldSpec.Foot })
+        }
+    }
+
+    private fun guideSpecs(editor: EditorStateHolder): List<ScaffoldSpec> = requireNotNull(editor.activePanel)
+        .scene
+        .layerOfKind(LayerKind.GUIDES)
+        ?.items
+        .orEmpty()
+        .filterIsInstance<ScaffoldBlock>()
+        .map { it.spec }
+
+    @Test
+    fun scaffoldEditDialogFlipsAndLocksGuide() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.Hand())
+        val guide = requireNotNull(
+            editor.activePanel
+                ?.scene
+                ?.layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.filterIsInstance<ScaffoldBlock>()
+                ?.last()
+        )
+        editor.selectScaffoldAtScene(guide.bounds.center)
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_EDIT).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_FLIP_X).performClick()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_LOCK).performClick()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_APPLY).performClick()
+        compose.runOnIdle {
+            val updated = requireNotNull(editor.selectedScaffoldItem())
+            assertTrue(updated.transform.flipX)
+            assertTrue(updated.locked)
         }
     }
 

@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessibilityNew
 import androidx.compose.material.icons.outlined.AddBox
+import androidx.compose.material.icons.outlined.Architecture
 import androidx.compose.material.icons.outlined.Backspace
 import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -96,6 +97,7 @@ fun FloatingToolPalette(
     onOpenLayout: () -> Unit,
     onOpenPanelSettings: () -> Unit,
     onOpenSelectionTransform: () -> Unit,
+    onOpenScaffoldEdit: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -148,6 +150,7 @@ fun FloatingToolPalette(
                     onOpenLayout = onOpenLayout,
                     onOpenPanelSettings = onOpenPanelSettings,
                     onOpenSelectionTransform = onOpenSelectionTransform,
+                    onOpenScaffoldEdit = onOpenScaffoldEdit,
                     maxHeight = maxHeightDp,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
@@ -231,6 +234,7 @@ private fun ExpandedPalette(
     onOpenLayout: () -> Unit,
     onOpenPanelSettings: () -> Unit,
     onOpenSelectionTransform: () -> Unit,
+    onOpenScaffoldEdit: () -> Unit,
     maxHeight: androidx.compose.ui.unit.Dp,
     dragModifier: Modifier
 ) {
@@ -423,6 +427,14 @@ private fun ExpandedPalette(
                     R.string.edit_bubble_text,
                     onEditBubble,
                     EditorTestTags.BUBBLE_TEXT_EDIT
+                )
+            }
+            if (editor.selectedScaffold != null) {
+                PaletteIcon(
+                    Icons.Outlined.Architecture,
+                    R.string.scaffold_edit,
+                    onOpenScaffoldEdit,
+                    EditorTestTags.SCAFFOLD_EDIT
                 )
             }
             PaletteIcon(

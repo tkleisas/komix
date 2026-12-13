@@ -81,6 +81,7 @@ fun EditorScreen(
     var showLayout by remember { mutableStateOf(false) }
     var showPanelSettings by remember { mutableStateOf(false) }
     var showSelectionTransform by remember { mutableStateOf(false) }
+    var showScaffoldEdit by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableStateOf<Int?>(null) }
     var pendingPngDpi by remember { mutableIntStateOf(PageExporter.DEFAULT_DPI) }
@@ -301,7 +302,8 @@ fun EditorScreen(
                     onOpenLayers = { showLayers = true },
                     onOpenLayout = { showLayout = true },
                     onOpenPanelSettings = { showPanelSettings = true },
-                    onOpenSelectionTransform = { showSelectionTransform = true }
+                    onOpenSelectionTransform = { showSelectionTransform = true },
+                    onOpenScaffoldEdit = { showScaffoldEdit = true }
                 )
             } else {
                 TextButton(
@@ -399,6 +401,10 @@ fun EditorScreen(
             editor = editor,
             onDismiss = { showSelectionTransform = false }
         )
+    }
+
+    if (showScaffoldEdit) {
+        ScaffoldEditDialog(editor = editor, onDismiss = { showScaffoldEdit = false })
     }
 
     videoProgress?.let { percent ->

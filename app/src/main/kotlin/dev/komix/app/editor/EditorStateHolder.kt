@@ -33,8 +33,10 @@ import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectHistory
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.RemoveSceneItem
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldSpec
+import dev.komix.core.model.ScaffoldTransform
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
 import dev.komix.core.model.TextRun
@@ -471,18 +473,19 @@ class EditorStateHolder(initialProject: ComicProject) {
     fun selectedMannequinHandles(): List<Pair<MannequinJoint, Point>> {
         val block = selectedScaffoldItem()
         val spec = block?.spec as? ScaffoldSpec.Mannequin3D
-        if (block == null || spec == null) return emptyList()
+        if (block == null || spec == null || block.locked) return emptyList()
         val display = MannequinScaffold.build(spec)
         return MannequinScaffold.jointHandles(spec).map { handle ->
             handle.joint to display.mapPoint(handle.point, block.transform)
         }
     }
 
+    @Suppress("ReturnCount") // Guard clauses keep the IK mutation path explicit.
     fun dragSelectedMannequin(joint: MannequinJoint, targetScenePoint: Point) {
-        val selection = selectedScaffold
-        val block = selectedScaffoldItem()
-        val spec = block?.spec as? ScaffoldSpec.Mannequin3D
-        if (selection == null || block == null || spec == null) return
+        val selection = selectedScaffold ?: return
+        val block = selectedScaffoldItem() ?: return
+        val spec = block.spec as? ScaffoldSpec.Mannequin3D ?: return
+        if (block.locked) return
         val display = MannequinScaffold.build(spec)
         val target = display.unmapPoint(targetScenePoint, block.transform)
         val solved = MannequinIK.solve(spec, joint, target)
@@ -502,11 +505,12 @@ class EditorStateHolder(initialProject: ComicProject) {
         )
     }
 
+    @Suppress("ReturnCount") // Guard clauses keep the joint mutation path explicit.
     fun adjustSelectedMannequin(joint: MannequinJoint, deltaDegrees: Float) {
-        val selection = selectedScaffold
-        val block = selectedScaffoldItem()
-        val spec = block?.spec as? ScaffoldSpec.Mannequin3D
-        if (selection == null || block == null || spec == null) return
+        val selection = selectedScaffold ?: return
+        val block = selectedScaffoldItem() ?: return
+        val spec = block.spec as? ScaffoldSpec.Mannequin3D ?: return
+        if (block.locked) return
         val adjusted = (spec.jointAdjustments[joint] ?: 0f) + deltaDegrees
         val clamped = adjusted.coerceIn(
             -ScaffoldSpec.Mannequin3D.MAX_JOINT_ADJUSTMENT,
@@ -527,6 +531,37 @@ class EditorStateHolder(initialProject: ComicProject) {
                 panel.withLayerItems(
                     layer.id,
                     layer.items.map { if (it.id == block.id) updated else it }
+                )
+            )
+        )
+    }
+
+    fun updateSelectedScaffold(transform: ScaffoldTransform, locked: Boolean) {
+        val selection = selectedScaffold
+        val block = selectedScaffoldItem()
+        if (selection == null || block == null) return
+        if (block.transform == transform && block.locked == locked) return
+        updateScaffold(selection, block.copy(transform = transform, locked = locked))
+    }
+
+    fun deleteSelectedScaffold() {
+        val selection = selectedScaffold
+        val block = selectedScaffoldItem()
+        if (selection == null || block == null) return
+        commit(RemoveSceneItem(page.id, selection.panelId, selection.layerId, block))
+        selectedScaffold = null
+    }
+
+    private fun updateScaffold(selection: ScaffoldSelection, updated: ScaffoldBlock) {
+        val panel = page.panel(selection.panelId) ?: return
+        val layer = panel.scene.layer(selection.layerId) ?: return
+        commit(
+            UpdatePanel(
+                page.id,
+                panel,
+                panel.withLayerItems(
+                    layer.id,
+                    layer.items.map { if (it.id == updated.id) updated else it }
                 )
             )
         )

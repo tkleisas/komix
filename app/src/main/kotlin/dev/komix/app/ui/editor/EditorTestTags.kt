@@ -44,6 +44,21 @@ object EditorTestTags {
     const val MANNEQUIN_MODE = "mannequin-mode"
     const val PLANAR_MODE = "planar-mode"
     const val PLANAR_ADD = "planar-add"
+    const val BODY_MODE = "body-mode"
+    const val BODY_ADD = "body-add"
+    const val BODY_HEAD_UNITS = "body-head-units"
+    const val HAND_MODE = "hand-mode"
+    const val HAND_ADD = "hand-add"
+    const val FOOT_MODE = "foot-mode"
+    const val FOOT_ADD = "foot-add"
+    const val SCAFFOLD_EDIT = "scaffold-edit"
+    const val SCAFFOLD_LOCK = "scaffold-lock"
+    const val SCAFFOLD_SCALE = "scaffold-scale"
+    const val SCAFFOLD_ROTATION = "scaffold-rotation"
+    const val SCAFFOLD_FLIP_X = "scaffold-flip-x"
+    const val SCAFFOLD_FLIP_Y = "scaffold-flip-y"
+    const val SCAFFOLD_APPLY = "scaffold-apply"
+    const val SCAFFOLD_DELETE = "scaffold-delete"
     const val CUSTOM_POSE_NAME = "custom-pose-name"
     const val CUSTOM_POSE_SAVE = "custom-pose-save"
     const val CUSTOM_POSE_DELETE = "custom-pose-delete"
@@ -117,4 +132,8 @@ object EditorTestTags {
     fun panelOrderUp(panelId: String): String = "panel-order-up-$panelId"
 
     fun panelOrderDown(panelId: String): String = "panel-order-down-$panelId"
+
+    fun handView(name: String): String = "hand-view-$name"
+
+    fun footView(name: String): String = "foot-view-$name"
 }

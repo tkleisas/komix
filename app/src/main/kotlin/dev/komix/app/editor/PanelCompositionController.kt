@@ -149,6 +149,7 @@ class PanelCompositionController(
                 height = height
             ),
             spec = spec,
+            locked = false,
             transform = ScaffoldTransform(
                 xPt = panel.frame.width / 2f,
                 yPt = panel.frame.height / 2f,

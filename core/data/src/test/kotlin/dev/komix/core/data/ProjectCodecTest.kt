@@ -16,6 +16,8 @@ import dev.komix.core.model.ComicProject
 import dev.komix.core.model.CustomPose
 import dev.komix.core.model.FillBlendMode
 import dev.komix.core.model.FillShape
+import dev.komix.core.model.FootView
+import dev.komix.core.model.HandView
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
@@ -90,7 +92,9 @@ class ProjectCodecTest {
                 showPerspectiveGrid = true
             ),
             fourthScaffold = ScaffoldSpec.BodyProportions(headUnits = 6),
-            fifthScaffold = ScaffoldSpec.PlanarHead(PlanarHeadView.THREE_QUARTER, showPlanes = false)
+            fifthScaffold = ScaffoldSpec.PlanarHead(PlanarHeadView.THREE_QUARTER, showPlanes = false),
+            sixthScaffold = ScaffoldSpec.Hand(HandView.SIDE, showFingers = false),
+            seventhScaffold = ScaffoldSpec.Foot(FootView.THREE_QUARTER, showToes = false)
         )
 
         assertEquals(project, ProjectCodec.decode(ProjectCodec.encode(project)))
@@ -119,12 +123,15 @@ class ProjectCodecTest {
         }
     }
 
+    @Suppress("LongParameterList") // Fixture exposes every scaffold variant by name.
     private fun sampleProject(
         firstScaffold: ScaffoldSpec = ScaffoldSpec.LoomisHead(),
         secondScaffold: ScaffoldSpec = ScaffoldSpec.LoomisHead(view = LoomisView.THREE_QUARTER),
         thirdScaffold: ScaffoldSpec = ScaffoldSpec.FaceGrid(),
         fourthScaffold: ScaffoldSpec = ScaffoldSpec.BodyProportions(),
-        fifthScaffold: ScaffoldSpec = ScaffoldSpec.PlanarHead()
+        fifthScaffold: ScaffoldSpec = ScaffoldSpec.PlanarHead(),
+        sixthScaffold: ScaffoldSpec = ScaffoldSpec.Hand(),
+        seventhScaffold: ScaffoldSpec = ScaffoldSpec.Foot()
     ): ComicProject {
         val projectId = ProjectId("project")
         val pageId = PageId("page")
@@ -147,7 +154,9 @@ class ProjectCodecTest {
                         secondScaffold,
                         thirdScaffold,
                         fourthScaffold,
-                        fifthScaffold
+                        fifthScaffold,
+                        sixthScaffold,
+                        seventhScaffold
                     ).mapIndexed { index, scaffold ->
                         panel(
                             id = PanelId("panel-${index + 1}"),

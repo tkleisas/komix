@@ -202,3 +202,16 @@ The palette **Panels** action opens panel settings. It switches the active
 panel border between none, line, and double, and lists panels in reading order
 with earlier/later controls. Both changes are undoable and the panel selector
 reflects the new order.
+
+
+## Construction template picker
+
+The figure dialog now offers mannequin, planar head, body proportions, hand,
+and foot modes. Hand guides select palm, back, or side views with optional
+finger detail; foot guides select front, side, or three-quarter views with
+optional toes; the body chart selects four to ten head units.
+
+Selecting a construction guide exposes **Edit construction** in the palette.
+The dialog edits scale and rotation, toggles horizontal/vertical flips, locks
+the guide, or deletes it. Locked guides hide mannequin handles and ignore pose
+drags until unlocked.

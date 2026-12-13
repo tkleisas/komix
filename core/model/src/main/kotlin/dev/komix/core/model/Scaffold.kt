@@ -4,6 +4,8 @@ enum class ScaffoldKind {
     LOOMIS_HEAD,
     FACE_GRID,
     BODY_PROPORTIONS,
+    HAND,
+    FOOT,
     MANNEQUIN_3D,
     PLANAR_HEAD
 }
@@ -57,6 +59,18 @@ enum class PlanarHeadView {
     PROFILE
 }
 
+enum class HandView {
+    PALM,
+    BACK,
+    SIDE
+}
+
+enum class FootView {
+    FRONT,
+    SIDE,
+    THREE_QUARTER
+}
+
 /** Parametric construction guide. The renderer derives all geometry from this. */
 sealed interface ScaffoldSpec {
     val kind: ScaffoldKind
@@ -84,6 +98,14 @@ sealed interface ScaffoldSpec {
             const val MAX_HEAD_UNITS: Int = 10
             const val DEFAULT_HEAD_UNITS: Int = 8
         }
+    }
+
+    data class Hand(val view: HandView = HandView.PALM, val showFingers: Boolean = true) : ScaffoldSpec {
+        override val kind: ScaffoldKind = ScaffoldKind.HAND
+    }
+
+    data class Foot(val view: FootView = FootView.FRONT, val showToes: Boolean = true) : ScaffoldSpec {
+        override val kind: ScaffoldKind = ScaffoldKind.FOOT
     }
 
     data class Mannequin3D(

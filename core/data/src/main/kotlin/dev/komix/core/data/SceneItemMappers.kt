@@ -3,6 +3,8 @@ package dev.komix.core.data
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.ColorFill
+import dev.komix.core.model.FootView
+import dev.komix.core.model.HandView
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LoomisView
@@ -98,6 +100,7 @@ internal fun RectPt.toDto(): RectDto = RectDto(x, y, width, height)
 
 internal fun RectDto.toDomain(): RectPt = RectPt(x, y, width, height)
 
+@Suppress("LongMethod") // One branch per persisted scaffold variant.
 private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec) {
     is ScaffoldSpec.LoomisHead -> ScaffoldDto(
         kind = current.kind.name,
@@ -118,6 +121,22 @@ private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec)
     is ScaffoldSpec.BodyProportions -> ScaffoldDto(
         kind = current.kind.name,
         headUnits = current.headUnits,
+        transform = transform.toDto(),
+        style = style.toDto()
+    )
+
+    is ScaffoldSpec.Hand -> ScaffoldDto(
+        kind = current.kind.name,
+        handView = current.view.name,
+        showFingers = current.showFingers,
+        transform = transform.toDto(),
+        style = style.toDto()
+    )
+
+    is ScaffoldSpec.Foot -> ScaffoldDto(
+        kind = current.kind.name,
+        footView = current.view.name,
+        showToes = current.showToes,
         transform = transform.toDto(),
         style = style.toDto()
     )
@@ -154,6 +173,8 @@ private fun ScaffoldDto.toSpec(): ScaffoldSpec = when (enumValue<ScaffoldKind>(k
     ScaffoldKind.LOOMIS_HEAD -> loomisSpec()
     ScaffoldKind.FACE_GRID -> faceGridSpec()
     ScaffoldKind.BODY_PROPORTIONS -> bodyProportionsSpec()
+    ScaffoldKind.HAND -> handSpec()
+    ScaffoldKind.FOOT -> footSpec()
     ScaffoldKind.MANNEQUIN_3D -> mannequinSpec()
     ScaffoldKind.PLANAR_HEAD -> planarHeadSpec()
 }
@@ -170,6 +191,16 @@ private fun ScaffoldDto.faceGridSpec(): ScaffoldSpec.FaceGrid = ScaffoldSpec.Fac
 
 private fun ScaffoldDto.bodyProportionsSpec(): ScaffoldSpec.BodyProportions = ScaffoldSpec.BodyProportions(
     headUnits = headUnits ?: ScaffoldSpec.BodyProportions.DEFAULT_HEAD_UNITS
+)
+
+private fun ScaffoldDto.handSpec(): ScaffoldSpec.Hand = ScaffoldSpec.Hand(
+    view = enumValue(handView ?: HandView.PALM.name, "hand view"),
+    showFingers = showFingers ?: true
+)
+
+private fun ScaffoldDto.footSpec(): ScaffoldSpec.Foot = ScaffoldSpec.Foot(
+    view = enumValue(footView ?: FootView.FRONT.name, "foot view"),
+    showToes = showToes ?: true
 )
 
 private fun ScaffoldDto.planarHeadSpec(): ScaffoldSpec.PlanarHead = ScaffoldSpec.PlanarHead(

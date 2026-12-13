@@ -12,7 +12,6 @@ import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.SceneItem
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.ToneFill
-import dev.komix.scaffold.ScaffoldEngine
 import kotlin.math.roundToInt
 
 /** Draws scene layers/items. The caller has already applied the scene transform. */
@@ -61,7 +60,7 @@ object ScenePainter {
         when (item) {
             is ScaffoldBlock -> ScaffoldPainter.draw(
                 canvas = canvas,
-                displayList = ScaffoldEngine.build(item),
+                displayList = ScaffoldRenderCache.displayList(item),
                 style = item.style
             )
 

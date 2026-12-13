@@ -22,7 +22,9 @@ import dev.komix.core.model.PageSpec
 import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldSpec
+import dev.komix.core.model.ScaffoldTransform
 import dev.komix.core.model.StrokePayload
 import dev.komix.core.model.TextRun
 import dev.komix.core.model.ToneFill
@@ -497,6 +499,76 @@ class EditorStateHolderTest {
         editor.selectScaffoldAtScene(mannequin.bounds.center)
         val restored = editor.selectedScaffoldItem()?.spec as? ScaffoldSpec.Mannequin3D
         assertEquals(null, restored?.jointAdjustments?.get(MannequinJoint.ARM_SWING_L))
+    }
+
+    @Test
+    fun `scaffold lock disables handles and transform edits are undoable`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.Mannequin3D(pose = MannequinPose.STANDING))
+        val mannequin = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.filterIsInstance<ScaffoldBlock>()
+                ?.last()
+        )
+        assertFalse(mannequin.locked)
+        editor.selectScaffoldAtScene(mannequin.bounds.center)
+        assertTrue(editor.selectedMannequinHandles().isNotEmpty())
+
+        editor.updateSelectedScaffold(
+            transform = mannequin.transform.copy(scale = 1.6f, flipX = true),
+            locked = true
+        )
+
+        val locked = requireNotNull(editor.selectedScaffoldItem())
+        assertTrue(locked.locked)
+        assertEquals(1.6f, locked.transform.scale)
+        assertTrue(locked.transform.flipX)
+        assertTrue(editor.selectedMannequinHandles().isEmpty())
+        editor.updateSelectedScaffold(transform = locked.transform, locked = false)
+        assertTrue(editor.selectedMannequinHandles().isNotEmpty())
+
+        editor.undo()
+        editor.selectScaffoldAtScene(mannequin.bounds.center)
+        assertTrue(requireNotNull(editor.selectedScaffoldItem()).locked)
+        editor.undo()
+        editor.selectScaffoldAtScene(mannequin.bounds.center)
+        val restored = requireNotNull(editor.selectedScaffoldItem())
+        assertFalse(restored.locked)
+        assertEquals(mannequin.transform.scale, restored.transform.scale)
+    }
+
+    @Test
+    fun `deleting a scaffold removes it and is undoable`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.Hand())
+        val guide = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.filterIsInstance<ScaffoldBlock>()
+                ?.last()
+        )
+        editor.selectScaffoldAtScene(guide.bounds.center)
+
+        editor.deleteSelectedScaffold()
+
+        assertTrue(
+            requireNotNull(editor.activePanel)
+                .scene
+                .layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.none { it.id == guide.id } == true
+        )
+        editor.undo()
+        assertTrue(
+            requireNotNull(editor.activePanel)
+                .scene
+                .layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.any { it.id == guide.id } == true
+        )
     }
 
     @Test

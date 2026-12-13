@@ -6,6 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-14
+
+### Added
+
+- Hand construction templates (palm, back, side) and foot construction
+  templates (front, side, three-quarter) with optional finger/toe detail.
+- Body-proportion guide picker with adjustable head units.
+- Scaffold lock/edit dialog for scale, rotation, horizontal/vertical flips,
+  locking, and deletion; locked guides cannot be posed or dragged.
+- Bounded LRU cache for scaffold display lists keyed by spec and transform.
+- Scaffold template, lock/edit, cache, and codec coverage (56 on-device tests
+  total).
+
+### Notes
+
+- Remaining backlog: SQLDelight persistence, full page-scene cache,
+  coverage/architecture gates, real-device ink latency benchmark, SAF backup
+  directory, crash-recovery matrix, PDF margin controls, and a wider device
+  matrix.
+
 ## [1.16.0] - 2026-12-13
 
 ### Added
