@@ -1,6 +1,6 @@
 # 0007 — Local data and `.komix` archive
 
-- **Status:** Accepted
+- **Status:** Accepted; storage detail refined by [ADR 0010](0010-sqldelight-document-store.md)
 - **Date:** 2026-12-12
 
 ## Context

@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.detekt)
     alias(libs.plugins.spotless)
     alias(libs.plugins.kover)
+    alias(libs.plugins.sqldelight)
 }
 
 val signingProperties = Properties()
@@ -87,6 +88,14 @@ kotlin {
     }
 }
 
+sqldelight {
+    databases {
+        create("KomixDatabase") {
+            packageName.set("dev.komix.app.db")
+        }
+    }
+}
+
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:model"))
@@ -109,6 +118,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.sqldelight.android.driver)
 
     implementation(libs.androidx.ink.authoring)
     implementation(libs.androidx.ink.authoring.android)

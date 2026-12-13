@@ -323,19 +323,21 @@ The video is a page-level camera tour, not screen recording. See
 
 ## Persistence
 
-The target architecture is SQLite as the source of truth; see
-[ADR 0007](adr/0007-local-data-and-format.md). The database is an implementation
+SQLDelight is the source of truth for the working document; see
+[ADR 0007](adr/0007-local-data-and-format.md) and
+[ADR 0010](adr/0010-sqldelight-document-store.md). `SqlDelightProjectStore`
+stores one versioned project payload in `project_document` inside a transaction.
+Legacy atomic JSON files are migrated on first launch and mirrored after each
+successful save as a recoverable fallback. The database is an implementation
 detail; the portable format is a `.komix` ZIP.
 
-The 0.1.0 walking skeleton uses a versioned, atomic JSON project store in
-`core:data` and `app/ProjectFileStore` so close/reopen works before SQLDelight
-lands. It is a deliberate stepping stone: the codec has a schema version,
-round-trip/unknown-type/corrupt-file tests, and is replaced by SQLDelight in
-0.1.1 without changing the domain model.
+The `core:data` codec remains the schema authority: it has round-trip,
+unknown-type, corrupt-file, and fuzz tests, and the database stores its versioned
+payload rather than duplicating field mappings.
 
-- Target tables: `project`, `project_settings`, `page`, `panel`, `layer`,
-  `item`, `asset`, `camera_tour`, `camera_shot`, `pose_preset`,
-  `page_thumbnail`.
+- Current table: `project_document` (id, schema version, payload, timestamp).
+  Normalised `page`, `panel`, `layer`, `item`, asset, tour, and pose tables
+  remain a future optimization behind the store contract.
 - Project data (palette, fonts, custom poses, default page setup) lives in the
   project database and archive. App preferences (last tool, guide visibility,
   chrome) live in DataStore and are not document data.
@@ -473,6 +475,7 @@ TDD is the default workflow, and size/complexity budgets are merge gates; see
 | [0007](adr/0007-local-data-and-format.md) | SQLite, assets, and `.komix` archive |
 | [0008](adr/0008-tdd-and-maintainability.md) | TDD, coverage floors, and size/decomposition budgets |
 | [0009](adr/0009-document-history-and-project-ownership.md) | Project-level history; project data vs app preferences |
+| [0010](adr/0010-sqldelight-document-store.md) | SQLDelight document store and legacy migration |
 
 
 ## Page-scene cache

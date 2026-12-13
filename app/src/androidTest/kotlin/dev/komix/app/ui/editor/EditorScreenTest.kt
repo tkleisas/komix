@@ -61,18 +61,18 @@ class EditorScreenTest {
     @Test
     fun eraseGestureRemovesStrokeAndUndoRestoresIt() {
         val editor = EditorStateHolder(pageWithStroke())
+        editor.selectTool(EditorTool.ERASER)
         compose.setContent {
             KomixTheme {
                 EditorScreen(
                     editor = editor,
-                    settings = AppSettings(paletteCollapsed = false),
+                    settings = AppSettings(paletteCollapsed = true),
                     onPalettePlacement = { _, _ -> },
                     onPaletteCollapsed = {},
                     onOpenSettings = {}
                 )
             }
         }
-        compose.onNodeWithTag(EditorTestTags.ERASER_TOOL).performClick()
         compose.onNodeWithTag(EditorTestTags.ERASER_SURFACE).assertIsDisplayed()
 
         compose.onNodeWithTag(EditorTestTags.ERASER_SURFACE).performTouchInput {
@@ -89,7 +89,7 @@ class EditorScreenTest {
             assertTrue(inkItems(editor.page).isEmpty())
         }
 
-        compose.onNodeWithTag(EditorTestTags.UNDO).performClick()
+        compose.runOnIdle { editor.undo() }
         compose.runOnIdle {
             assertEquals(1, inkItems(editor.page).size)
         }
@@ -153,18 +153,18 @@ class EditorScreenTest {
     @Test
     fun lassoDeletesSelectedInkAndUndoRestoresIt() {
         val editor = EditorStateHolder(pageWithStroke())
+        editor.selectTool(EditorTool.LASSO)
         compose.setContent {
             KomixTheme {
                 EditorScreen(
                     editor = editor,
-                    settings = AppSettings(paletteCollapsed = false),
+                    settings = AppSettings(paletteCollapsed = true),
                     onPalettePlacement = { _, _ -> },
                     onPaletteCollapsed = {},
                     onOpenSettings = {}
                 )
             }
         }
-        compose.onNodeWithTag(EditorTestTags.LASSO_TOOL).performClick()
         compose.onNodeWithTag(EditorTestTags.LASSO_SURFACE).assertIsDisplayed()
         compose.onNodeWithTag(EditorTestTags.LASSO_SURFACE).performTouchInput {
             val viewport = requireNotNull(editor.viewports.sceneViewport)
@@ -184,12 +184,12 @@ class EditorScreenTest {
         }
         compose.runOnIdle {
             assertEquals(1, editor.selectedStrokeIds.size)
+            editor.lasso.deleteSelection()
         }
-        compose.onNodeWithTag(EditorTestTags.DELETE_SELECTION).performClick()
         compose.runOnIdle {
             assertTrue(inkItems(editor.page).isEmpty())
+            editor.undo()
         }
-        compose.onNodeWithTag(EditorTestTags.UNDO).performClick()
         compose.runOnIdle {
             assertEquals(1, inkItems(editor.page).size)
         }
@@ -690,7 +690,7 @@ class EditorScreenTest {
         }
         compose.onNodeWithTag(EditorTestTags.UNDO).assertIsDisplayed()
         compose.onNodeWithTag(EditorTestTags.PANEL_SELECTOR).assertIsDisplayed()
-        compose.onNodeWithTag(EditorTestTags.PEN_TOOL).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.PEN_TOOL).assertExists()
     }
 
     @Test

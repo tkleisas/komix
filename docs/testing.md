@@ -420,7 +420,7 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-69 connected tests on the Lenovo tablet and an API 29 emulator.
+72 connected tests on the Lenovo tablet and an API 29 emulator.
 
 
 ## Scaffold render cache
@@ -464,3 +464,11 @@ video first-frame golden remains in place.
 and five Konsist architecture rules. CI also runs `scripts/check_size.py`
 (800-line production files, 1,200-line test files); Detekt enforces class and
 method budgets. CI instrumentation runs on API 29 and API 35 emulators.
+
+
+## SQLDelight store tests
+
+On-device tests save/load a project, overwrite it with a renamed project,
+reopen the database, and verify that a missing document returns null. Codec and
+archive fuzz tests continue to cover the portable format; the database stores
+that versioned payload rather than a second schema.

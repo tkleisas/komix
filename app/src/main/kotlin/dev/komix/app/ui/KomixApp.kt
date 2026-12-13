@@ -20,6 +20,7 @@ import dev.komix.app.data.ProjectArchiveStore
 import dev.komix.app.data.ProjectFileStore
 import dev.komix.app.data.SafBackupStore
 import dev.komix.app.data.SampleDocument
+import dev.komix.app.data.SqlDelightProjectStore
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.settings.AppSettings
 import dev.komix.app.settings.SettingsRepository
@@ -42,7 +43,11 @@ fun KomixApp(settingsRepository: SettingsRepository) {
     var showSettings by remember { mutableStateOf(false) }
 
     val initialProject = remember {
-        ProjectFileStore.load(context) ?: SampleDocument.createProject()
+        SqlDelightProjectStore.load(context)
+            ?: ProjectFileStore.load(context)?.also { legacy ->
+                runCatching { SqlDelightProjectStore.save(context, legacy) }
+            }
+            ?: SampleDocument.createProject()
     }
     val editor = remember { EditorStateHolder(initialProject) }
     val archiveExportedMessage = stringResource(R.string.archive_exported)
@@ -84,7 +89,10 @@ fun KomixApp(settingsRepository: SettingsRepository) {
                 }
                 if (restored != null) {
                     editor.restoreProject(restored)
-                    withContext(Dispatchers.IO) { ProjectFileStore.save(context, restored) }
+                    withContext(Dispatchers.IO) {
+                        SqlDelightProjectStore.save(context, restored)
+                        ProjectFileStore.save(context, restored)
+                    }
                     Toast.makeText(
                         context,
                         archiveImportedMessage,
@@ -134,6 +142,7 @@ fun KomixApp(settingsRepository: SettingsRepository) {
         editor.markSaving()
         val success = withContext(Dispatchers.IO) {
             runCatching {
+                SqlDelightProjectStore.save(context, revision)
                 ProjectFileStore.save(context, revision)
                 ProjectArchiveStore.backupIfDue(context, revision)
                 settings.backupTreeUri?.let { raw ->
@@ -186,7 +195,10 @@ fun KomixApp(settingsRepository: SettingsRepository) {
                     }
                     if (restored != null) {
                         editor.restoreProject(restored)
-                        withContext(Dispatchers.IO) { ProjectFileStore.save(context, restored) }
+                        withContext(Dispatchers.IO) {
+                            SqlDelightProjectStore.save(context, restored)
+                            ProjectFileStore.save(context, restored)
+                        }
                         Toast.makeText(
                             context,
                             backupRestoredMessage,

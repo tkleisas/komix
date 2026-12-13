@@ -18,8 +18,9 @@ editing, an icon-only compact drawing palette, page layout presets, layer creati
 reordering, panel border and reading-order controls, hand/foot/body construction
 templates, lockable scaffold editing, lasso rotation and cross-panel ink moves,
 outlined PDF text with configurable margins, bleed, and crop marks, SAF backup
-folders, a live save-state indicator, a cached page compositor, and an immersive
-full-screen focus mode for drawing, and drag-adjustable camera shots with
+folders, SQLDelight-backed persistence with legacy migration, a live save-state
+indicator, a cached page compositor, and an immersive full-screen focus mode for
+drawing, and drag-adjustable camera shots with
 safe-area guides, 1080p/1440p 30/60 fps video options, PNG/PDF/MP4 sharing,
 archive fuzzing, Greek resources, accessibility labels, and large-font layout
 coverage. The app has independent panel scenes,

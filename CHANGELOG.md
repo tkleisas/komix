@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-14
+
+### Added
+
+- SQLDelight document store as the working source of truth, with transactional
+  saves, schema/payload version checks, and three on-device store tests.
+- Startup migration from the legacy atomic JSON file and a JSON mirror after
+  successful saves; archives, backups, and the portable format are unchanged.
+- ADR 0010 documenting the document-store decision and the deferred normalized
+  table layout.
+- Full 72-test pass on the Lenovo tablet and API 29 emulator.
+
+### Notes
+
+- No outstanding milestone backlog.
+
 ## [1.20.0] - 2026-12-14
 
 ### Added

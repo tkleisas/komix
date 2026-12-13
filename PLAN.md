@@ -149,9 +149,9 @@ Target: delivered.
 - [x] Restore-latest-backup action in Settings.
 - [x] Archive round-trip and invalid-input tests; backup rotation tests.
 - [x] Corrupt latest save is preserved as a `.corrupt-*` file and reported as missing.
-- [ ] SQLDelight as the source of truth remains a technical upgrade; it does not
-  change the portable archive or the user-visible backup flow. Track it for
-  0.1.2/0.2.
+- [x] SQLDelight document store as the working source of truth, with legacy
+  JSON migration and a recoverable JSON mirror; the portable archive and backup
+  flow are unchanged.
 - [x] User-selected SAF backup directory with persistable read/write permission,
   five-file rotation, restore-latest support, and a fallback to app-private
   storage.
@@ -196,7 +196,7 @@ Target: delivered incrementally.
 
 Acceptance: add/remove/move/resize panels, switch to panel focus, frame a scene,
 lasso/move/rotate/delete ink, move a selection to another panel, hide
-construction, and export the page. Verified by unit and 56 on-device tests.
+construction, and export the page. Verified by unit and 72 on-device tests.
 
 ### 0.2.0 — figure scaffolding
 
@@ -376,18 +376,19 @@ model, codec, render, localization, accessibility, and 46 on-device tests.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 69 on-device tests pass.
+- [x] Full `check`, JVM tests, and 72 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.
 - [x] Print/export audit: 300/600 dpi PNG, PDF with bleed and crop marks, and a
   silent 1920×1080 30 fps MP4.
 - [x] Documentation, changelog, ADRs, and licence notices.
-- [x] Device matrix: Lenovo TB361FU on Android 16, a 69-test pass on an API 29
+- [x] Device matrix: Lenovo TB361FU on Android 16, a 72-test pass on an API 29
   emulator, and CI instrumentation jobs for API 29 and API 35.
 - [x] Greek UI and the accessibility pass.
 - [x] 200-panel/1,000-item performance and long-session memory checks.
-- [ ] Remaining backlog: SQLDelight persistence as the source of truth.
+- [x] SQLDelight persistence as the source of truth.
+- No outstanding milestone backlog.
 
 `1.0.0` is the stability and interoperability milestone. The remaining feature
 follow-ups are tracked above and do not block the 1.0 format baseline.

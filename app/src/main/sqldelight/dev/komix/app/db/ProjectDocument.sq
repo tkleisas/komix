@@ -1,0 +1,19 @@
+CREATE TABLE project_document (
+    id TEXT NOT NULL PRIMARY KEY,
+    schema_version INTEGER NOT NULL,
+    payload TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+selectProject:
+SELECT id, schema_version, payload, updated_at
+FROM project_document
+WHERE id = ?;
+
+upsertProject:
+INSERT OR REPLACE INTO project_document(id, schema_version, payload, updated_at)
+VALUES (?, ?, ?, ?);
+
+deleteProject:
+DELETE FROM project_document
+WHERE id = ?;

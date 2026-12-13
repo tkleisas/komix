@@ -836,3 +836,13 @@ variants with view enums and optional detail flags. They are persisted through
 `ScaffoldSpec` and `ScaffoldTransform`. A pose or transform change creates a new
 key; unchanged guides reuse their geometry. `ScaffoldBlock.locked` gates both
 joint handles and pose drags.
+
+
+## SQLDelight document store
+
+`SqlDelightProjectStore` owns the working document in a single
+`project_document` row. The payload is the versioned `ProjectCodec` JSON,
+written in one SQLite transaction. On startup the app reads SQLDelight first,
+migrates a legacy JSON file when needed, and mirrors successful saves to the
+legacy file for recovery. Backups, SAF copies, and `.komix` archives continue to
+use the domain model and portable codec.
