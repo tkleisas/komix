@@ -227,3 +227,12 @@ Settings offers **Choose folder** through the system directory picker. The app
 keeps persistable read/write permission, writes an immediate backup, and can
 clear the folder to return to app-private storage. **Restore latest backup**
 prefers the SAF copy and falls back to local storage.
+
+
+## PDF print settings
+
+The export menu opens a PDF dialog before the save picker. Page margin adds a
+blank border around the print box; bleed extends the artwork beyond the trim.
+Crop marks stay aligned to the trim edges and are disabled unless bleed is at
+least 8 pt. Construction guides can be included for process/tutorial output.
+The resulting PDF page expands by both margin and bleed.

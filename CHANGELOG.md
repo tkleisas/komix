@@ -6,6 +6,23 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-14
+
+### Added
+
+- PDF print settings dialog with configurable page margin and bleed, crop-mark
+  toggle, and an optional construction-guide overlay.
+- PDF page geometry now expands by both margin and bleed; crop marks remain
+  aligned to the trim box.
+- PDF margin/bleed geometry and print-dialog UI tests (62 on-device tests
+  total).
+
+### Notes
+
+- Remaining backlog: SQLDelight persistence, full page-scene cache,
+  coverage/architecture gates, real-device ink latency benchmark, and a wider
+  device matrix.
+
 ## [1.18.1] - 2026-12-14
 
 ### Fixed

@@ -83,10 +83,13 @@ fun EditorScreen(
     var showPanelSettings by remember { mutableStateOf(false) }
     var showSelectionTransform by remember { mutableStateOf(false) }
     var showScaffoldEdit by remember { mutableStateOf(false) }
+    var showPdfDialog by remember { mutableStateOf(false) }
     var focusMode by remember { mutableStateOf(false) }
     var videoProgress by remember { mutableStateOf<Int?>(null) }
     var pendingPngDpi by remember { mutableIntStateOf(PageExporter.DEFAULT_DPI) }
-    var pendingPdfOptions by remember { mutableStateOf(PdfExportOptions()) }
+    var pendingPdfOptions by remember {
+        mutableStateOf(PdfExportOptions(bleedPt = PRINT_BLEED_PT, cropMarks = true))
+    }
     val pngDoneMessage = stringResource(R.string.export_png_done)
     val pdfDoneMessage = stringResource(R.string.export_pdf_done)
     val exportFailedMessage = stringResource(R.string.export_failed)
@@ -261,10 +264,7 @@ fun EditorScreen(
                                 pendingPngDpi = dpi
                                 pngLauncher.launch("komix-page-$dpi-dpi.png")
                             },
-                            onExportPdf = { options ->
-                                pendingPdfOptions = options
-                                pdfLauncher.launch("komix-page-print.pdf")
-                            },
+                            onOpenPdfSettings = { showPdfDialog = true },
                             onExportVideo = { videoLauncher.launch("komix-tour.mp4") },
                             onSharePng = sharePngAction,
                             onSharePdf = sharePdfAction,
@@ -417,6 +417,18 @@ fun EditorScreen(
         ScaffoldEditDialog(editor = editor, onDismiss = { showScaffoldEdit = false })
     }
 
+    if (showPdfDialog) {
+        PdfExportDialog(
+            initial = pendingPdfOptions,
+            onExport = { options ->
+                pendingPdfOptions = options
+                showPdfDialog = false
+                pdfLauncher.launch("komix-page-print.pdf")
+            },
+            onDismiss = { showPdfDialog = false }
+        )
+    }
+
     videoProgress?.let { percent ->
         AlertDialog(
             onDismissRequest = {},
@@ -477,7 +489,7 @@ private const val PRINT_BLEED_PT = 9f
 @Composable
 private fun ExportMenu(
     onExportPng: (Int) -> Unit,
-    onExportPdf: (PdfExportOptions) -> Unit,
+    onOpenPdfSettings: () -> Unit,
     onExportVideo: () -> Unit,
     onSharePng: () -> Unit,
     onSharePdf: () -> Unit,
@@ -485,7 +497,10 @@ private fun ExportMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { expanded = true }) {
+        TextButton(
+            onClick = { expanded = true },
+            modifier = Modifier.testTag(EditorTestTags.EXPORT_MENU)
+        ) {
             Text(stringResource(R.string.export))
         }
         DropdownMenu(
@@ -510,7 +525,7 @@ private fun ExportMenu(
                 text = { Text(stringResource(R.string.export_pdf_print)) },
                 onClick = {
                     expanded = false
-                    onExportPdf(PdfExportOptions(bleedPt = PRINT_BLEED_PT, cropMarks = true))
+                    onOpenPdfSettings()
                 }
             )
             DropdownMenuItem(

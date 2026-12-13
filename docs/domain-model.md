@@ -134,9 +134,9 @@ Presets: A4 portrait (595 × 842 pt), A4 landscape (842 × 595 pt), US Letter
 in), 16:10, 16:9, and custom. US Letter is not a comic trim size; the preset
 name says what it is.
 
-A page may have margins and a bleed area for print; content is clipped to the
-trim size for video and screen output. These fields are planned for the print
-milestone.
+The document stores the trim page size. PDF export adds configurable page
+margin and bleed around that trim box, with optional crop marks; screen/PNG
+output uses the trim size.
 
 Page invariants:
 

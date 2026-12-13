@@ -230,7 +230,7 @@ that is a separate "texture" fill mode, not the default halftone.
 - PDF pages use the physical `PageSpec` size in points.
 - Line art and lettering stay vector.
 - Colour and tone are rasterised at the export DPI: 300 default, 600 optional.
-- Margins, bleed, and crop marks are supported in 0.7.
+- Page margin, bleed, and crop marks are configurable in the PDF print dialog.
 - PDFs are RGB. Print shops generally accept high-resolution RGB with a clear
   profile; the app documents the working space (sRGB).
 - PNG export uses the same composited raster at the requested pixel size.

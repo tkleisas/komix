@@ -157,7 +157,8 @@ Target: delivered.
   matrix covering interrupted saves, corrupt main files, valid temporary
   recovery, and invalid temporary files.
 - [ ] Golden/export-parity and archive fuzz coverage.
-- [ ] PDF margins/bleed controls.
+- [x] PDF print settings dialog with page margin, bleed, crop marks, and an
+  optional construction guide overlay; PDFs expand to the requested print box.
 
 Acceptance: draw, autosave, force-stop, reopen the latest state, restore a backup,
 choose a SAF backup folder, export a `.komix` archive, re-import it, and continue
@@ -370,7 +371,7 @@ model, codec, render, localization, accessibility, and 46 on-device tests.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 60 on-device tests pass.
+- [x] Full `check`, JVM tests, and 62 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.
@@ -381,8 +382,8 @@ Target: delivered baseline.
 - [x] Greek UI and the accessibility pass.
 - [x] 200-panel/1,000-item performance and long-session memory checks.
 - [ ] Remaining backlog: SQLDelight persistence, full page-scene cache,
-  Kover and Konsist gates, real-device ink latency/page-cache benchmark, PDF
-  margin controls, and a wider device matrix.
+  Kover and Konsist gates, real-device ink latency/page-cache benchmark, and a
+  wider device matrix.
 
 `1.0.0` is the stability and interoperability milestone. The remaining feature
 follow-ups are tracked above and do not block the 1.0 format baseline.

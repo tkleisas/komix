@@ -420,7 +420,7 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-60 connected tests on the Lenovo tablet.
+62 connected tests on the Lenovo tablet.
 
 
 ## Scaffold render cache
@@ -437,3 +437,10 @@ preserved as `.corrupt-*`, a valid temporary file recovered after an interrupted
 save, a corrupt main file falling back to a valid temporary file, and an invalid
 temporary file being ignored. Backup rotation is tested as a pure retention
 policy shared by local and SAF storage.
+
+
+## PDF print geometry
+
+An on-device test verifies that the PDF page expands by twice the sum of
+margin and bleed. A Compose test opens the export menu and verifies the print
+settings dialog exposes export, crop-mark, and construction-toggle controls.

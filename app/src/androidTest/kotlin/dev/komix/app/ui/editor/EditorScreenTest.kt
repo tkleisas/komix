@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -718,6 +719,28 @@ class EditorScreenTest {
         compose.onNodeWithTag(EditorTestTags.SAVE_STATE).assertTextEquals(saving)
         compose.runOnIdle { editor.markSaveFailed() }
         compose.onNodeWithTag(EditorTestTags.SAVE_STATE).assertTextEquals(failed)
+    }
+
+    @Test
+    fun pdfSettingsDialogShowsPrintControls() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.EXPORT_MENU).performClick()
+        compose.onNodeWithText(context.getString(R.string.export_pdf_print)).performClick()
+        compose.onNodeWithTag(EditorTestTags.PDF_EXPORT).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.PDF_CROP_MARKS).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.PDF_INCLUDE_GUIDES).assertIsDisplayed()
     }
 
     @Test

@@ -17,10 +17,12 @@ import kotlin.math.ceil
 data class PdfExportOptions(
     val includeGuides: Boolean = false,
     val bleedPt: Float = 0f,
-    val cropMarks: Boolean = false
+    val cropMarks: Boolean = false,
+    val marginPt: Float = 0f
 ) {
     init {
         require(bleedPt.isFinite() && bleedPt >= 0f) { "Bleed must be finite and non-negative" }
+        require(marginPt.isFinite() && marginPt >= 0f) { "Margin must be finite and non-negative" }
     }
 }
 
@@ -72,15 +74,23 @@ object PageExporter {
         output.use { writePng(page, it, dpi) }
     }
 
+    fun pdfSize(page: ComicPage, options: PdfExportOptions): Pair<Int, Int> {
+        val border = options.bleedPt + options.marginPt
+        return Pair(
+            ceil(page.spec.widthPt + border * 2f).toInt().coerceAtLeast(1),
+            ceil(page.spec.heightPt + border * 2f).toInt().coerceAtLeast(1)
+        )
+    }
+
     fun renderPdf(page: ComicPage, options: PdfExportOptions = PdfExportOptions()): ByteArray {
         val document = PdfDocument()
         try {
             val bleed = options.bleedPt
-            val width = ceil(page.spec.widthPt + bleed * 2f).toInt().coerceAtLeast(1)
-            val height = ceil(page.spec.heightPt + bleed * 2f).toInt().coerceAtLeast(1)
+            val offset = bleed + options.marginPt
+            val (width, height) = pdfSize(page, options)
             val info = PdfDocument.PageInfo.Builder(width, height, 1).create()
             val pdfPage = document.startPage(info)
-            pdfPage.canvas.translate(bleed, bleed)
+            pdfPage.canvas.translate(offset, offset)
             PageRenderer.draw(
                 canvas = pdfPage.canvas,
                 page = page,
@@ -94,8 +104,8 @@ object PageExporter {
                 )
             )
             if (options.cropMarks && bleed >= CROP_MARK_LENGTH_PT + CROP_MARK_INSET_PT) {
-                pdfPage.canvas.translate(-bleed, -bleed)
-                drawCropMarks(pdfPage.canvas, page, bleed)
+                pdfPage.canvas.translate(-offset, -offset)
+                drawCropMarks(pdfPage.canvas, page, offset)
             }
             document.finishPage(pdfPage)
             val output = ByteArrayOutputStream()
@@ -113,15 +123,15 @@ object PageExporter {
         output.use { it.write(renderPdf(page, options)) }
     }
 
-    private fun drawCropMarks(canvas: Canvas, page: ComicPage, bleed: Float) {
+    private fun drawCropMarks(canvas: Canvas, page: ComicPage, offset: Float) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = CROP_MARK_COLOR
             strokeWidth = CROP_MARK_WIDTH_PT
         }
-        val left = bleed
-        val top = bleed
-        val right = bleed + page.spec.widthPt
-        val bottom = bleed + page.spec.heightPt
+        val left = offset
+        val top = offset
+        val right = offset + page.spec.widthPt
+        val bottom = offset + page.spec.heightPt
         drawCornerMarks(canvas, paint, left, top, horizontalSign = -1f, verticalSign = -1f)
         drawCornerMarks(canvas, paint, right, top, horizontalSign = 1f, verticalSign = -1f)
         drawCornerMarks(canvas, paint, left, bottom, horizontalSign = -1f, verticalSign = 1f)

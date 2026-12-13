@@ -74,6 +74,19 @@ class PageExporterTest {
     }
 
     @Test
+    fun pdfMarginAndBleedExpandThePhysicalPage() {
+        val page = SampleDocument.create()
+        val options = PdfExportOptions(bleedPt = 9f, marginPt = 12f, cropMarks = true)
+
+        val (width, height) = PageExporter.pdfSize(page, options)
+
+        assertEquals(ceil(page.spec.widthPt + 42f).toInt(), width)
+        assertEquals(ceil(page.spec.heightPt + 42f).toInt(), height)
+        val bytes = PageExporter.renderPdf(page, options)
+        assertEquals("%PDF", String(bytes, 0, 4, Charsets.US_ASCII))
+    }
+
+    @Test
     fun pdfTextUsesOutlinesWithoutEmbeddedFontFiles() {
         val page = SampleDocument.create()
         val panel = page.panels.first()

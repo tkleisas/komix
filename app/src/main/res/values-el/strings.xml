@@ -32,6 +32,13 @@
     <string name="export_png_600">PNG 600 dpi</string>
     <string name="export_pdf">PDF</string>
     <string name="export_pdf_print">PDF εκτύπωσης (bleed + crop)</string>
+    <string name="pdf_settings_title">Ρυθμίσεις εκτύπωσης PDF</string>
+    <string name="pdf_margin">Περιθώριο σελίδας %1$d pt</string>
+    <string name="pdf_bleed">Bleed %1$d pt</string>
+    <string name="pdf_crop_marks">Σημάδια κοπής</string>
+    <string name="pdf_include_guides">Συμπερίληψη κατασκευής</string>
+    <string name="pdf_export_action">Εξαγωγή PDF</string>
+    <string name="pdf_hint">Το bleed επεκτείνει το σχέδιο πέρα από την κοπή. Το περιθώριο προσθέτει λευκό χώρο γύρω από το bleed. Τα σημάδια κοπής χρειάζονται τουλάχιστον 8 pt bleed.</string>
     <string name="export_video">Βουβό βίντεο</string>
     <string name="share">Κοινοποίηση</string>
     <string name="share_png">Κοινοποίηση PNG</string>

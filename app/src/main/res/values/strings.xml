@@ -32,6 +32,13 @@
     <string name="export_png_600">PNG 600 dpi</string>
     <string name="export_pdf">PDF</string>
     <string name="export_pdf_print">PDF print (bleed + crop)</string>
+    <string name="pdf_settings_title">PDF print settings</string>
+    <string name="pdf_margin">Page margin %1$d pt</string>
+    <string name="pdf_bleed">Bleed %1$d pt</string>
+    <string name="pdf_crop_marks">Crop marks</string>
+    <string name="pdf_include_guides">Include construction</string>
+    <string name="pdf_export_action">Export PDF</string>
+    <string name="pdf_hint">Bleed extends artwork beyond the trim. Page margin adds a blank border outside the bleed. Crop marks need at least 8 pt of bleed.</string>
     <string name="export_video">Silent video</string>
     <string name="share">Share</string>
     <string name="share_png">Share PNG</string>
