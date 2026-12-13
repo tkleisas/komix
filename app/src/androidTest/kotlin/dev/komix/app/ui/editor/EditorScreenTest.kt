@@ -1,11 +1,13 @@
 package dev.komix.app.ui.editor
 
 import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
 import dev.komix.app.data.SampleDocument
 import dev.komix.app.editor.EditorMode
@@ -457,6 +460,9 @@ class EditorScreenTest {
         compose.onNodeWithTag(EditorTestTags.TOUR_1440P).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.TOUR_FPS_60).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.TOUR_ADD_PAGE).performScrollTo().performClick()
+        val previewLabel = ApplicationProvider.getApplicationContext<Context>()
+            .getString(dev.komix.app.R.string.tour_preview_description)
+        compose.onNodeWithContentDescription(previewLabel).fetchSemanticsNode()
         compose.onNodeWithTag(EditorTestTags.TOUR_SAVE).performClick()
         compose.runOnIdle {
             val tour = requireNotNull(editor.project.settings.cameraTour)
@@ -537,6 +543,30 @@ class EditorScreenTest {
         compose.onNodeWithTag(EditorTestTags.FOCUS_EXIT).assertIsDisplayed()
         compose.onNodeWithTag(EditorTestTags.FOCUS_EXIT).performClick()
         compose.onNodeWithTag(EditorTestTags.UNDO).assertIsDisplayed()
+    }
+
+    @Test
+    fun largeFontScaleKeepsPrimaryControlsVisible() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density, fontScale = 2f)
+            ) {
+                KomixTheme {
+                    EditorScreen(
+                        editor = editor,
+                        settings = AppSettings(paletteCollapsed = false),
+                        onPalettePlacement = { _, _ -> },
+                        onPaletteCollapsed = {},
+                        onOpenSettings = {}
+                    )
+                }
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.UNDO).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.PANEL_SELECTOR).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.PEN_TOOL).performScrollTo().assertIsDisplayed()
     }
 
     @Test

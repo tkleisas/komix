@@ -353,7 +353,7 @@ TalkBack audit remain follow-ups.
 
 Target: delivered baseline.
 
-- [x] Full `check`, JVM tests, and 40 on-device tests pass.
+- [x] Full `check`, JVM tests, and 41 on-device tests pass.
 - [x] Release signing and signed APK/AAB GitHub Releases.
 - [x] Migration checks across the 0.1.x–0.7.x project/archive schemas; in-place
   app upgrade verified on the test phone.

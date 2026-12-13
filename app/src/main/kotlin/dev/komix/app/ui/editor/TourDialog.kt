@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -280,6 +282,7 @@ private fun TourPreview(
 ) {
     val frame = tour.frameAt(timeMs)
     val page = pages.getOrNull(frame.pageIndex) ?: pages.first()
+    val previewDescription = stringResource(R.string.tour_preview_description)
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
@@ -295,6 +298,7 @@ private fun TourPreview(
                 .fillMaxWidth()
                 .height(PREVIEW_HEIGHT_DP.dp)
                 .testTag(EditorTestTags.TOUR_PREVIEW)
+                .semantics { contentDescription = previewDescription }
                 .pointerInput(tour, timeMs, scale) {
                     detectDragGestures { change, drag ->
                         change.consume()

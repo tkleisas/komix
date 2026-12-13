@@ -77,6 +77,8 @@
     <string name="paper_grain_strength">Κόκκος %1$d%%</string>
     <string name="palette_title">Εργαλεία</string>
     <string name="palette_expand">Ανάπτυξη εργαλείων</string>
+    <string name="ink_colour">Χρώμα μελανιού</string>
+    <string name="tour_preview_description">Προεπισκόπηση περιήγησης κάμερας</string>
     <string name="palette_collapse">Σύμπτυξη εργαλείων</string>
     <string name="fill_swatch">Χρώμα %1$d</string>
     <string name="layer_visible_for">%1$s ορατό</string>

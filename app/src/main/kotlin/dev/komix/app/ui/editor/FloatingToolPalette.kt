@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,6 +38,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -66,6 +68,7 @@ fun FloatingToolPalette(
     modifier: Modifier = Modifier
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val maxHeightDp = with(LocalDensity.current) { constraints.maxHeight.toDp() }
         var size by remember { mutableStateOf(IntSize.Zero) }
         var dragOffset by remember { mutableStateOf(Offset.Zero) }
         val availableX = (constraints.maxWidth - size.width).coerceAtLeast(0)
@@ -109,6 +112,7 @@ fun FloatingToolPalette(
                     onOpenMannequin = onOpenMannequin,
                     onOpenFill = onOpenFill,
                     onOpenBubble = onOpenBubble,
+                    maxHeight = maxHeightDp,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
                             val baseX = paletteX * availableX
@@ -158,7 +162,7 @@ private fun Modifier.paletteDrag(onDragEnd: () -> Unit, onDrag: (Offset) -> Unit
 private fun CompactPalette(editor: EditorStateHolder, onExpand: () -> Unit, dragModifier: Modifier) {
     val expandDescription = stringResource(R.string.palette_expand)
     Row(
-        modifier = Modifier.height(52.dp),
+        modifier = Modifier.heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         DragHandle(dragModifier)
@@ -186,11 +190,14 @@ private fun ExpandedPalette(
     onOpenMannequin: () -> Unit,
     onOpenFill: () -> Unit,
     onOpenBubble: () -> Unit,
+    maxHeight: androidx.compose.ui.unit.Dp,
     dragModifier: Modifier
 ) {
     Column(
         modifier = Modifier
             .width(336.dp)
+            .heightIn(max = maxHeight)
+            .verticalScroll(rememberScrollState())
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -368,11 +375,13 @@ private fun DragHandle(modifier: Modifier) {
 
 @Composable
 private fun InkColorDot(colorArgb: Int) {
+    val description = stringResource(R.string.ink_colour)
     Box(
         modifier = Modifier
             .size(24.dp)
             .clip(CircleShape)
             .background(Color(colorArgb))
             .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+            .semantics { contentDescription = description }
     )
 }

@@ -6,6 +6,25 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-13
+
+### Added
+
+- Deterministic archive fuzz test covering bit flips, truncation, zeroed
+  ranges, and random byte replacement; malformed archives reject without
+  escaping as errors.
+- Accessibility audit improvements: semantic labels for the camera-tour
+  preview, ink colour, canvases, colour swatches, layer switches, and palette
+  controls.
+- Dynamic-type test at 2x font scale verifying primary editor controls remain
+  visible.
+- 41 on-device tests total.
+
+### Notes
+
+- Long-session memory checks and a manual TalkBack traversal on a physical
+  device remain follow-ups.
+
 ## [1.8.0] - 2026-12-13
 
 ### Added
