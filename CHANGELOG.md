@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-13
+
+### Fixed
+
+- Tour editor uses a two-pane dialog with the preview/keyframe list and the
+  selected-keyframe controls side by side, and a shorter preview so keyframes
+  stay visible on landscape tablets.
+
 ## [1.3.0] - 2026-12-13
 
 ### Added

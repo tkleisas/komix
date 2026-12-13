@@ -10,15 +10,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,6 +36,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.core.model.CameraEasing
@@ -51,7 +55,7 @@ private const val MAX_HOLD_MS = 5_000
 private const val DEFAULT_TRAVEL_MS = 850
 private const val DEFAULT_HOLD_MS = 1_400
 private const val PANEL_PADDING_PT = 12f
-private const val PREVIEW_HEIGHT_DP = 160
+private const val PREVIEW_HEIGHT_DP = 110
 private const val PREVIEW_BACKGROUND = 0xFF202020.toInt()
 private const val KEYFRAME_SELECTED_ALPHA = 0.12f
 
@@ -65,134 +69,162 @@ fun TourDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
     var addPanelIndex by remember { mutableIntStateOf(0) }
     val selectedIndex = selected.coerceIn(0, draft.keyframes.lastIndex)
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.tour_title)) },
-        text = {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                TourPreview(pages = pages, tour = draft, timeMs = previewMs.toInt())
-                Text(
-                    stringResource(
-                        R.string.tour_time,
-                        previewMs / 1000f,
-                        draft.durationMs / 1000f
-                    ),
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Slider(
-                    value = previewMs.coerceIn(0f, draft.durationMs.toFloat().coerceAtLeast(1f)),
-                    onValueChange = { previewMs = it },
-                    valueRange = 0f..draft.durationMs.toFloat().coerceAtLeast(1f)
-                )
-                Text(stringResource(R.string.tour_keyframes))
-                KeyframePicker(
-                    keyframes = draft.keyframes,
-                    selected = selectedIndex,
-                    onSelect = { selected = it }
-                )
-                KeyframeEditor(
-                    keyframe = draft.keyframes[selectedIndex],
-                    onEdit = { edited ->
-                        draft = draft.copy(
-                            keyframes = draft.keyframes.toMutableList().also { it[selectedIndex] = edited }
-                        )
-                    },
-                    onMoveUp = {
-                        draft = draft.copy(keyframes = draft.keyframes.swap(selectedIndex, selectedIndex - 1))
-                        selected = selectedIndex - 1
-                    },
-                    onMoveDown = {
-                        draft = draft.copy(keyframes = draft.keyframes.swap(selectedIndex, selectedIndex + 1))
-                        selected = selectedIndex + 1
-                    },
-                    onDelete = {
-                        if (draft.keyframes.size > 1) {
-                            draft = draft.copy(
-                                keyframes = draft.keyframes.filterIndexed { index, _ ->
-                                    index != selectedIndex
-                                }
-                            )
-                            selected = (selectedIndex - 1).coerceAtLeast(0)
-                        }
-                    },
-                    canMoveUp = selectedIndex > 0,
-                    canMoveDown = selectedIndex < draft.keyframes.lastIndex
-                )
-                AddKeyframeControls(
-                    pages = pages,
-                    pageIndex = addPageIndex,
-                    panelIndex = addPanelIndex,
-                    onPage = {
-                        addPageIndex = it
-                        addPanelIndex = 0
-                    },
-                    onPanel = { addPanelIndex = it },
-                    onAddPage = {
-                        val page = pages.getOrNull(addPageIndex) ?: pages.first()
-                        draft = draft.withKeyframe(
-                            keyframe = CameraKeyframe(
-                                focus = pageRect(page),
-                                travelMs = DEFAULT_TRAVEL_MS,
-                                holdMs = DEFAULT_HOLD_MS,
-                                pageIndex = addPageIndex,
-                                label = "Page ${addPageIndex + 1}"
-                            )
-                        )
-                        selected = draft.keyframes.lastIndex
-                    },
-                    onAddPanel = {
-                        val page = pages.getOrNull(addPageIndex) ?: pages.first()
-                        val panel = page.panels.sortedBy { it.readingOrder }.getOrNull(addPanelIndex)
-                        if (panel != null) {
-                            draft = draft.withKeyframe(
-                                keyframe = CameraKeyframe(
-                                    focus = panelFocus(panel, page),
-                                    travelMs = DEFAULT_TRAVEL_MS,
-                                    holdMs = DEFAULT_HOLD_MS,
-                                    pageIndex = addPageIndex,
-                                    label = "Page ${addPageIndex + 1} · panel ${addPanelIndex + 1}"
-                                )
-                            )
-                            selected = draft.keyframes.lastIndex
-                        }
-                    }
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    editor.setCameraTour(draft)
-                    onDismiss()
-                },
-                modifier = Modifier.testTag(EditorTestTags.TOUR_SAVE)
-            ) {
-                Text(stringResource(R.string.tour_save))
-            }
-        },
-        dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(
-                    onClick = {
-                        draft = CameraTour.autoForPages(pages)
-                        selected = 0
-                        previewMs = 0f
-                    },
-                    modifier = Modifier.testTag(EditorTestTags.TOUR_RESET)
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth(0.92f)
+                .fillMaxHeight(0.92f),
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(stringResource(R.string.tour_title), style = MaterialTheme.typography.titleLarge)
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Text(stringResource(R.string.tour_reset))
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TourPreview(pages = pages, tour = draft, timeMs = previewMs.toInt())
+                        Text(
+                            stringResource(
+                                R.string.tour_time,
+                                previewMs / 1000f,
+                                draft.durationMs / 1000f
+                            ),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Slider(
+                            value = previewMs.coerceIn(0f, draft.durationMs.toFloat().coerceAtLeast(1f)),
+                            onValueChange = { previewMs = it },
+                            valueRange = 0f..draft.durationMs.toFloat().coerceAtLeast(1f)
+                        )
+                        Text(stringResource(R.string.tour_keyframes))
+                        KeyframePicker(
+                            keyframes = draft.keyframes,
+                            selected = selectedIndex,
+                            onSelect = { selected = it }
+                        )
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        KeyframeEditor(
+                            keyframe = draft.keyframes[selectedIndex],
+                            onEdit = { edited ->
+                                draft = draft.copy(
+                                    keyframes = draft.keyframes.toMutableList().also {
+                                        it[selectedIndex] = edited
+                                    }
+                                )
+                            },
+                            onMoveUp = {
+                                draft = draft.copy(
+                                    keyframes = draft.keyframes.swap(selectedIndex, selectedIndex - 1)
+                                )
+                                selected = selectedIndex - 1
+                            },
+                            onMoveDown = {
+                                draft = draft.copy(
+                                    keyframes = draft.keyframes.swap(selectedIndex, selectedIndex + 1)
+                                )
+                                selected = selectedIndex + 1
+                            },
+                            onDelete = {
+                                if (draft.keyframes.size > 1) {
+                                    draft = draft.copy(
+                                        keyframes = draft.keyframes.filterIndexed { index, _ ->
+                                            index != selectedIndex
+                                        }
+                                    )
+                                    selected = (selectedIndex - 1).coerceAtLeast(0)
+                                }
+                            },
+                            canMoveUp = selectedIndex > 0,
+                            canMoveDown = selectedIndex < draft.keyframes.lastIndex
+                        )
+                        AddKeyframeControls(
+                            pages = pages,
+                            pageIndex = addPageIndex,
+                            panelIndex = addPanelIndex,
+                            onPage = {
+                                addPageIndex = it
+                                addPanelIndex = 0
+                            },
+                            onPanel = { addPanelIndex = it },
+                            onAddPage = {
+                                val page = pages.getOrNull(addPageIndex) ?: pages.first()
+                                draft = draft.withKeyframe(
+                                    CameraKeyframe(
+                                        focus = pageRect(page),
+                                        travelMs = DEFAULT_TRAVEL_MS,
+                                        holdMs = DEFAULT_HOLD_MS,
+                                        pageIndex = addPageIndex,
+                                        label = "Page ${addPageIndex + 1}"
+                                    )
+                                )
+                                selected = draft.keyframes.lastIndex
+                            },
+                            onAddPanel = {
+                                val page = pages.getOrNull(addPageIndex) ?: pages.first()
+                                val panel = page.panels.sortedBy { it.readingOrder }.getOrNull(addPanelIndex)
+                                if (panel != null) {
+                                    draft = draft.withKeyframe(
+                                        CameraKeyframe(
+                                            focus = panelFocus(panel, page),
+                                            travelMs = DEFAULT_TRAVEL_MS,
+                                            holdMs = DEFAULT_HOLD_MS,
+                                            pageIndex = addPageIndex,
+                                            label = "Page ${addPageIndex + 1} · panel ${addPanelIndex + 1}"
+                                        )
+                                    )
+                                    selected = draft.keyframes.lastIndex
+                                }
+                            }
+                        )
+                    }
                 }
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.cancel))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(
+                        onClick = {
+                            draft = CameraTour.autoForPages(pages)
+                            selected = 0
+                            previewMs = 0f
+                        },
+                        modifier = Modifier.testTag(EditorTestTags.TOUR_RESET)
+                    ) {
+                        Text(stringResource(R.string.tour_reset))
+                    }
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                    TextButton(
+                        onClick = {
+                            editor.setCameraTour(draft)
+                            onDismiss()
+                        },
+                        modifier = Modifier.testTag(EditorTestTags.TOUR_SAVE)
+                    ) {
+                        Text(stringResource(R.string.tour_save))
+                    }
                 }
             }
         }
-    )
+    }
 }
 
 @Composable
