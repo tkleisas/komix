@@ -8,29 +8,42 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.6.0 is released. Projects are organized as **Book/issue → Story →
-Page → Panel → Scene**, with an optional cover page per book. The app includes
-paper grain/fibre/canvas textures, Greek UI resources, accessibility labels,
-200-panel/1,000-item performance benchmarks, thirteen mannequin poses, numeric IK joint dragging,
-anatomy and perspective construction aids, custom poses, planar heads, rich
-text bubbles with a bundled Comic Neue font, in-canvas bubble resizing and text
-editing, an icon-only compact drawing palette, page layout presets, layer creation and
-reordering, panel border and reading-order controls, hand/foot/body construction
-templates, lockable scaffold editing, lasso rotation and cross-panel ink moves,
-outlined PDF text with configurable margins, bleed, and crop marks, SAF backup
-folders, SQLDelight-backed persistence with legacy migration, a live save-state
-indicator, a cached page compositor, and an immersive full-screen focus mode for
-drawing, and drag-adjustable camera shots with
-safe-area guides, 1080p/1440p 30/60 fps video options, PNG/PDF/MP4 sharing,
-archive fuzzing, Greek resources, accessibility labels, and large-font layout
-coverage. The app has independent panel scenes,
-pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection,
-project-level undo/redo, face/body/mannequin construction scaffolding with planar heads and custom poses, flat
-colour, bucket/lasso fills, procedural tone fills, layer visibility/lock,
-editable panel/page bubbles with in-canvas tails, interactive camera-tour editing and silent video export,
-print-oriented PNG/PDF export, atomic autosave, rotating backups, and portable
-`.komix` archives. Known follow-ups are tracked in [PLAN.md](PLAN.md): rich text and bundled fonts,
-an interactive tour editor, Greek UI, and large-project performance benchmarks.
+**Status:** 1.21.0 is released and installed on the verification tablet. Every
+milestone in [PLAN.md](PLAN.md) is implemented; there is no outstanding
+milestone backlog.
+
+Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
+optional cover page per book. The editor provides independent panel scenes,
+pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection with
+move, rotation, deletion, and cross-panel moves, project-level undo/redo, and a
+compact icon-only palette with a full-screen focus mode.
+
+Composition and construction include panel creation, cloning, moving, resizing,
+2×2/3×2/splash layout presets, panel border styles, reading-order controls,
+layer creation/reorder/visibility/lock, paper grain/fibre/canvas textures, and
+Loomis, face-grid, planar-head, body-proportion, hand, foot, and poseable 3D
+mannequin scaffolds. Custom poses, numeric IK joint dragging, anatomy and
+perspective aids, scaffold locking, and a bounded scaffold display-list cache
+are included.
+
+Colour and lettering include flat colour, bucket/lasso fills, procedural tone
+fills, editable panel/page bubbles with rich text runs and a bundled Comic Neue
+font, in-canvas bubble resizing, and tail editing. Camera-tour editing supports
+safe areas, 1080p/1440p, and 30/60 fps silent video export.
+
+Persistence and output use a SQLDelight document store as the working source of
+truth, with legacy JSON migration, a recoverable JSON mirror, atomic local
+backups, user-selected SAF backup folders, a live save-state indicator, and
+portable `.komix` archives. PNG export is shared-renderer exact; PDF export uses
+outlined text with configurable page margins, bleed, crop marks, and optional
+construction overlays; page-scene caching keeps editing responsive.
+
+The UI is localized in Greek with accessibility labels and large-font coverage.
+Quality gates include 72 connected tests on the Lenovo tablet, a 72-test API 29
+emulator pass, green API 29/API 35 CI instrumentation, a 40% Kover line-coverage
+floor, five Konsist architecture rules, Kotlin file-size budgets, Detekt class
+and method budgets, export-parity/PDF golden checks, a 1,000-stroke render
+benchmark, and page-cache/ink-latency measurements.
 
 ## Product pillars
 
@@ -50,18 +63,17 @@ an interactive tour editor, Greek UI, and large-project performance benchmarks.
 - **Local-first by default.** No account, no cloud, no analytics, no network
   dependency.
 
-## Planned stack
+## Stack
 
-- Kotlin, Jetpack Compose, Material 3
-- Jetpack Ink (`androidx.ink`) for wet ink and vector dry strokes
-- JSON project store with atomic autosave and rotating archives; SQLDelight is a
-  planned technical upgrade
-- Android `Canvas` shared renderer for screen, PNG, PDF, and video frames
-- `MediaCodec` / `MediaMuxer` for silent MP4 export
-- Kotlin 2.4.21, AGP 9.3.1, Compose 1.12.1, `minSdk 26`, `compileSdk 37`,
-  targeting Android 16 / API 36
-- Target tablet: Lenovo Tab Plus 12.1 with the Lenovo Tab Pen Plus; current
-  verification device: Realme RMX3760 (Android 15)
+- Kotlin 2.4.21, Jetpack Compose with Material 3, `minSdk 26`,
+  `compileSdk 37`, targeting Android 16 / API 36.
+- Jetpack Ink (`androidx.ink`) for wet ink and vector dry strokes.
+- SQLDelight for the working document, with legacy JSON migration and a
+  recoverable JSON mirror.
+- Android `Canvas` shared renderer for screen, PNG, PDF, and video frames.
+- `MediaCodec` / `MediaMuxer` for silent MP4 export.
+- Verification devices: Lenovo TB361FU tablet on Android 16, plus API 29 and
+  API 35 emulators in CI.
 
 ## Documents
 
@@ -96,13 +108,16 @@ The documentation and versioning checks also run without Gradle:
 
 ```bash
 python3 scripts/check_docs.py
+python3 scripts/check_size.py
 python3 -m unittest scripts.test_version -v
 ```
 
 ## CI, versioning, and releases
 
-- GitHub Actions runs documentation, versioning, Android checks, and emulator
-  instrumentation tests on every push and pull request.
+- GitHub Actions runs documentation, versioning, size, Android, Kover, Konsist,
+  and emulator instrumentation checks on every push and pull request.
+- Instrumentation runs as an API 29/API 35 matrix; the current suite is 72
+  connected tests.
 - Releases are cut from immutable git tags using Semantic Versioning, starting
   with `v0.1.0`.
 - A tag push triggers a signed Android build and a GitHub Release with the APK,
@@ -111,11 +126,11 @@ python3 -m unittest scripts.test_version -v
   Cut a release with:
 
   ```bash
-  scripts/release.sh 0.1.0
+  scripts/release.sh 1.21.0
   ```
 
-The latest release notes, milestone history, and known follow-ups are listed in
-the [product plan](PLAN.md) and [changelog](CHANGELOG.md).
+The latest release notes, milestone history, and any future polish items are
+tracked in the [product plan](PLAN.md) and [changelog](CHANGELOG.md).
 
 ## Licence
 

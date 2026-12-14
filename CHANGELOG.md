@@ -6,6 +6,12 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed
+
+- Refreshed the README, release-process notes, testing documentation, and plan
+  status for the 1.21.0 release, SQLDelight storage, quality gates, and the
+  green API 29/API 35 CI matrix.
+
 ## [1.21.0] - 2026-12-14
 
 ### Added

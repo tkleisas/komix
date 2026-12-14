@@ -383,15 +383,16 @@ Target: delivered baseline.
 - [x] Print/export audit: 300/600 dpi PNG, PDF with bleed and crop marks, and a
   silent 1920×1080 30 fps MP4.
 - [x] Documentation, changelog, ADRs, and licence notices.
-- [x] Device matrix: Lenovo TB361FU on Android 16, a 72-test pass on an API 29
-  emulator, and CI instrumentation jobs for API 29 and API 35.
+- [x] Device matrix: Lenovo TB361FU on Android 16, a 72-test pass on a local
+  API 29 emulator, and green CI instrumentation for API 29 and API 35.
 - [x] Greek UI and the accessibility pass.
 - [x] 200-panel/1,000-item performance and long-session memory checks.
 - [x] SQLDelight persistence as the source of truth.
 - No outstanding milestone backlog.
 
-`1.0.0` is the stability and interoperability milestone. The remaining feature
-follow-ups are tracked above and do not block the 1.0 format baseline.
+`1.0.0` is the stability and interoperability milestone. All milestone work
+listed above is implemented; new polish requests should be added as new plan
+items rather than reopening completed milestones.
 
 ## De-risking spikes
 

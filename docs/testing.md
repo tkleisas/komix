@@ -420,7 +420,8 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-72 connected tests on the Lenovo tablet and an API 29 emulator.
+72 connected tests on the Lenovo tablet, a 72-test local API 29 emulator pass,
+and a green API 29/API 35 CI instrumentation matrix.
 
 
 ## Scaffold render cache

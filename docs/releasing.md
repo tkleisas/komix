@@ -72,9 +72,11 @@ after tags exist) and a development versionCode. Only tag builds are published.
 dispatch:
 
 - documentation link/required-file/ADR-index check,
-- versioning unit tests,
-- Gradle `check`, lint, detekt, ktlint, unit tests, and debug/test APK builds,
-- instrumentation tests on an API 35 Android emulator, with failure reports.
+- Kotlin file-size budget check and versioning unit tests,
+- Gradle `check`, lint, detekt, ktlint, Kover verification, Konsist architecture
+  tests, unit tests, and debug/test APK builds,
+- instrumentation tests in an API 29/API 35 emulator matrix, with failure
+  reports.
 
 ### Release pipeline
 
@@ -84,8 +86,8 @@ existing tag):
 1. Checkout the tagged commit with full history.
 2. Validate the tag with `scripts/version.py --validate-tag`.
 3. Resolve `versionName`, `versionCode`, and pre-release status.
-4. Require the release signing secrets and run documentation, versioning, and
-   Gradle checks.
+4. Require the release signing secrets and run documentation, size, versioning,
+   and Gradle checks.
 5. Build `:app:assembleRelease` and `:app:bundleRelease`, collect artifacts, and
    generate `SHA256SUMS`.
 6. Create or update the GitHub Release with generated notes. Pre-release tags are
@@ -246,8 +248,11 @@ Recommended repository settings:
 The `v1.21.0` release moves the working source of truth to SQLDelight, with
 legacy JSON migration and a recoverable mirror. It was published by the tag
 workflow and installed on the connected Lenovo tablet as an in-place upgrade
-from 1.20.0. The full 72-test suite passes on the tablet and an API 29 emulator.
-No outstanding milestone backlog remains.
+from 1.20.0. The full 72-test suite passes on the tablet, on a local API 29
+emulator, and in the green API 29/API 35 CI matrix. No outstanding milestone
+backlog remains.
+
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.21.0>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`
