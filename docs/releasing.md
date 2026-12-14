@@ -245,14 +245,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.21.0` release moves the working source of truth to SQLDelight, with
-legacy JSON migration and a recoverable mirror. It was published by the tag
-workflow and installed on the connected Lenovo tablet as an in-place upgrade
-from 1.20.0. The full 72-test suite passes on the tablet, on a local API 29
-emulator, and in the green API 29/API 35 CI matrix. No outstanding milestone
-backlog remains.
+The `v1.21.1` patch release adds the Loomis-head launcher icon, preserves unique
+stroke IDs after app restart, disables Android cloud backup and device transfer
+for project data, and uses auto-mirrored tool icons. The full 74-test suite
+passes on the connected Lenovo tablet, alongside the green API 29/API 35 CI
+matrix. No outstanding milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.21.0>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.21.1>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

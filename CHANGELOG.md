@@ -6,6 +6,21 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.21.1] - 2026-12-14
+
+### Added
+
+- Adaptive, legacy, and monochrome launcher icons featuring a Loomis
+  construction head.
+
+### Fixed
+
+- Continue generated stroke IDs from the highest persisted ID when opening a
+  project, preventing duplicate IDs for new ink after an app restart.
+- Disable Android cloud backup for project data; local archives and rotating
+  backups remain available through the existing backup controls.
+- Use auto-mirrored tool icons for right-to-left layouts.
+
 ### Changed
 
 - Refreshed the README, release-process notes, testing documentation, and plan

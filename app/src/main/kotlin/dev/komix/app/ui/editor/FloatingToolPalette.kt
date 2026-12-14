@@ -21,10 +21,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.automirrored.outlined.RotateRight
+import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.AccessibilityNew
 import androidx.compose.material.icons.outlined.AddBox
 import androidx.compose.material.icons.outlined.Architecture
-import androidx.compose.material.icons.outlined.Backspace
 import androidx.compose.material.icons.outlined.Brush
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Colorize
@@ -40,10 +42,8 @@ import androidx.compose.material.icons.outlined.FormatPaint
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.Layers
-import androidx.compose.material.icons.outlined.RotateRight
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.ViewList
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -286,7 +286,7 @@ private fun ExpandedPalette(
                 editor.selectedTool == EditorTool.PEN
             )
             PaletteIcon(
-                Icons.Outlined.Backspace,
+                Icons.AutoMirrored.Outlined.Backspace,
                 R.string.eraser_tool,
                 {
                     editor.selectTool(EditorTool.ERASER)
@@ -415,7 +415,7 @@ private fun ExpandedPalette(
                     EditorTestTags.DELETE_SELECTION
                 )
                 PaletteIcon(
-                    Icons.Outlined.RotateRight,
+                    Icons.AutoMirrored.Outlined.RotateRight,
                     R.string.selection_transform,
                     onOpenSelectionTransform,
                     EditorTestTags.SELECTION_TRANSFORM
@@ -452,7 +452,7 @@ private fun ExpandedPalette(
             )
             PaletteIcon(Icons.Outlined.Layers, R.string.layers, onOpenLayers, EditorTestTags.PALETTE_LAYERS)
             PaletteIcon(
-                Icons.Outlined.ViewList,
+                Icons.AutoMirrored.Outlined.ViewList,
                 R.string.panel_settings,
                 onOpenPanelSettings,
                 EditorTestTags.PANEL_SETTINGS

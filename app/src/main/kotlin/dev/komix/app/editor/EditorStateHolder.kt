@@ -86,7 +86,7 @@ class EditorStateHolder(initialProject: ComicProject) {
     )
 
     private var history = ProjectHistory(initialProject)
-    private var nextStrokeId = 0
+    private var nextStrokeId = nextStrokeNumber(initialProject)
     private var nextPageBubbleId = 0
     private var nextPageLayerId = 0
     private var nextCustomPoseId = 0
@@ -703,7 +703,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         canRedo = history.canRedo
     }
 
-    private fun nextInkItemId(): ItemId = ItemId("stroke-${nextStrokeId++}")
+    internal fun nextInkItemId(): ItemId = ItemId("stroke-${nextStrokeId++}")
 
     private fun nextPageBubbleId(layer: SceneLayer): ItemId {
         var candidate: ItemId

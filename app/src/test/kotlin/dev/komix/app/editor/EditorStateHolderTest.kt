@@ -747,6 +747,15 @@ class EditorStateHolderTest {
     }
 
     @Test
+    fun `new editor continues persisted stroke ids`() {
+        val editor = EditorStateHolder(
+            pageWithStrokes(stroke("stroke-0", 0, RectPt(10f, 10f, 20f, 20f)))
+        )
+
+        assertEquals(ItemId("stroke-1"), editor.nextInkItemId())
+    }
+
+    @Test
     fun `empty erase gesture does not change history`() {
         val editor = EditorStateHolder(pageWithStrokes(stroke("first", 0, RectPt(10f, 10f, 20f, 20f))))
 
