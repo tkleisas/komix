@@ -126,6 +126,27 @@ class ProjectHistoryTest {
     }
 
     @Test
+    fun `book structure edits restore the complete previous representation`() {
+        val initial = project()
+        val history = ProjectHistory(initial)
+        val renamed = initial.structuredBooks().map { it.copy(title = "Renamed book") }
+        val edit = UpdateBookStructure(
+            projectId = projectId,
+            oldBooks = initial.books,
+            newBooks = renamed,
+            oldPages = initial.pages,
+            newPages = initial.pages
+        )
+
+        history.execute(edit)
+        assertEquals("Renamed book", history.current.structuredBooks().single().title)
+        history.undo()
+        assertEquals(initial, history.current)
+        history.redo()
+        assertEquals("Renamed book", history.current.structuredBooks().single().title)
+    }
+
+    @Test
     fun `project settings are document data`() {
         val settings = ProjectSettings(
             defaultPageSpec = PageSpec.USComicTrim,

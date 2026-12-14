@@ -383,7 +383,7 @@ Target: delivered baseline.
 - [x] Print/export audit: 300/600 dpi PNG, PDF with bleed and crop marks, and a
   silent 1920×1080 30 fps MP4.
 - [x] Documentation, changelog, ADRs, and licence notices.
-- [x] Device matrix: Lenovo TB361FU on Android 16, a 72-test pass on a local
+- [x] Device matrix: Lenovo TB361FU on Android 16, an 83-test pass on a local
   API 29 emulator, and green CI instrumentation for API 29 and API 35.
 - [x] Greek UI and the accessibility pass.
 - [x] 200-panel/1,000-item performance and long-session memory checks.

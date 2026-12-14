@@ -79,6 +79,12 @@ object EditorTestTags {
     const val LAYERS = "layers"
     const val PALETTE_LAYERS = "palette-layers"
     const val LAYER_ADD = "layer-add"
+    const val INK_SWATCH = "ink-swatch"
+    const val INK_BRUSH_SIZE = "ink-brush-size"
+    const val INK_DELETE_SELECTION = "ink-delete-selection"
+    const val INK_TRANSFORM_SELECTION = "ink-transform-selection"
+    const val INK_CLEAR_SELECTION = "ink-clear-selection"
+    const val INK_LAYERS_MINI = "ink-layers-mini"
     const val PANEL_SETTINGS = "panel-settings"
     const val PANEL_SETTINGS_MENU = "panel-settings-menu"
     const val LAYOUT_TOOL = "layout-tool"
@@ -118,11 +124,25 @@ object EditorTestTags {
     const val BOOK_LIBRARY = "book-library"
     const val BOOK_TITLE_INPUT = "book-title-input"
     const val CREATE_BOOK = "create-book"
+    const val BOOK_RENAME = "book-rename"
+    const val BOOK_DUPLICATE = "book-duplicate"
+    const val BOOK_DELETE = "book-delete"
+    const val STORY_ADD = "story-add"
+    const val CONFIRM_DELETE = "confirm-delete"
+    const val PAGE_NAVIGATOR = "page-navigator"
+    const val ADD_PAGE = "add-page"
+    const val DUPLICATE_PAGE = "duplicate-page"
     const val REFERENCE_OPACITY = "reference-opacity"
     const val REFERENCE_APPLY = "reference-apply"
     const val REFERENCE_DELETE = "reference-delete"
     const val REFERENCE_EDIT = "reference-edit"
     const val REFERENCE_IMPORT = "reference-import"
+
+    fun storyChip(storyId: String): String = "story-chip-$storyId"
+
+    fun pageNavigatorChip(pageId: String): String = "page-navigator-chip-$pageId"
+
+    fun pageThumbnail(pageId: String): String = "page-thumbnail-$pageId"
 
     fun bookPage(pageId: String): String = "book-page-$pageId"
 

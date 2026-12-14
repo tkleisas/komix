@@ -1,6 +1,8 @@
 package dev.komix.app.editor
 
 import dev.komix.app.data.SampleDocument
+import dev.komix.core.model.Book
+import dev.komix.core.model.BookId
 import dev.komix.core.model.BorderStyle
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
@@ -10,6 +12,7 @@ import dev.komix.core.model.CameraKeyframe
 import dev.komix.core.model.CameraTour
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
+import dev.komix.core.model.ComicProject
 import dev.komix.core.model.FillShape
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
@@ -17,15 +20,19 @@ import dev.komix.core.model.LayerKind
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.PageBackground
+import dev.komix.core.model.PageId
 import dev.komix.core.model.PageLayoutPreset
 import dev.komix.core.model.PageSpec
 import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.Point
+import dev.komix.core.model.ProjectId
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.ReferenceImageBlock
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.ScaffoldTransform
+import dev.komix.core.model.Story
+import dev.komix.core.model.StoryId
 import dev.komix.core.model.StrokePayload
 import dev.komix.core.model.TextRun
 import dev.komix.core.model.ToneFill
@@ -831,6 +838,168 @@ class EditorStateHolderTest {
     }
 
     @Test
+    fun `book structure operations cover editing duplication navigation and deletion`() {
+        val editor = EditorStateHolder(SampleDocument.createProject())
+        editor.bookManager.createBook("Second")
+        val secondId = editor.activeBookId
+        editor.bookManager.renameBook(secondId, "Renamed")
+        assertEquals("Renamed", editor.activeBook.title)
+
+        editor.bookManager.duplicateBook(secondId)
+        val duplicate = editor.project.structuredBooks().single { it.title == "Renamed copy" }
+        assertEquals(3, editor.project.structuredBooks().size)
+        assertEquals(3, editor.project.pages.size)
+        editor.bookManager.moveBook(duplicate.id, -1)
+        assertEquals(duplicate.id, editor.project.structuredBooks()[1].id)
+
+        editor.bookManager.addStory(duplicate.id, "Backup story")
+        val withStories = editor.project.structuredBooks().first { it.id == duplicate.id }
+        assertEquals(2, withStories.stories.size)
+        val firstStory = withStories.stories.first()
+        val secondStory = withStories.stories.last()
+        val movedPage = firstStory.pageIds.single()
+        editor.bookManager.addPage(duplicate.id, secondStory.id)
+        editor.bookManager.movePageToStory(duplicate.id, firstStory.id, movedPage, duplicate.id, secondStory.id)
+        var updated = editor.project.structuredBooks().first { it.id == duplicate.id }
+        assertTrue(updated.stories.first().pageIds.isEmpty())
+        assertEquals(3, updated.stories.last().pageIds.size)
+
+        editor.bookManager.movePage(duplicate.id, secondStory.id, movedPage, -2)
+        editor.bookManager.setCover(duplicate.id, movedPage)
+        updated = editor.project.structuredBooks().first { it.id == duplicate.id }
+        assertEquals(movedPage, updated.stories.last().pageIds.first())
+        assertEquals(movedPage, updated.coverPageId)
+
+        editor.bookManager.deletePage(duplicate.id, secondStory.id, movedPage)
+        editor.bookManager.deleteStory(duplicate.id, secondStory.id)
+        assertEquals(1, editor.project.structuredBooks().first { it.id == duplicate.id }.stories.size)
+        editor.bookManager.deleteBook(duplicate.id)
+        assertEquals(2, editor.project.structuredBooks().size)
+
+        editor.undo()
+        assertEquals(3, editor.project.structuredBooks().size)
+    }
+
+    @Test
+    fun `boundary book story and page moves are safe no-ops`() {
+        val editor = EditorStateHolder(SampleDocument.createProject())
+        val bookId = editor.activeBookId
+        val story = requireNotNull(editor.activeStory)
+        val storyId = story.id
+
+        editor.bookManager.moveBook(bookId, -1)
+        editor.bookManager.moveBook(bookId, 1)
+        editor.bookManager.moveStory(bookId, storyId, -1)
+        editor.bookManager.moveStory(bookId, storyId, 1)
+        editor.bookManager.movePage(bookId, storyId, story.pageIds.first(), -1)
+        editor.bookManager.movePage(bookId, storyId, story.pageIds.last(), 1)
+
+        assertFalse(editor.canUndo)
+    }
+
+    @Test
+    fun `moving a page reorders only its story slots in the global page list`() {
+        val base = SampleDocument.create()
+        fun page(id: String, position: Int) = base.copy(id = PageId(id), position = position)
+        val project = ComicProject(
+            id = ProjectId("sample-project"),
+            title = "Interleaved",
+            pages = listOf(page("a", 0), page("b", 1), page("c", 2)),
+            books = listOf(
+                Book(
+                    id = BookId("book-a"),
+                    title = "Book A",
+                    stories = listOf(Story(StoryId("story-a"), "Story A", listOf(PageId("a"), PageId("c"))))
+                ),
+                Book(
+                    id = BookId("book-b"),
+                    title = "Book B",
+                    stories = listOf(Story(StoryId("story-b"), "Story B", listOf(PageId("b"))))
+                )
+            )
+        )
+        val editor = EditorStateHolder(project)
+
+        editor.bookManager.movePage(BookId("book-a"), StoryId("story-a"), PageId("c"), -1)
+
+        assertEquals(
+            listOf("c", "a"),
+            editor.project.structuredBooks()[0].stories[0].pageIds.map { it.value }
+        )
+        assertEquals(listOf("c", "b", "a"), editor.project.pages.map { it.id.value })
+    }
+
+    @Test
+    fun `book duplication includes cover-only pages and deletion removes exclusive covers`() {
+        val editor = EditorStateHolder(coverProject())
+
+        editor.bookManager.duplicateBook(BookId("b1"))
+
+        assertEquals(3, editor.project.structuredBooks().size)
+        assertEquals(5, editor.project.pages.size)
+        val duplicate = editor.project.structuredBooks().last()
+        val duplicateCover = assertNotNull(duplicate.coverPageId)
+        assertTrue(duplicateCover != PageId("c"))
+        assertNotNull(editor.project.page(duplicateCover))
+
+        editor.bookManager.deleteBook(duplicate.id)
+        assertEquals(3, editor.project.pages.size)
+
+        editor.bookManager.deleteBook(BookId("b1"))
+        assertEquals(listOf("b"), editor.project.pages.map { it.id.value })
+        assertEquals(BookId("b2"), editor.project.structuredBooks().single().id)
+    }
+
+    @Test
+    fun `moving a cover page to another book clears the source cover`() {
+        val editor = EditorStateHolder(coverProject())
+        editor.bookManager.setCover(BookId("b1"), PageId("a"))
+
+        editor.bookManager.movePageToStory(
+            sourceBookId = BookId("b1"),
+            sourceStoryId = StoryId("s1"),
+            pageId = PageId("a"),
+            targetBookId = BookId("b2"),
+            targetStoryId = StoryId("s2")
+        )
+
+        val source = editor.project.structuredBooks().first { it.id == BookId("b1") }
+        val target = editor.project.structuredBooks().first { it.id == BookId("b2") }
+        assertEquals(null, source.coverPageId)
+        assertTrue(source.stories.single().pageIds.isEmpty())
+        assertEquals(listOf("b", "a"), target.stories.single().pageIds.map { it.value })
+    }
+
+    @Test
+    fun `active book export contains only its pages and structure`() {
+        val editor = EditorStateHolder(SampleDocument.createProject())
+        editor.bookManager.createBook("Second book")
+        val exported = editor.projectForActiveBook()
+
+        assertEquals("Second book", exported.title)
+        assertEquals(editor.activeBook, exported.books.single())
+        assertEquals(editor.activeBook.stories.flatMap { it.pageIds }.toSet(), exported.pages.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `page duplication creates an independent page and undoes as one edit`() {
+        val editor = EditorStateHolder(SampleDocument.createProject())
+        val bookId = editor.activeBookId
+        val storyId = requireNotNull(editor.activeStory).id
+        val originalId = editor.activePageId
+
+        editor.bookManager.duplicatePage(bookId, storyId, originalId)
+
+        assertEquals(2, editor.project.pages.size)
+        assertTrue(originalId != editor.activePageId)
+        assertEquals(2, editor.activeStory?.pageIds?.size)
+        assertEquals(originalId, editor.activeStory?.pageIds?.first())
+        editor.undo()
+        assertEquals(1, editor.project.pages.size)
+        assertEquals(originalId, editor.activePageId)
+    }
+
+    @Test
     fun `new editor continues persisted stroke ids`() {
         val editor = EditorStateHolder(
             pageWithStrokes(stroke("stroke-0", 0, RectPt(10f, 10f, 20f, 20f)))
@@ -847,6 +1016,29 @@ class EditorStateHolderTest {
 
         assertFalse(editor.canUndo)
         assertEquals(1, inkItems(editor.page).size)
+    }
+
+    private fun coverProject(): ComicProject {
+        val base = SampleDocument.create()
+        fun page(id: String, position: Int) = base.copy(id = PageId(id), position = position)
+        return ComicProject(
+            id = ProjectId("sample-project"),
+            title = "Cover project",
+            pages = listOf(page("a", 0), page("b", 1), page("c", 2)),
+            books = listOf(
+                Book(
+                    id = BookId("b1"),
+                    title = "Book 1",
+                    coverPageId = PageId("c"),
+                    stories = listOf(Story(StoryId("s1"), "Story 1", listOf(PageId("a"))))
+                ),
+                Book(
+                    id = BookId("b2"),
+                    title = "Book 2",
+                    stories = listOf(Story(StoryId("s2"), "Story 2", listOf(PageId("b"))))
+                )
+            )
+        )
     }
 
     private fun pageWithStrokes(vararg strokes: InkStroke): ComicPage {

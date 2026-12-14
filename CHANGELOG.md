@@ -6,6 +6,32 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-14
+
+### Added
+
+- Full book, story, and page management: rename, duplicate, reorder, delete,
+  move pages between stories, assign covers, and export the active book archive.
+- Thumbnail page navigator with story selection, page creation, duplication,
+  reordering, and deletion, plus active book/story/page titles in the editor.
+- Optional release-identity signing for debug builds to test signed upgrades.
+- Unified **Ink & layers** dialog with ink colour swatches, brush-size slider,
+  live thickness preview, selected-ink actions, and scene-layer management;
+  the collapsed palette colour dot opens the same dialog.
+
+### Fixed
+
+- Book, story, and page move controls disable at list boundaries and controller
+  moves are safe no-ops instead of throwing.
+- Moving a page within a story now reorders only that story's slots in the
+  global page list.
+- Duplicating a book includes cover-only pages; deleting a book removes its
+  exclusive cover page; moving a cover page to another book clears the source
+  cover.
+- Page-navigator story chips scroll horizontally, thumbnails recycle bitmaps,
+  and delete/boundary controls are disabled when unavailable.
+- Book/story delete confirmations and labels are localized in English and Greek.
+
 ## [1.22.1] - 2026-12-14
 
 ### Fixed

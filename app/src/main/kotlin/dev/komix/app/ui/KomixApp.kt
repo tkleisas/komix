@@ -77,6 +77,25 @@ fun KomixApp(settingsRepository: SettingsRepository) {
         }
     }
 
+    val exportBookArchive = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val success = runCatching {
+                    withContext(Dispatchers.IO) {
+                        ProjectArchiveStore.write(context.contentResolver, uri, editor.projectForActiveBook())
+                    }
+                }.isSuccess
+                Toast.makeText(
+                    context,
+                    if (success) archiveExportedMessage else archiveFailedMessage,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
     val importArchive = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -180,6 +199,7 @@ fun KomixApp(settingsRepository: SettingsRepository) {
             },
             onPaperChange = editor::setPagePaper,
             onExportArchive = { exportArchive.launch("komix-project.komix") },
+            onExportBookArchive = { exportBookArchive.launch("${editor.activeBook.title}.komix") },
             onImportArchive = {
                 importArchive.launch(arrayOf("application/zip", "application/octet-stream"))
             },

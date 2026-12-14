@@ -126,6 +126,7 @@ fun FloatingToolPalette(
                 CompactPalette(
                     editor = editor,
                     onExpand = { onCollapsedChange(false) },
+                    onOpenInkLayers = onOpenLayers,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
                             val baseX = paletteX * availableX
@@ -203,8 +204,14 @@ private fun Modifier.paletteDrag(onDragEnd: () -> Unit, onDrag: (Offset) -> Unit
 }
 
 @Composable
-private fun CompactPalette(editor: EditorStateHolder, onExpand: () -> Unit, dragModifier: Modifier) {
+private fun CompactPalette(
+    editor: EditorStateHolder,
+    onExpand: () -> Unit,
+    onOpenInkLayers: () -> Unit,
+    dragModifier: Modifier
+) {
     val expandDescription = stringResource(R.string.palette_expand)
+    val inkLayersDescription = stringResource(R.string.ink_layers)
     Row(
         modifier = Modifier.heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -214,8 +221,15 @@ private fun CompactPalette(editor: EditorStateHolder, onExpand: () -> Unit, drag
             text = stringResource(editor.selectedTool.labelRes()),
             style = MaterialTheme.typography.labelLarge
         )
-        Spacer(Modifier.width(8.dp))
-        InkColorDot(editor.inkColorArgb)
+        Spacer(Modifier.width(4.dp))
+        IconButton(
+            onClick = onOpenInkLayers,
+            modifier = Modifier
+                .semantics { contentDescription = inkLayersDescription }
+                .testTag(EditorTestTags.INK_LAYERS_MINI)
+        ) {
+            InkColorDot(editor.inkColorArgb)
+        }
         TextButton(
             onClick = onExpand,
             modifier = Modifier
@@ -471,7 +485,7 @@ private fun ExpandedPalette(
                 EditorTestTags.TRACE_TOOL,
                 editor.traceMode
             )
-            PaletteIcon(Icons.Outlined.Layers, R.string.layers, onOpenLayers, EditorTestTags.PALETTE_LAYERS)
+            PaletteIcon(Icons.Outlined.Layers, R.string.ink_layers, onOpenLayers, EditorTestTags.PALETTE_LAYERS)
             PaletteIcon(
                 Icons.AutoMirrored.Outlined.ViewList,
                 R.string.panel_settings,
@@ -540,13 +554,11 @@ private fun DragHandle(modifier: Modifier) {
 
 @Composable
 private fun InkColorDot(colorArgb: Int) {
-    val description = stringResource(R.string.ink_colour)
     Box(
         modifier = Modifier
             .size(24.dp)
             .clip(CircleShape)
             .background(Color(colorArgb))
             .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
-            .semantics { contentDescription = description }
     )
 }

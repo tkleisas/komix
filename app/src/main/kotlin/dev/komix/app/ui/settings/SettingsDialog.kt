@@ -31,6 +31,7 @@ fun SettingsDialog(
     onOrientationChange: (OrientationLock) -> Unit,
     onPaperChange: (PaperTexture, Float) -> Unit,
     onExportArchive: () -> Unit,
+    onExportBookArchive: () -> Unit,
     onImportArchive: () -> Unit,
     onRestoreLatestBackup: () -> Unit,
     backupFolderSelected: Boolean,
@@ -121,6 +122,9 @@ fun SettingsDialog(
                     TextButton(onClick = onImportArchive) {
                         Text(stringResource(R.string.import_archive))
                     }
+                }
+                TextButton(onClick = onExportBookArchive) {
+                    Text(stringResource(R.string.export_book_archive))
                 }
                 TextButton(onClick = onRestoreLatestBackup) {
                     Text(stringResource(R.string.restore_latest_backup))

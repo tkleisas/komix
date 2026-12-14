@@ -1,17 +1,11 @@
 package dev.komix.app.ui.editor
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
@@ -25,14 +19,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.core.model.ToneKind
@@ -43,26 +32,11 @@ private const val MAX_COVERAGE = 0.95f
 private const val MIN_FREQUENCY_LPI = 20f
 private const val MAX_FREQUENCY_LPI = 100f
 private const val MAX_ANGLE_DEGREES = 180f
-private const val SWATCH_SIZE_DP = 38
-private const val SWATCH_BORDER_DP = 3
 private const val DEFAULT_COVERAGE = 0.4f
 private const val DEFAULT_FREQUENCY_LPI = 60f
 private const val DEFAULT_ANGLE_DEGREES = 45f
 private const val PERCENT_SCALE = 100
 private const val MAX_EDGE_PT = 24f
-
-private val FILL_SWATCHES = listOf(
-    0xFF1A1A1A.toInt(),
-    0xFFE53935.toInt(),
-    0xFFFB8C00.toInt(),
-    0xFFFDD835.toInt(),
-    0xFF43A047.toInt(),
-    0xFF1E88E5.toInt(),
-    0xFF8E24AA.toInt(),
-    0xFFD81B60.toInt(),
-    0xFF8D6E63.toInt(),
-    0xFFF5F5F5.toInt()
-)
 
 @Composable
 fun FillDialog(
@@ -72,7 +46,7 @@ fun FillDialog(
     onLassoFill: (Int, Float, Float) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selectedColor by remember { mutableStateOf(FILL_SWATCHES.first()) }
+    var selectedColor by remember { mutableStateOf(EDITOR_COLOR_SWATCHES.first()) }
     var kind by remember { mutableStateOf(ToneKind.DOTS) }
     var coverage by remember { mutableFloatStateOf(DEFAULT_COVERAGE) }
     var frequency by remember { mutableFloatStateOf(DEFAULT_FREQUENCY_LPI) }
@@ -91,8 +65,10 @@ fun FillDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(stringResource(R.string.fill_colour))
-                ColorSwatches(
+                EditorColorSwatches(
                     selected = selectedColor,
+                    descriptionRes = R.string.fill_swatch,
+                    tagPrefix = EditorTestTags.FILL_SWATCH,
                     onSelected = { selectedColor = it }
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -207,34 +183,6 @@ fun FillDialog(
             }
         }
     )
-}
-
-@Composable
-private fun ColorSwatches(selected: Int, onSelected: (Int) -> Unit) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        FILL_SWATCHES.forEachIndexed { index, colorArgb ->
-            val description = stringResource(R.string.fill_swatch, index + 1)
-            val borderColor = if (colorArgb == selected) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            }
-            Box(
-                modifier = Modifier
-                    .size(SWATCH_SIZE_DP.dp)
-                    .clip(CircleShape)
-                    .background(Color(colorArgb))
-                    .border(SWATCH_BORDER_DP.dp, borderColor, CircleShape)
-                    .semantics(mergeDescendants = true) { contentDescription = description }
-                    .clickable { onSelected(colorArgb) }
-                    .testTag("${EditorTestTags.FILL_SWATCH}-$index")
-            )
-        }
-    }
 }
 
 private fun ToneKind.labelRes(): Int = when (this) {

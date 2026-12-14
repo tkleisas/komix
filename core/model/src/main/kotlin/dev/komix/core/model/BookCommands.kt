@@ -1,5 +1,23 @@
 package dev.komix.core.model
 
+/** An atomic replacement of publication structure and its ordered pages. */
+data class UpdateBookStructure(
+    override val projectId: ProjectId,
+    val oldBooks: List<Book>,
+    val newBooks: List<Book>,
+    val oldPages: List<ComicPage>,
+    val newPages: List<ComicPage>
+) : ProjectEdit {
+    override fun apply(project: ComicProject): ComicProject {
+        require(project.id == projectId) { "Edit targets project $projectId, got ${project.id}" }
+        require(project.books == oldBooks) { "Book structure has changed since the edit was created" }
+        require(project.pages == oldPages) { "Page structure has changed since the edit was created" }
+        return project.copy(books = newBooks, pages = newPages)
+    }
+
+    override fun inverse(): ProjectEdit = UpdateBookStructure(projectId, newBooks, oldBooks, newPages, oldPages)
+}
+
 /** Creates a book and its initial page as one undoable project mutation. */
 data class CreateBook(
     override val projectId: ProjectId,

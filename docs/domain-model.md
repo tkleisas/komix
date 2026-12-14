@@ -93,10 +93,13 @@ to at most one story. The cover page must reference an existing page; it may be
 outside the story page lists, which matches a cover being part of the
 publication but not the narrative.
 
-The book library creates books with an initial story and page, and switches the
-active book/page in the editor. Book creation is one undoable project command.
-Page-level panels remain independent scenes, so the hierarchy is
-`Book → Story → Page → Panel → Scene`.
+The book library creates books and supports renaming, duplication, reordering,
+deletion, story/page editing, page-to-story moves, cover assignment, and
+active-book archive export. A thumbnail navigator creates, duplicates, reorders,
+and opens pages in the active story. Every structural mutation is one undoable
+project command. Page-level panels remain independent scenes, so the hierarchy is
+`Book → Story → Page → Panel → Scene`. Book duplication clones cover-only pages
+too, and deleting a book removes only pages not retained by another book.
 
 ## Reference images
 

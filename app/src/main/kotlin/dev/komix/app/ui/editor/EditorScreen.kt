@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -76,6 +77,7 @@ fun EditorScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     var showMannequin by remember { mutableStateOf(false) }
     var showBookLibrary by remember { mutableStateOf(false) }
+    var showPageNavigator by remember { mutableStateOf(false) }
     var showReferenceEdit by remember { mutableStateOf(false) }
     var showFill by remember { mutableStateOf(false) }
     var showBubble by remember { mutableStateOf(false) }
@@ -245,7 +247,11 @@ fun EditorScreen(
                 TopAppBar(
                     title = {
                         Column {
-                            Text(stringResource(R.string.editor_title))
+                            Text(
+                                text = locationLabel(editor),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                             Text(
                                 text = stringResource(editor.saveState.labelRes()),
                                 style = MaterialTheme.typography.labelSmall,
@@ -254,6 +260,12 @@ fun EditorScreen(
                         }
                     },
                     actions = {
+                        TextButton(
+                            onClick = { showPageNavigator = true },
+                            modifier = Modifier.testTag(EditorTestTags.PAGE_NAVIGATOR)
+                        ) {
+                            Text(stringResource(R.string.pages))
+                        }
                         TextButton(
                             onClick = { showBookLibrary = true },
                             modifier = Modifier.testTag(EditorTestTags.BOOK_LIBRARY)
@@ -358,6 +370,10 @@ fun EditorScreen(
         }
     }
 
+    if (showPageNavigator) {
+        PageNavigatorDialog(editor = editor, onDismiss = { showPageNavigator = false })
+    }
+
     if (showBookLibrary) {
         BookLibraryDialog(editor = editor, onDismiss = { showBookLibrary = false })
     }
@@ -428,7 +444,14 @@ fun EditorScreen(
     }
 
     if (showLayers) {
-        LayerDialog(editor = editor, onDismiss = { showLayers = false })
+        InkLayersDialog(
+            editor = editor,
+            onTransformSelection = {
+                showLayers = false
+                showSelectionTransform = true
+            },
+            onDismiss = { showLayers = false }
+        )
     }
 
     if (showTour) {
@@ -482,6 +505,12 @@ fun EditorScreen(
             confirmButton = {}
         )
     }
+}
+
+private fun locationLabel(editor: EditorStateHolder): String {
+    val story = editor.activeStory
+    val pageIndex = story?.pageIds?.indexOf(editor.activePageId)?.plus(1) ?: 1
+    return "${editor.activeBook.title} · ${story?.title.orEmpty()} · Page $pageIndex"
 }
 
 @Composable

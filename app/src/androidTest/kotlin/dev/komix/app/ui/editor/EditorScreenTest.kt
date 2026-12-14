@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
@@ -800,7 +802,7 @@ class EditorScreenTest {
             }
         }
         compose.onNodeWithTag(EditorTestTags.LAYERS).performClick()
-        compose.onNodeWithTag(EditorTestTags.LAYER_ADD).performClick()
+        compose.onNodeWithTag(EditorTestTags.LAYER_ADD).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.layerKind(LayerKind.SKETCH.name)).performClick()
         compose.runOnIdle {
             val layers = requireNotNull(editor.activePanel).scene.layers
@@ -871,7 +873,9 @@ class EditorScreenTest {
             }
         }
         compose.onNodeWithTag(EditorTestTags.LAYERS).performClick()
-        compose.onNodeWithTag(EditorTestTags.layerVisible(colourLayer.id.value)).performClick()
+        compose.onNodeWithTag(EditorTestTags.layerVisible(colourLayer.id.value))
+            .performScrollTo()
+            .performClick()
         compose.runOnIdle {
             assertFalse(
                 requireNotNull(editor.activePanel).scene.layer(colourLayer.id)!!.visible
@@ -896,7 +900,7 @@ class EditorScreenTest {
             }
         }
         compose.onNodeWithTag(EditorTestTags.LAYERS).performClick()
-        compose.onNodeWithTag(EditorTestTags.layerUp(ink.id.value)).performClick()
+        compose.onNodeWithTag(EditorTestTags.layerUp(ink.id.value)).performScrollTo().performClick()
         compose.runOnIdle {
             assertTrue(
                 requireNotNull(editor.activePanel).scene.layer(ink.id)!!.z > originalZ
@@ -965,6 +969,57 @@ class EditorScreenTest {
                 .orEmpty()
             assertEquals(1, moved.size)
         }
+    }
+
+    @Test
+    fun bookLibraryDuplicatesActiveBook() {
+        val editor = EditorStateHolder(SampleDocument.createProject())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+
+        compose.onNodeWithTag(EditorTestTags.BOOK_LIBRARY).performClick()
+        compose.onNodeWithTag(EditorTestTags.BOOK_TITLE_INPUT).performTextReplacement("Second book")
+        compose.onNodeWithTag(EditorTestTags.CREATE_BOOK).performClick()
+        compose.onNodeWithTag(EditorTestTags.BOOK_DUPLICATE).performClick()
+        compose.runOnIdle {
+            assertEquals(3, editor.project.structuredBooks().size)
+            assertEquals(3, editor.project.pages.size)
+            assertTrue(editor.project.structuredBooks().any { it.title == "Second book copy" })
+        }
+    }
+
+    @Test
+    fun pageNavigatorDuplicatesPage() {
+        val editor = EditorStateHolder(SampleDocument.createProject())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+
+        compose.onNodeWithTag(EditorTestTags.PAGE_NAVIGATOR).performClick()
+        compose.onNodeWithTag(EditorTestTags.DUPLICATE_PAGE).performClick()
+        compose.runOnIdle {
+            assertEquals(2, editor.project.pages.size)
+            assertEquals(2, editor.activeStory?.pageIds?.size)
+        }
+        val duplicatedId = editor.activePageId
+        compose.onNodeWithTag(EditorTestTags.pageNavigatorChip(duplicatedId.value)).assertIsDisplayed()
     }
 
     @Test

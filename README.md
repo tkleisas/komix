@@ -8,17 +8,21 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.22.1 is the current patch release. Every milestone in
+**Status:** 1.23.0 is the current release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
-optional cover page per book. The book library creates books and switches active
-books and pages. Reference images can be imported onto non-exporting guide layers,
-dimmed for tracing, and moved, resized, or rotated with the same gestures used
-for Loomis heads and mannequins. The editor provides independent panel scenes,
+optional cover page per book. The book library creates books and supports
+renaming, duplication, reordering, deletion, story/page editing, page-to-story
+moves, cover assignment, and active-book archive export. A thumbnail navigator
+creates, duplicates, reorders, and opens pages in the active story. Reference
+images can be imported onto non-exporting guide layers, dimmed for tracing, and
+moved, resized, or rotated with the same gestures used for Loomis heads and
+mannequins. The editor provides independent panel scenes,
 pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection with
 move, rotation, deletion, and cross-panel moves, project-level undo/redo, and a
-compact icon-only palette with a full-screen focus mode.
+compact icon-only palette, a unified Ink & layers dialog for ink colour, brush
+size, selection actions, and layer management, and a full-screen focus mode.
 
 Composition and construction include panel creation, cloning, moving, resizing,
 2×2/3×2/splash layout presets, panel border styles, reading-order controls,
@@ -41,7 +45,7 @@ outlined text with configurable page margins, bleed, crop marks, and optional
 construction overlays; page-scene caching keeps editing responsive.
 
 The UI is localized in Greek with accessibility labels and large-font coverage.
-Quality gates include 72 connected tests on the Lenovo tablet, a 72-test API 29
+Quality gates include 83 connected tests on the Lenovo tablet, an API 29
 emulator pass, green API 29/API 35 CI instrumentation, a 40% Kover line-coverage
 floor, five Konsist architecture rules, Kotlin file-size budgets, Detekt class
 and method budgets, export-parity/PDF golden checks, a 1,000-stroke render
@@ -118,7 +122,7 @@ python3 -m unittest scripts.test_version -v
 
 - GitHub Actions runs documentation, versioning, size, Android, Kover, Konsist,
   and emulator instrumentation checks on every push and pull request.
-- Instrumentation runs as an API 29/API 35 matrix; the current suite is 78
+- Instrumentation runs as an API 29/API 35 matrix; the current suite is 83
   connected tests.
 - Releases are cut from immutable git tags using Semantic Versioning, starting
   with `v0.1.0`.

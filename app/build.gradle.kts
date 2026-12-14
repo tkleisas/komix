@@ -52,6 +52,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (releaseKeystoreFile != null &&
+                providers.gradleProperty("komix.signDebug").orElse("false").get().toBoolean()
+            ) {
+                signingConfig = signingConfigs.findByName("release")
+            }
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")

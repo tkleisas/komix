@@ -236,3 +236,12 @@ blank border around the print box; bleed extends the artwork beyond the trim.
 Crop marks stay aligned to the trim edges and are disabled unless bleed is at
 least 8 pt. Construction guides can be included for process/tutorial output.
 The resulting PDF page expands by both margin and bleed.
+
+
+## Ink & layers dialog
+
+The palette **Ink & layers** action (and the colour dot in the collapsed
+palette) opens one dialog for ink and layer work. Ink colour swatches and a
+brush-size slider with a live thickness preview sit above contextual selected-ink
+actions (delete, transform, clear). Scene layers below support creation,
+visibility, locking, and reordering; boundary move controls are disabled.

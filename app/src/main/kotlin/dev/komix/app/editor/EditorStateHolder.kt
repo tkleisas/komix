@@ -18,7 +18,6 @@ import dev.komix.core.model.ColorFill
 import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
 import dev.komix.core.model.CompositeEdit
-import dev.komix.core.model.CustomPose
 import dev.komix.core.model.EditPage
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
@@ -42,6 +41,7 @@ import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.ScaffoldTransform
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
+import dev.komix.core.model.StoryId
 import dev.komix.core.model.TextRun
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.UpdatePageBackground
@@ -92,7 +92,6 @@ class EditorStateHolder(initialProject: ComicProject) {
     private var nextStrokeId = nextStrokeNumber(initialProject)
     private var nextPageBubbleId = 0
     private var nextPageLayerId = 0
-    private var nextCustomPoseId = 0
 
     private val navigation = BookNavigationController(
         initialProject = initialProject,
@@ -136,6 +135,20 @@ class EditorStateHolder(initialProject: ComicProject) {
     val activeBook
         get() = project.structuredBooks().firstOrNull { it.id == activeBookId }
             ?: project.structuredBooks().first()
+
+    val activeStory
+        get() = project.storyForPage(activePageId)
+
+    fun selectStory(bookId: BookId, storyId: StoryId) {
+        val book = project.structuredBooks().firstOrNull { it.id == bookId }
+        requireNotNull(book) { "Unknown book $bookId" }
+        val story = requireNotNull(book.stories.firstOrNull { it.id == storyId }) { "Unknown story $storyId" }
+        require(story.pageIds.isNotEmpty()) { "A story must have at least one page to open it" }
+        activeBookId = bookId
+        selectPage(story.pageIds.first())
+    }
+
+    fun projectForActiveBook(): ComicProject = bookManager.projectForBook(activeBookId)
 
     val cameraTour: CameraTour
         get() = project.settings.cameraTour ?: CameraTour.autoForPages(project.pages)
@@ -233,7 +246,8 @@ class EditorStateHolder(initialProject: ComicProject) {
         onCreated = { bookId, pageId ->
             activeBookId = bookId
             selectPage(pageId)
-        }
+        },
+        onChanged = { ensureActiveLocation() }
     )
 
     val referenceImages = ReferenceImageController(
@@ -283,45 +297,21 @@ class EditorStateHolder(initialProject: ComicProject) {
         clearBubble = { selectedBubble = null }
     )
 
+    private val customPoses = CustomPoseController(
+        project = { project },
+        commitSettings = { updated -> commitSettings(updated) }
+    )
+
     fun saveCustomPose(name: String, spec: ScaffoldSpec.Mannequin3D) {
-        val trimmed = name.trim()
-        require(trimmed.isNotEmpty()) { "Custom pose name must not be blank" }
-        val settings = project.settings
-        var id: String
-        do {
-            id = "custom-pose-${nextCustomPoseId++}"
-        } while (settings.customPoses.any { it.id == id })
-        val pose = CustomPose(
-            id = id,
-            name = trimmed,
-            pose = spec.pose,
-            bodyType = spec.bodyType,
-            heightHeadUnits = spec.heightHeadUnits,
-            jointAdjustments = spec.jointAdjustments
-        )
-        commitSettings(settings.copy(customPoses = settings.customPoses + pose))
+        customPoses.save(name, spec)
     }
 
     fun renameCustomPose(id: String, name: String) {
-        val trimmed = name.trim()
-        require(trimmed.isNotEmpty()) { "Custom pose name must not be blank" }
-        val settings = project.settings
-        if (settings.customPoses.none { it.id == id }) return
-        commitSettings(
-            settings.copy(
-                customPoses = settings.customPoses.map {
-                    if (it.id == id) it.copy(name = trimmed) else it
-                }
-            )
-        )
+        customPoses.rename(id, name)
     }
 
     fun deleteCustomPose(id: String) {
-        val settings = project.settings
-        if (settings.customPoses.none { it.id == id }) return
-        commitSettings(
-            settings.copy(customPoses = settings.customPoses.filterNot { it.id == id })
-        )
+        customPoses.delete(id)
     }
 
     fun setPagePaper(texture: PaperTexture, grainStrength: Float) {
