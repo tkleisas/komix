@@ -94,11 +94,36 @@ class EditorStateHolder(initialProject: ComicProject) {
     private var nextPageLayerId = 0
     private var nextCustomPoseId = 0
 
-    var activeBookId: BookId by mutableStateOf(initialProject.structuredBooks().first().id)
-        private set
+    private val navigation = BookNavigationController(
+        initialProject = initialProject,
+        onPageChanged = { target ->
+            activePanelId = target.panels.first().id
+            viewports.clearScene()
+            framing = false
+            clearSelection()
+            selectedBubble = null
+            selectedScaffold = null
+            selectedReference = null
+        },
+        onEnsureLocation = { target ->
+            if (target.panel(activePanelId) == null) {
+                activePanelId = target.panels.first().id
+            }
+            viewports.clearScene()
+        }
+    )
 
-    var activePageId: PageId by mutableStateOf(initialProject.pages.first().id)
-        private set
+    var activeBookId: BookId
+        get() = navigation.activeBookId
+        private set(value) {
+            navigation.activeBookId = value
+        }
+
+    var activePageId: PageId
+        get() = navigation.activePageId
+        private set(value) {
+            navigation.activePageId = value
+        }
 
     val viewports = EditorViewportState()
 
@@ -160,20 +185,26 @@ class EditorStateHolder(initialProject: ComicProject) {
     var selectedStrokeIds: Set<ItemId> by mutableStateOf(emptySet())
         private set
 
-    var selectedBubble: BubbleSelection? by mutableStateOf(null)
-        private set
+    var selectedBubble: BubbleSelection?
+        get() = bubbleSelection.selected
+        private set(value) {
+            bubbleSelection.selected = value
+        }
 
     var selectedScaffold: ScaffoldSelection? by mutableStateOf(null)
         private set
 
-    var selectedReference: ReferenceSelection? by mutableStateOf(null)
-        private set
+    var selectedReference: ReferenceSelection?
+        get() = referenceSelection.selected
+        private set(value) {
+            referenceSelection.selected = value
+        }
 
     val selectionBounds: RectPt?
         get() = lasso.selectionBounds()
 
     val constructionBounds: RectPt?
-        get() = selectedReferenceItem()?.bounds ?: selectedScaffoldItem()?.bounds
+        get() = constructionTransforms.bounds
 
     val activePanel: Panel?
         get() = page.panel(activePanelId) ?: page.panels.firstOrNull()
@@ -213,6 +244,43 @@ class EditorStateHolder(initialProject: ComicProject) {
             val layer = requireNotNull(activePanel?.scene?.layerOfKind(LayerKind.GUIDES))
             selectedReference = ReferenceSelection(image.id, layer.id, activePanelId)
         }
+    )
+
+    private val referenceSelection = ReferenceSelectionController(
+        page = { page },
+        activePanel = { activePanel },
+        images = { referenceImages },
+        commit = { edit -> commit(edit) },
+        clearOtherSelection = {
+            selectedBubble = null
+            selectedScaffold = null
+            selectedReference = null
+        }
+    )
+
+    private val constructionTransforms = ConstructionTransformController(
+        selectedReference = { selectedReferenceItem() },
+        selectedScaffold = { selectedScaffoldItem() },
+        selectedScaffoldSelection = { selectedScaffold },
+        referenceImages = { referenceImages },
+        updateScaffold = { selection, updated -> updateScaffold(selection, updated) }
+    )
+
+    private val bubbleSelection = BubbleSelectionController(
+        page = { page },
+        activePanel = { activePanel },
+        commit = { edit -> commit(edit) },
+        clearOtherSelection = {
+            selectedReference = null
+            selectedScaffold = null
+        }
+    )
+
+    private val scaffoldSelection = ScaffoldSelectionController(
+        page = { page },
+        activePanel = { activePanel },
+        select = { selectedScaffold = it },
+        clearBubble = { selectedBubble = null }
     )
 
     fun saveCustomPose(name: String, spec: ScaffoldSpec.Mannequin3D) {
@@ -278,25 +346,11 @@ class EditorStateHolder(initialProject: ComicProject) {
     }
 
     fun selectBook(bookId: BookId) {
-        val book = project.structuredBooks().firstOrNull { it.id == bookId }
-        requireNotNull(book) { "Unknown book $bookId" }
-        val target = book.stories.flatMap { it.pageIds }.firstNotNullOfOrNull(project::page)
-            ?: project.pages.first()
-        activeBookId = book.id
-        selectPage(target.id)
+        navigation.selectBook(project, bookId)
     }
 
     fun selectPage(pageId: PageId) {
-        val target = requireNotNull(project.page(pageId)) { "Unknown page $pageId" }
-        activePageId = target.id
-        activeBookId = project.bookForPage(target.id)?.id ?: activeBookId
-        activePanelId = target.panels.first().id
-        viewports.clearScene()
-        framing = false
-        clearSelection()
-        selectedBubble = null
-        selectedScaffold = null
-        selectedReference = null
+        navigation.selectPage(project, pageId)
     }
 
     fun selectPanel(panelId: PanelId) {
@@ -413,16 +467,6 @@ class EditorStateHolder(initialProject: ComicProject) {
         framing = false
     }
 
-    private fun nextStrokeNumber(restored: ComicProject): Int = restored.pages
-        .flatMap { it.panels }
-        .flatMap { it.scene.layers }
-        .flatMap { it.items }
-        .filterIsInstance<InkStroke>()
-        .mapNotNull { it.id.value.removePrefix("stroke-").toIntOrNull() }
-        .maxOrNull()
-        ?.plus(1)
-        ?: 0
-
     fun toggleGuides() {
         showGuides = !showGuides
     }
@@ -497,96 +541,35 @@ class EditorStateHolder(initialProject: ComicProject) {
     }
 
     fun selectBubbleAtScene(scenePoint: Point) {
-        val panel = activePanel ?: return
-        val layer = panel.scene.layerOfKind(LayerKind.LETTERING)
-        val bubble = layer?.items
-            ?.filterIsInstance<BubbleBlock>()
-            ?.sortedByDescending { it.z }
-            ?.firstOrNull { it.bounds.contains(scenePoint) }
-        selectedReference = null
-        selectedBubble = bubble?.let {
-            BubbleSelection(itemId = it.id, layerId = layer.id, panelId = panel.id)
-        }
+        bubbleSelection.selectAtScene(scenePoint)
     }
 
     fun selectBubbleAtPage(pagePoint: Point) {
-        val bubble = page.pageLayers
-            .sortedByDescending { it.z }
-            .firstNotNullOfOrNull { layer ->
-                layer.items
-                    .filterIsInstance<BubbleBlock>()
-                    .sortedByDescending { it.z }
-                    .firstOrNull { it.bounds.contains(pagePoint) }
-                    ?.let { it to layer.id }
-            }
-        selectedReference = null
-        selectedBubble = bubble?.let { BubbleSelection(it.first.id, it.second, panelId = null) }
+        bubbleSelection.selectAtPage(pagePoint)
     }
 
     fun selectScaffoldAtScene(scenePoint: Point) {
-        val panel = activePanel ?: return
-        val block = panel.scene.layerOfKind(LayerKind.GUIDES)?.items
-            ?.filterIsInstance<ScaffoldBlock>()
-            ?.sortedByDescending { it.z }
-            ?.firstOrNull { it.bounds.contains(scenePoint) }
-        selectedBubble = null
-        selectedScaffold = block?.let {
-            ScaffoldSelection(
-                itemId = it.id,
-                layerId = requireNotNull(panel.scene.layerOfKind(LayerKind.GUIDES)).id,
-                panelId = panel.id
-            )
-        }
+        scaffoldSelection.selectAtScene(scenePoint)
     }
 
     fun selectReferenceAtScene(scenePoint: Point) {
-        val panel = activePanel ?: return
-        val layer = panel.scene.layerOfKind(LayerKind.GUIDES)
-        val image = layer?.items
-            ?.filterIsInstance<ReferenceImageBlock>()
-            ?.sortedByDescending { it.z }
-            ?.firstOrNull { it.bounds.contains(scenePoint) }
-        selectedBubble = null
-        selectedScaffold = null
-        selectedReference = null
-        selectedReference = image?.let { ReferenceSelection(it.id, layer.id, panel.id) }
+        referenceSelection.selectAtScene(scenePoint)
     }
 
-    fun selectedReferenceItem(): ReferenceImageBlock? {
-        val selection = selectedReference ?: return null
-        val layer = page.panel(selection.panelId)?.scene?.layer(selection.layerId)
-        return layer?.item(selection.itemId) as? ReferenceImageBlock
-    }
+    fun selectedReferenceItem(): ReferenceImageBlock? = referenceSelection.item()
 
     fun setSelectedReferenceOpacity(opacity: Float) {
-        val image = selectedReferenceItem() ?: return
-        referenceImages.update(image, image.copy(opacity = opacity))
+        referenceSelection.setOpacity(opacity)
     }
 
     fun deleteSelectedReference() {
-        val selection = selectedReference ?: return
-        val image = selectedReferenceItem() ?: return
-        commit(RemoveSceneItem(page.id, selection.panelId, selection.layerId, image))
-        selectedReference = null
+        referenceSelection.delete()
     }
 
-    fun selectedScaffoldItem(): ScaffoldBlock? {
-        val selection = selectedScaffold ?: return null
-        return page.panel(selection.panelId)
-            ?.scene
-            ?.layer(selection.layerId)
-            ?.item(selection.itemId) as? ScaffoldBlock
-    }
+    fun selectedScaffoldItem(): ScaffoldBlock? = scaffoldSelection.item(selectedScaffold)
 
-    fun selectedMannequinHandles(): List<Pair<MannequinJoint, Point>> {
-        val block = selectedScaffoldItem()
-        val spec = block?.spec as? ScaffoldSpec.Mannequin3D
-        if (block == null || spec == null || block.locked) return emptyList()
-        val display = MannequinScaffold.build(spec)
-        return MannequinScaffold.jointHandles(spec).map { handle ->
-            handle.joint to display.mapPoint(handle.point, block.transform)
-        }
-    }
+    fun selectedMannequinHandles(): List<Pair<MannequinJoint, Point>> =
+        scaffoldSelection.mannequinHandles(selectedScaffoldItem())
 
     @Suppress("ReturnCount") // Guard clauses keep the IK mutation path explicit.
     fun dragSelectedMannequin(joint: MannequinJoint, targetScenePoint: Point) {
@@ -645,37 +628,15 @@ class EditorStateHolder(initialProject: ComicProject) {
     }
 
     fun moveSelectedConstruction(dx: Float, dy: Float) {
-        require(dx.isFinite() && dy.isFinite()) { "Construction movement must be finite" }
-        selectedReferenceItem()?.takeUnless { it.locked }?.let { image ->
-            referenceImages.update(image, image.copy(bounds = image.bounds.translated(dx, dy)))
-        }
-        mutateSelectedScaffold { it.copy(xPt = it.xPt + dx, yPt = it.yPt + dy) }
+        constructionTransforms.move(dx, dy)
     }
 
     fun resizeSelectedConstruction(factor: Float) {
-        if (!factor.isFinite() || factor <= 0f) return
-        selectedReferenceItem()?.takeUnless { it.locked }?.let { image ->
-            referenceImages.update(image, image.copy(bounds = image.bounds.scaledAroundCenter(factor)))
-        }
-        mutateSelectedScaffold {
-            it.copy(scale = (it.scale * factor).coerceIn(MIN_CONSTRUCTION_SCALE, MAX_CONSTRUCTION_SCALE))
-        }
+        constructionTransforms.resize(factor)
     }
 
     fun rotateSelectedConstruction(deltaDegrees: Float) {
-        if (!deltaDegrees.isFinite()) return
-        selectedReferenceItem()?.takeUnless { it.locked }?.let { image ->
-            referenceImages.update(image, image.copy(rotationDegrees = image.rotationDegrees + deltaDegrees))
-        }
-        mutateSelectedScaffold { it.copy(rotationDegrees = it.rotationDegrees + deltaDegrees) }
-    }
-
-    private fun mutateSelectedScaffold(change: (ScaffoldTransform) -> ScaffoldTransform) {
-        val selection = selectedScaffold
-        val block = selectedScaffoldItem()
-        if (selection == null || block == null || block.locked) return
-        val updated = block.withTransform(change(block.transform))
-        updateScaffold(selection, updated)
+        constructionTransforms.rotate(deltaDegrees)
     }
 
     fun updateSelectedScaffold(transform: ScaffoldTransform, locked: Boolean) {
@@ -710,88 +671,33 @@ class EditorStateHolder(initialProject: ComicProject) {
         )
     }
 
-    fun selectedBubbleItem(): BubbleBlock? {
-        val selection = selectedBubble ?: return null
-        val layer = if (selection.panelId != null) {
-            page.panel(selection.panelId)?.scene?.layer(selection.layerId)
-        } else {
-            page.pageLayer(selection.layerId)
-        }
-        return layer?.item(selection.itemId) as? BubbleBlock
-    }
+    fun selectedBubbleItem(): BubbleBlock? = bubbleSelection.item()
 
-    fun selectedBubbleTailPoint(): Point? = selectedBubbleItem()?.tail?.anchor
+    fun selectedBubbleTailPoint(): Point? = bubbleSelection.tailPoint()
 
-    fun isNearSelectedTail(point: Point, radiusPt: Float): Boolean {
-        val anchor = selectedBubbleTailPoint() ?: return false
-        val dx = point.x - anchor.x
-        val dy = point.y - anchor.y
-        return dx * dx + dy * dy <= radiusPt * radiusPt
-    }
+    fun isNearSelectedTail(point: Point, radiusPt: Float): Boolean = bubbleSelection.isNearTail(point, radiusPt)
 
     fun resizeSelectedBubble(corner: BubbleResizeCorner, dx: Float, dy: Float) {
-        val selection = selectedBubble
-        val bubble = selectedBubbleItem()
-        if (selection == null || bubble == null) return
-        if (dx == 0f && dy == 0f) return
-        updateBubble(selection, bubble, bubble.resized(corner, dx, dy))
+        bubbleSelection.resize(corner, dx, dy)
     }
 
     fun updateSelectedBubbleText(text: String, bold: Boolean, italic: Boolean) {
-        val selection = selectedBubble
-        val bubble = selectedBubbleItem()
-        if (selection == null || bubble == null) return
-        val runs = if (text.isBlank()) {
-            emptyList()
-        } else {
-            listOf(TextRun(text = text, bold = bold, italic = italic))
-        }
-        if (bubble.text == text && bubble.runs == runs) return
-        updateBubble(selection, bubble, bubble.copy(text = text, runs = runs))
+        bubbleSelection.updateText(text, bold, italic)
     }
 
     fun moveSelectedBubble(dx: Float, dy: Float) {
-        val selection = selectedBubble
-        val bubble = selectedBubbleItem()
-        if (selection == null || bubble == null) return
-        if (dx == 0f && dy == 0f) return
-        val moved = bubble.copy(
-            bounds = bubble.bounds.translated(dx, dy),
-            tail = bubble.tail?.let {
-                it.copy(anchor = it.anchor.copy(x = it.anchor.x + dx, y = it.anchor.y + dy))
-            }
-        )
-        updateBubble(selection, bubble, moved)
+        bubbleSelection.move(dx, dy)
     }
 
     fun moveSelectedBubbleTail(anchor: Point) {
-        val selection = selectedBubble
-        val bubble = selectedBubbleItem()
-        if (selection == null || bubble == null || bubble.tail?.anchor == anchor) return
-        updateBubble(selection, bubble, bubble.copy(tail = bubble.tail?.copy(anchor = anchor)))
-    }
-
-    private fun updateBubble(selection: BubbleSelection, old: BubbleBlock, new: BubbleBlock) {
-        if (selection.panelId != null) {
-            val panel = page.panel(selection.panelId) ?: return
-            val layer = panel.scene.layer(selection.layerId) ?: return
-            val updatedPanel = panel.withLayerItems(
-                layer.id,
-                layer.items.map { if (it.id == old.id) new else it }
-            )
-            commit(UpdatePanel(page.id, panel, updatedPanel))
-        } else {
-            commit(UpdatePageSceneItem(page.id, selection.layerId, old, new))
-        }
+        bubbleSelection.moveTail(anchor)
     }
 
     fun restoreProject(restored: ComicProject) {
         require(restored.pages.isNotEmpty()) { "A project must have at least one page" }
         project = restored
         history = ProjectHistory(restored)
-        activeBookId = restored.structuredBooks().first().id
-        activePageId = restored.pages.first().id
-        activePanelId = restored.pages.first().panels.first().id
+        navigation.restore(restored)
         viewports.clearScene()
         mode = EditorMode.PANEL_FOCUS
         framing = false
@@ -838,13 +744,7 @@ class EditorStateHolder(initialProject: ComicProject) {
     }
 
     private fun ensureActiveLocation() {
-        val currentPage = project.page(activePageId) ?: project.pages.first()
-        activePageId = currentPage.id
-        activeBookId = project.bookForPage(currentPage.id)?.id ?: project.structuredBooks().first().id
-        if (currentPage.panel(activePanelId) == null) {
-            activePanelId = currentPage.panels.first().id
-        }
-        viewports.clearScene()
+        navigation.ensureActiveLocation(project)
     }
 
     private fun syncHistoryState() {
@@ -870,15 +770,11 @@ class EditorStateHolder(initialProject: ComicProject) {
         const val PAGE_BUBBLE_MAX_HEIGHT_PT = 80f
         const val PAGE_TAIL_X_FRACTION = 0.3f
         const val PAGE_TAIL_Y_FRACTION = 0.4f
-        const val MIN_CONSTRUCTION_SCALE = 0.05f
-        const val MAX_CONSTRUCTION_SCALE = 20f
     }
 
     data class BubbleSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId?)
 
     data class ScaffoldSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId)
-
-    data class ReferenceSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId)
 
     private fun commit(edit: PageEdit) {
         commitProject(EditPage(project.id, page.id, edit))
@@ -896,23 +792,4 @@ class EditorStateHolder(initialProject: ComicProject) {
         if (updated == old) return
         commitProject(UpdateProjectSettings(project.id, old, updated))
     }
-}
-
-private const val MIN_CONSTRUCTION_EXTENT_PT = 0.01f
-
-private fun RectPt.scaledAroundCenter(factor: Float): RectPt {
-    val width = (width * factor).coerceAtLeast(MIN_CONSTRUCTION_EXTENT_PT)
-    val height = (height * factor).coerceAtLeast(MIN_CONSTRUCTION_EXTENT_PT)
-    return RectPt(centerX - width / 2f, centerY - height / 2f, width, height)
-}
-
-private fun ScaffoldBlock.withTransform(newTransform: ScaffoldTransform): ScaffoldBlock {
-    val scaled = bounds.scaledAroundCenter(newTransform.scale / transform.scale)
-    val newBounds = RectPt(
-        x = newTransform.xPt - scaled.width / 2f,
-        y = newTransform.yPt - scaled.height / 2f,
-        width = scaled.width,
-        height = scaled.height
-    )
-    return copy(bounds = newBounds, transform = newTransform)
 }

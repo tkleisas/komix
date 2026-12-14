@@ -8,7 +8,7 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.22.0 is the current minor release. Every milestone in
+**Status:** 1.22.1 is the current patch release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
@@ -128,7 +128,7 @@ python3 -m unittest scripts.test_version -v
   Cut a release with:
 
   ```bash
-  scripts/release.sh 1.22.0
+  scripts/release.sh 1.22.1
   ```
 
 The latest release notes, milestone history, and any future polish items are

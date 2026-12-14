@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.22.1] - 2026-12-14
+
+### Fixed
+
+- Split book, bubble, scaffold, reference-selection, and construction-transform
+  responsibilities into focused controllers to satisfy the source-size budget
+  without changing editor behavior.
+
 ## [1.22.0] - 2026-12-14
 
 ### Added
