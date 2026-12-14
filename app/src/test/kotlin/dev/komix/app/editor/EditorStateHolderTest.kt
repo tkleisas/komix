@@ -22,6 +22,7 @@ import dev.komix.core.model.PageSpec
 import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.ReferenceImageBlock
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.ScaffoldTransform
@@ -540,6 +541,60 @@ class EditorStateHolderTest {
     }
 
     @Test
+    fun `construction gestures move resize and rotate scaffolds as undoable edits`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.LoomisHead())
+        val guide = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.filterIsInstance<ScaffoldBlock>()
+                ?.last()
+        )
+        editor.selectScaffoldAtScene(guide.bounds.center)
+
+        editor.moveSelectedConstruction(12f, 8f)
+        assertEquals(guide.transform.xPt + 12f, editor.selectedScaffoldItem()?.transform?.xPt)
+        assertEquals(guide.bounds.centerX + 12f, editor.constructionBounds?.centerX)
+        editor.resizeSelectedConstruction(2f)
+        assertEquals(guide.transform.scale * 2f, editor.selectedScaffoldItem()?.transform?.scale)
+        assertEquals(guide.bounds.width * 2f, editor.constructionBounds?.width)
+        editor.rotateSelectedConstruction(30f)
+        assertEquals(30f, editor.selectedScaffoldItem()?.transform?.rotationDegrees)
+
+        editor.undo()
+        editor.selectScaffoldAtScene(guide.bounds.center)
+        assertEquals(0f, editor.selectedScaffoldItem()?.transform?.rotationDegrees)
+    }
+
+    @Test
+    fun `construction gestures move resize and rotate reference images`() {
+        val page = SampleDocument.create()
+        val panel = page.panels.first()
+        val layer = requireNotNull(panel.scene.layerOfKind(LayerKind.GUIDES))
+        val image = ReferenceImageBlock(
+            id = ItemId("reference-transform"),
+            z = 0,
+            bounds = RectPt(20f, 20f, 100f, 60f),
+            encodedImage = "aW1hZ2U=",
+            mimeType = "image/png"
+        )
+        val editor = EditorStateHolder(page.mapPanel(panel.id) { it.withLayerItems(layer.id, listOf(image)) })
+        editor.selectReferenceAtScene(image.bounds.center)
+
+        editor.moveSelectedConstruction(10f, 5f)
+        assertEquals(80f, editor.constructionBounds?.centerX)
+        editor.resizeSelectedConstruction(2f)
+        assertEquals(200f, editor.constructionBounds?.width)
+        editor.rotateSelectedConstruction(45f)
+        assertEquals(45f, editor.selectedReferenceItem()?.rotationDegrees)
+
+        editor.undo()
+        editor.selectReferenceAtScene(image.bounds.center)
+        assertEquals(0f, editor.selectedReferenceItem()?.rotationDegrees)
+    }
+
+    @Test
     fun `deleting a scaffold removes it and is undoable`() {
         val editor = EditorStateHolder(SampleDocument.create())
         editor.panels.addGuide(ScaffoldSpec.Hand())
@@ -744,6 +799,35 @@ class EditorStateHolderTest {
         assertEquals(before.reversed(), moved)
         editor.undo()
         assertEquals(before, editor.page.panels.sortedBy { it.readingOrder }.map { it.id })
+    }
+
+    @Test
+    fun `book creation selects the new book and supports navigation and undo`() {
+        val editor = EditorStateHolder(SampleDocument.createProject())
+        val originalBookId = editor.activeBookId
+        val originalPageId = editor.activePageId
+
+        editor.bookManager.createBook("Second book")
+
+        assertEquals("Second book", editor.activeBook.title)
+        assertEquals(2, editor.project.structuredBooks().size)
+        assertEquals(2, editor.project.pages.size)
+        assertTrue(originalPageId != editor.activePageId)
+        val secondBookId = editor.activeBookId
+        val secondPageId = editor.activePageId
+
+        editor.selectBook(originalBookId)
+        assertEquals(originalPageId, editor.activePageId)
+        editor.selectBook(secondBookId)
+        assertEquals(secondPageId, editor.activePageId)
+
+        editor.undo()
+        assertEquals(1, editor.project.structuredBooks().size)
+        assertEquals(originalPageId, editor.activePageId)
+        editor.redo()
+        assertEquals(2, editor.project.structuredBooks().size)
+        editor.selectBook(requireNotNull(editor.project.bookForPage(secondPageId)).id)
+        assertEquals(secondPageId, editor.activePageId)
     }
 
     @Test

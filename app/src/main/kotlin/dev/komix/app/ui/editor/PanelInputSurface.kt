@@ -73,6 +73,26 @@ private fun SelectInputSurface(editor: EditorStateHolder, sceneViewport: PageVie
                             dx * dx + dy * dy <= HANDLE_HIT_RADIUS_PT * HANDLE_HIT_RADIUS_PT
                         }
                     }
+                    val construction = if (handle == null && resizeCorner == null &&
+                        editor.selectedBubbleItem() == null
+                    ) {
+                        constructionGesture(editor, sceneStart)
+                    } else {
+                        null
+                    }
+                    if (construction != null) {
+                        var total = Offset.Zero
+                        var lastScene = sceneStart
+                        drag(down.id) { change ->
+                            total += change.positionChange()
+                            lastScene = change.position.toScenePoint(sceneViewport)
+                            previewDelta = if (construction.isMove) total else Offset.Zero
+                            change.consume()
+                        }
+                        construction.apply(editor, lastScene, total, sceneViewport.scale)
+                        previewDelta = Offset.Zero
+                        return@awaitEachGesture
+                    }
                     val noDirectDrag = handle == null && resizeCorner == null &&
                         !editor.isNearSelectedTail(sceneStart, TAIL_HIT_RADIUS_PT)
                     val tailDrag = !noDirectDrag &&
@@ -84,6 +104,9 @@ private fun SelectInputSurface(editor: EditorStateHolder, sceneViewport: PageVie
                     }
                     if (noDirectDrag && editor.selectedBubbleItem() == null) {
                         editor.selectScaffoldAtScene(sceneStart)
+                    }
+                    if (noDirectDrag && editor.selectedBubbleItem() == null && editor.selectedScaffold == null) {
+                        editor.selectReferenceAtScene(sceneStart)
                     }
                     val moving = noDirectDrag &&
                         editor.selectedBubbleItem()?.bounds?.contains(sceneStart) == true
@@ -155,6 +178,7 @@ private fun SelectInputSurface(editor: EditorStateHolder, sceneViewport: PageVie
                 drawCircle(HandleColor, radius = 7f * density, center = centre)
                 drawCircle(Color.White, radius = 3f * density, center = centre)
             }
+            drawConstructionSelection(editor, sceneViewport, previewDelta)
         }
     }
 }

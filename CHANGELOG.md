@@ -6,6 +6,18 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-14
+
+### Added
+
+- Book library with undoable book creation, first-page generation, and active
+  book/page navigation.
+- Reference images on non-exporting guide layers, with bounded imports,
+  downsampled rendering, portable serialization, opacity control, and export
+  exclusion.
+- Shared move, uniform-resize, and rotate gestures for reference images,
+  Loomis heads, and mannequins, with numeric scaffold controls retained.
+
 ## [1.21.1] - 2026-12-14
 
 ### Added

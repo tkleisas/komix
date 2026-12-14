@@ -22,6 +22,7 @@ import dev.komix.core.model.PanelId
 import dev.komix.core.model.PanelScene
 import dev.komix.core.model.Point
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.ReferenceImageBlock
 import dev.komix.core.model.RemovePanel
 import dev.komix.core.model.ReplacePagePanels
 import dev.komix.core.model.ScaffoldBlock
@@ -448,6 +449,7 @@ class PanelCompositionController(
             is ColorFill -> item.copy(id = copyId)
             is ToneFill -> item.copy(id = copyId)
             is BubbleBlock -> item.copy(id = copyId)
+            is ReferenceImageBlock -> item.copy(id = copyId)
         }
     }
 

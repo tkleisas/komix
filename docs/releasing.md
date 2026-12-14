@@ -245,13 +245,14 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.21.1` patch release adds the Loomis-head launcher icon, preserves unique
-stroke IDs after app restart, disables Android cloud backup and device transfer
-for project data, and uses auto-mirrored tool icons. The full 74-test suite
-passes on the connected Lenovo tablet, alongside the green API 29/API 35 CI
-matrix. No outstanding milestone backlog remains.
+The `v1.22.0` minor release adds a book library with undoable book creation and
+active book/page navigation, dimmed reference images on non-exporting guide
+layers, and shared move, uniform-resize, and rotate gestures for reference
+images, Loomis heads, and mannequins. The full 78-test suite passes on the
+connected Lenovo tablet, alongside the green API 29/API 35 CI matrix. No
+outstanding milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.21.1>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.22.0>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

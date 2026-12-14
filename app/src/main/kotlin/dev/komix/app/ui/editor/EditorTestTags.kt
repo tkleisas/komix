@@ -115,6 +115,18 @@ object EditorTestTags {
     const val PAPER_GRAIN = "paper-grain"
     const val PAPER_FIBER = "paper-fiber"
     const val PAPER_CANVAS = "paper-canvas"
+    const val BOOK_LIBRARY = "book-library"
+    const val BOOK_TITLE_INPUT = "book-title-input"
+    const val CREATE_BOOK = "create-book"
+    const val REFERENCE_OPACITY = "reference-opacity"
+    const val REFERENCE_APPLY = "reference-apply"
+    const val REFERENCE_DELETE = "reference-delete"
+    const val REFERENCE_EDIT = "reference-edit"
+    const val REFERENCE_IMPORT = "reference-import"
+
+    fun bookPage(pageId: String): String = "book-page-$pageId"
+
+    fun bookChip(bookId: String): String = "book-chip-$bookId"
 
     fun panelChip(panelId: String): String = "panel-chip-$panelId"
 

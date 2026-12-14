@@ -10,7 +10,7 @@ PDF point (1/72 inch) unless a scene view says otherwise.
 
 **Implementation status.** The current model implements `ComicProject`, `Book`,
 `Story`, `ProjectSettings`, `ComicPage`, `Panel`, `PanelScene`, `SceneLayer`,
-`InkStroke`, `ScaffoldBlock`, and the colour/tone/lettering/camera-tour types,
+`InkStroke`, `ScaffoldBlock`, `ReferenceImageBlock`, and the colour/tone/lettering/camera-tour types,
 with project-level undo. Fields and types marked *planned* below are the target
 model for later milestones; they are not in the current schema until the
 corresponding feature lands.
@@ -93,10 +93,33 @@ to at most one story. The cover page must reference an existing page; it may be
 outside the story page lists, which matches a cover being part of the
 publication but not the narrative.
 
-The editor currently edits the flat ordered `pages` list; book/story membership
-is persisted and available to the structure model, page ordering, and future
-library/navigation UI. Page-level panels remain independent scenes, so the
-hierarchy is `Book → Story → Page → Panel → Scene`.
+The book library creates books with an initial story and page, and switches the
+active book/page in the editor. Book creation is one undoable project command.
+Page-level panels remain independent scenes, so the hierarchy is
+`Book → Story → Page → Panel → Scene`.
+
+## Reference images
+
+```kotlin
+data class ReferenceImageBlock(
+    override val id: ItemId,
+    override val z: Int,
+    override val bounds: RectPt,
+    override val locked: Boolean = false,
+    val encodedImage: String,
+    val mimeType: String,
+    val opacity: Float = 0.35f,
+    val rotationDegrees: Float = 0f,
+    val flipX: Boolean = false,
+    val flipY: Boolean = false
+) : SceneItem
+```
+
+A reference image is immutable Base64-encoded source data in the portable project
+codec. Android import is limited to 8 MiB and 40 megapixels; the renderer uses a
+downsampled cache. Images live on non-exporting guide layers and have independent
+opacity, bounds, rotation, and flip state. Move, uniform-resize, and rotate edits
+share one undoable gesture path with scaffolds.
 
 ## Page
 

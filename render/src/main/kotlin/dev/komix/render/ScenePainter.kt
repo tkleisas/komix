@@ -8,6 +8,7 @@ import dev.komix.core.model.ColorFill
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.LayerKind
 import dev.komix.core.model.PanelScene
+import dev.komix.core.model.ReferenceImageBlock
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.SceneItem
 import dev.komix.core.model.SceneLayer
@@ -77,6 +78,8 @@ object ScenePainter {
             is ToneFill -> FillPainter.drawTone(canvas, item, context.tonePattern)
 
             is BubbleBlock -> BubblePainter.draw(canvas, item, context.outlineText)
+
+            is ReferenceImageBlock -> ReferenceImagePainter.draw(canvas, item)
         }
     }
 

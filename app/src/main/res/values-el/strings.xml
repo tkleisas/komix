@@ -222,6 +222,13 @@
     <string name="mannequin_pitch">Κλίση %1$d°</string>
     <string name="mannequin_height">Ύψος %1$.1f κεφάλια</string>
     <string name="mannequin_hint">Οι έτοιμες πόζες και η τροχιά κάμερας είναι ο σκελετός 0.2. Η άμεση στάση αρθρώσεων ακολουθεί στην 0.6.</string>
+    <string name="books">Βιβλία</string>
+    <string name="new_book_title">Τίτλος νέου βιβλίου</string>
+    <string name="create_book">Δημιουργία</string>
+    <string name="reference_image_title">Εικόνα αναφοράς</string>
+    <string name="reference_image_opacity">Αδιαφάνεια %1$d%%</string>
+    <string name="reference_image_tool">Εικόνα αναφοράς</string>
+    <string name="delete">Διαγραφή</string>
     <string name="add">Προσθήκη</string>
     <string name="cancel">Ακύρωση</string>
     <string name="body_neutral">ουδέτερος</string>

@@ -49,6 +49,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dev.komix.app.R
+import dev.komix.app.data.ReferenceImageImporter
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
 import dev.komix.app.editor.SaveState
@@ -74,6 +75,8 @@ fun EditorScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var showMannequin by remember { mutableStateOf(false) }
+    var showBookLibrary by remember { mutableStateOf(false) }
+    var showReferenceEdit by remember { mutableStateOf(false) }
     var showFill by remember { mutableStateOf(false) }
     var showBubble by remember { mutableStateOf(false) }
     var showBubbleText by remember { mutableStateOf(false) }
@@ -131,6 +134,24 @@ fun EditorScreen(
                     onFailure = { exportFailedMessage }
                 )
                 snackbarHostState.showSnackbar(message)
+            }
+        }
+    }
+
+    val referenceImageLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val imported = withContext(Dispatchers.IO) {
+                    runCatching { ReferenceImageImporter.read(context.contentResolver, uri) }
+                }.getOrNull()
+                if (imported != null) {
+                    editor.referenceImages.add(imported)
+                    showReferenceEdit = true
+                } else {
+                    snackbarHostState.showSnackbar(exportFailedMessage)
+                }
             }
         }
     }
@@ -234,6 +255,12 @@ fun EditorScreen(
                     },
                     actions = {
                         TextButton(
+                            onClick = { showBookLibrary = true },
+                            modifier = Modifier.testTag(EditorTestTags.BOOK_LIBRARY)
+                        ) {
+                            Text(stringResource(R.string.books))
+                        }
+                        TextButton(
                             onClick = editor::undo,
                             enabled = editor.canUndo,
                             modifier = Modifier.testTag(EditorTestTags.UNDO)
@@ -306,6 +333,8 @@ fun EditorScreen(
                     onPlacement = onPalettePlacement,
                     onCollapsedChange = onPaletteCollapsed,
                     onOpenMannequin = { showMannequin = true },
+                    onOpenReferenceImage = { referenceImageLauncher.launch(arrayOf("image/*")) },
+                    onOpenReferenceEdit = { showReferenceEdit = true },
                     onOpenFill = { showFill = true },
                     onOpenBubble = { showBubble = true },
                     onEditBubble = { showBubbleText = true },
@@ -327,6 +356,14 @@ fun EditorScreen(
                 }
             }
         }
+    }
+
+    if (showBookLibrary) {
+        BookLibraryDialog(editor = editor, onDismiss = { showBookLibrary = false })
+    }
+
+    if (showReferenceEdit) {
+        ReferenceImageDialog(editor = editor, onDismiss = { showReferenceEdit = false })
     }
 
     if (showMannequin) {

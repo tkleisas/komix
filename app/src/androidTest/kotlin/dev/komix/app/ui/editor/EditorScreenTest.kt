@@ -967,6 +967,78 @@ class EditorScreenTest {
         }
     }
 
+    @Test
+    fun constructionDragMovesSelectedScaffold() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.selectTool(EditorTool.SELECT)
+        editor.panels.addGuide(ScaffoldSpec.LoomisHead())
+        val guide = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.filterIsInstance<ScaffoldBlock>()
+                ?.last()
+        )
+        editor.selectScaffoldAtScene(guide.bounds.center)
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+
+        compose.onNodeWithTag(EditorTestTags.SELECT_SURFACE).performTouchInput {
+            val viewport = requireNotNull(editor.viewports.sceneViewport)
+            val start = Offset(
+                viewport.offsetX + guide.bounds.centerX * viewport.scale,
+                viewport.offsetY + guide.bounds.centerY * viewport.scale
+            )
+            down(start)
+            moveTo(start + Offset(30f, 20f))
+            up()
+        }
+
+        compose.runOnIdle {
+            val scale = requireNotNull(editor.viewports.sceneViewport).scale
+            assertEquals(guide.transform.xPt + 30f / scale, editor.selectedScaffoldItem()?.transform?.xPt)
+            assertEquals(guide.transform.yPt + 20f / scale, editor.selectedScaffoldItem()?.transform?.yPt)
+        }
+    }
+
+    @Test
+    fun bookLibraryCreatesAndNavigatesToANewBook() {
+        val editor = EditorStateHolder(SampleDocument.createProject())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+
+        compose.onNodeWithTag(EditorTestTags.BOOK_LIBRARY).performClick()
+        compose.onNodeWithTag(EditorTestTags.BOOK_TITLE_INPUT).performTextReplacement("Second book")
+        compose.onNodeWithTag(EditorTestTags.CREATE_BOOK).performClick()
+        compose.runOnIdle {
+            assertEquals("Second book", editor.activeBook.title)
+            assertEquals(2, editor.project.structuredBooks().size)
+        }
+        val newPageId = editor.activePageId
+        compose.onNodeWithTag(EditorTestTags.bookPage(newPageId.value)).performClick()
+        compose.runOnIdle {
+            assertEquals(newPageId, editor.activePageId)
+        }
+    }
+
     private fun pageWithEncodedStroke(): ComicPage {
         val page = SampleDocument.create()
         val panel = page.panels.first()

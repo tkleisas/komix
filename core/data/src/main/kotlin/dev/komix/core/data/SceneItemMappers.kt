@@ -13,6 +13,7 @@ import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.PlanarHeadView
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.ReferenceImageBlock
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldKind
 import dev.komix.core.model.ScaffoldSpec
@@ -50,6 +51,22 @@ internal fun SceneItem.toDto(): ItemDto = when (this) {
     is ToneFill -> toneFillDto()
 
     is BubbleBlock -> bubbleDto()
+
+    is ReferenceImageBlock -> ItemDto(
+        type = "referenceImage",
+        id = id.value,
+        z = z,
+        locked = locked,
+        bounds = bounds.toDto(),
+        referenceImage = ReferenceImageDto(
+            encodedImage = encodedImage,
+            mimeType = mimeType,
+            opacity = opacity,
+            rotationDegrees = rotationDegrees,
+            flipX = flipX,
+            flipY = flipY
+        )
+    )
 }
 
 internal fun ItemDto.toDomain(): SceneItem = when (type) {
@@ -93,7 +110,25 @@ internal fun ItemDto.toDomain(): SceneItem = when (type) {
 
     "bubble" -> bubbleItem()
 
+    "referenceImage" -> referenceImageItem()
+
     else -> throw IllegalArgumentException("Unknown item type: $type")
+}
+
+private fun ItemDto.referenceImageItem(): ReferenceImageBlock {
+    val dto = requireNotNull(referenceImage) { "Reference image item $id is missing image data" }
+    return ReferenceImageBlock(
+        id = ItemId(id),
+        z = z,
+        bounds = bounds.toDomain(),
+        locked = locked,
+        encodedImage = dto.encodedImage,
+        mimeType = dto.mimeType,
+        opacity = dto.opacity,
+        rotationDegrees = dto.rotationDegrees,
+        flipX = dto.flipX,
+        flipY = dto.flipY
+    )
 }
 
 internal fun RectPt.toDto(): RectDto = RectDto(x, y, width, height)

@@ -10,6 +10,8 @@ import dev.komix.core.model.LayerKind
 import dev.komix.core.model.LoomisView
 import dev.komix.core.model.PageBackground
 import dev.komix.core.model.PageId
+import dev.komix.core.model.PageLayoutPreset
+import dev.komix.core.model.PageLayoutPresets
 import dev.komix.core.model.PageSpec
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelBorder
@@ -56,6 +58,31 @@ object SampleDocument {
                     )
                 )
             )
+        )
+    }
+
+    fun createBlankPage(
+        projectId: ProjectId,
+        pageId: PageId,
+        position: Int,
+        spec: PageSpec = PageSpec.A4Portrait
+    ): ComicPage {
+        val base = create()
+        val frame = PageLayoutPresets.frames(spec, PageLayoutPreset.SPLASH).single()
+        val panel = base.panels.first().copy(
+            frame = frame,
+            scene = base.panels.first().scene.copy(
+                layers = base.panels.first().scene.layers.map { layer ->
+                    if (layer.kind == LayerKind.GUIDES) layer.copy(items = emptyList()) else layer
+                }
+            )
+        )
+        return base.copy(
+            id = pageId,
+            projectId = projectId,
+            position = position,
+            spec = spec,
+            panels = listOf(panel)
         )
     }
 

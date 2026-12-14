@@ -8,11 +8,14 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.21.1 is the current patch release. Every milestone in
+**Status:** 1.22.0 is the current minor release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
-optional cover page per book. The editor provides independent panel scenes,
+optional cover page per book. The book library creates books and switches active
+books and pages. Reference images can be imported onto non-exporting guide layers,
+dimmed for tracing, and moved, resized, or rotated with the same gestures used
+for Loomis heads and mannequins. The editor provides independent panel scenes,
 pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection with
 move, rotation, deletion, and cross-panel moves, project-level undo/redo, and a
 compact icon-only palette with a full-screen focus mode.
@@ -115,7 +118,7 @@ python3 -m unittest scripts.test_version -v
 
 - GitHub Actions runs documentation, versioning, size, Android, Kover, Konsist,
   and emulator instrumentation checks on every push and pull request.
-- Instrumentation runs as an API 29/API 35 matrix; the current suite is 74
+- Instrumentation runs as an API 29/API 35 matrix; the current suite is 78
   connected tests.
 - Releases are cut from immutable git tags using Semantic Versioning, starting
   with `v0.1.0`.
@@ -125,7 +128,7 @@ python3 -m unittest scripts.test_version -v
   Cut a release with:
 
   ```bash
-  scripts/release.sh 1.21.1
+  scripts/release.sh 1.22.0
   ```
 
 The latest release notes, milestone history, and any future polish items are

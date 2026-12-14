@@ -149,7 +149,18 @@ internal data class ItemDto(
     val fillShape: FillShapeDto? = null,
     val colorFill: ColorFillDto? = null,
     val toneFill: ToneFillDto? = null,
-    val bubble: BubbleDto? = null
+    val bubble: BubbleDto? = null,
+    val referenceImage: ReferenceImageDto? = null
+)
+
+@Serializable
+internal data class ReferenceImageDto(
+    val encodedImage: String,
+    val mimeType: String,
+    val opacity: Float = 0.35f,
+    val rotationDegrees: Float = 0f,
+    val flipX: Boolean = false,
+    val flipY: Boolean = false
 )
 
 @Serializable

@@ -105,6 +105,27 @@ class ProjectHistoryTest {
     }
 
     @Test
+    fun `book creation adds its first page and undoes both changes`() {
+        val history = ProjectHistory(project())
+        val newPage = testPage().copy(id = PageId("page-2"), position = 1)
+        val book = Book(
+            id = BookId("book-2"),
+            title = "Second book",
+            stories = listOf(Story(StoryId("story-2"), "Second story", listOf(newPage.id)))
+        )
+
+        history.execute(CreateBook(projectId, book, newPage, pageIndex = 1, previousBooks = emptyList()))
+        assertEquals(listOf("book-1", "book-2"), history.current.structuredBooks().map { it.id.value })
+        assertEquals(listOf(pageId, newPage.id), history.current.pages.map { it.id })
+
+        history.undo()
+        assertEquals(project(), history.current)
+        history.redo()
+        assertEquals(listOf("book-1", "book-2"), history.current.structuredBooks().map { it.id.value })
+        assertEquals(book, history.current.bookForPage(newPage.id))
+    }
+
+    @Test
     fun `project settings are document data`() {
         val settings = ProjectSettings(
             defaultPageSpec = PageSpec.USComicTrim,

@@ -7,6 +7,7 @@ import dev.komix.app.ink.InkAdapter
 import dev.komix.core.model.AddPageLayer
 import dev.komix.core.model.AddPageSceneItem
 import dev.komix.core.model.AddSceneItem
+import dev.komix.core.model.BookId
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
 import dev.komix.core.model.BubbleKind
@@ -27,12 +28,14 @@ import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.NewInkStroke
 import dev.komix.core.model.PageBackground
 import dev.komix.core.model.PageEdit
+import dev.komix.core.model.PageId
 import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.Point
 import dev.komix.core.model.ProjectHistory
 import dev.komix.core.model.RectPt
+import dev.komix.core.model.ReferenceImageBlock
 import dev.komix.core.model.RemoveSceneItem
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldSpec
@@ -91,13 +94,23 @@ class EditorStateHolder(initialProject: ComicProject) {
     private var nextPageLayerId = 0
     private var nextCustomPoseId = 0
 
+    var activeBookId: BookId by mutableStateOf(initialProject.structuredBooks().first().id)
+        private set
+
+    var activePageId: PageId by mutableStateOf(initialProject.pages.first().id)
+        private set
+
     val viewports = EditorViewportState()
 
     var project: ComicProject by mutableStateOf(initialProject)
         private set
 
     val page: ComicPage
-        get() = project.pages.first()
+        get() = project.page(activePageId) ?: project.pages.first()
+
+    val activeBook
+        get() = project.structuredBooks().firstOrNull { it.id == activeBookId }
+            ?: project.structuredBooks().first()
 
     val cameraTour: CameraTour
         get() = project.settings.cameraTour ?: CameraTour.autoForPages(project.pages)
@@ -153,8 +166,14 @@ class EditorStateHolder(initialProject: ComicProject) {
     var selectedScaffold: ScaffoldSelection? by mutableStateOf(null)
         private set
 
+    var selectedReference: ReferenceSelection? by mutableStateOf(null)
+        private set
+
     val selectionBounds: RectPt?
         get() = lasso.selectionBounds()
+
+    val constructionBounds: RectPt?
+        get() = selectedReferenceItem()?.bounds ?: selectedScaffoldItem()?.bounds
 
     val activePanel: Panel?
         get() = page.panel(activePanelId) ?: page.panels.firstOrNull()
@@ -175,6 +194,25 @@ class EditorStateHolder(initialProject: ComicProject) {
         setActivePanel = { activePanelId = it },
         setMode = { mode = it },
         showGuides = { showGuides = true }
+    )
+
+    val bookManager = BookController(
+        project = { project },
+        commit = { edit -> commitProject(edit) },
+        onCreated = { bookId, pageId ->
+            activeBookId = bookId
+            selectPage(pageId)
+        }
+    )
+
+    val referenceImages = ReferenceImageController(
+        page = { page },
+        activePanel = { activePanel },
+        commit = { edit -> commit(edit) },
+        onAdded = { image ->
+            val layer = requireNotNull(activePanel?.scene?.layerOfKind(LayerKind.GUIDES))
+            selectedReference = ReferenceSelection(image.id, layer.id, activePanelId)
+        }
     )
 
     fun saveCustomPose(name: String, spec: ScaffoldSpec.Mannequin3D) {
@@ -239,6 +277,28 @@ class EditorStateHolder(initialProject: ComicProject) {
         commitProject(UpdateProjectSettings(project.id, old, updated))
     }
 
+    fun selectBook(bookId: BookId) {
+        val book = project.structuredBooks().firstOrNull { it.id == bookId }
+        requireNotNull(book) { "Unknown book $bookId" }
+        val target = book.stories.flatMap { it.pageIds }.firstNotNullOfOrNull(project::page)
+            ?: project.pages.first()
+        activeBookId = book.id
+        selectPage(target.id)
+    }
+
+    fun selectPage(pageId: PageId) {
+        val target = requireNotNull(project.page(pageId)) { "Unknown page $pageId" }
+        activePageId = target.id
+        activeBookId = project.bookForPage(target.id)?.id ?: activeBookId
+        activePanelId = target.panels.first().id
+        viewports.clearScene()
+        framing = false
+        clearSelection()
+        selectedBubble = null
+        selectedScaffold = null
+        selectedReference = null
+    }
+
     fun selectPanel(panelId: PanelId) {
         require(page.panel(panelId) != null) { "Unknown panel $panelId" }
         activePanelId = panelId
@@ -247,6 +307,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         clearSelection()
         selectedBubble = null
         selectedScaffold = null
+        selectedReference = null
     }
 
     fun selectTool(tool: EditorTool) {
@@ -256,6 +317,8 @@ class EditorStateHolder(initialProject: ComicProject) {
         if (tool != EditorTool.SELECT) {
             selectedBubble = null
             selectedScaffold = null
+            selectedReference = null
+            selectedReference = null
         }
     }
 
@@ -276,6 +339,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         framing = false
         selectedBubble = null
         selectedScaffold = null
+        selectedReference = null
         selectedStrokeIds = moved
     }
 
@@ -284,6 +348,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         framing = false
         selectedBubble = null
         selectedScaffold = null
+        selectedReference = null
         if (newMode == EditorMode.PANEL_FOCUS) {
             viewports.clearScene()
         }
@@ -438,6 +503,7 @@ class EditorStateHolder(initialProject: ComicProject) {
             ?.filterIsInstance<BubbleBlock>()
             ?.sortedByDescending { it.z }
             ?.firstOrNull { it.bounds.contains(scenePoint) }
+        selectedReference = null
         selectedBubble = bubble?.let {
             BubbleSelection(itemId = it.id, layerId = layer.id, panelId = panel.id)
         }
@@ -453,6 +519,7 @@ class EditorStateHolder(initialProject: ComicProject) {
                     .firstOrNull { it.bounds.contains(pagePoint) }
                     ?.let { it to layer.id }
             }
+        selectedReference = null
         selectedBubble = bubble?.let { BubbleSelection(it.first.id, it.second, panelId = null) }
     }
 
@@ -470,6 +537,37 @@ class EditorStateHolder(initialProject: ComicProject) {
                 panelId = panel.id
             )
         }
+    }
+
+    fun selectReferenceAtScene(scenePoint: Point) {
+        val panel = activePanel ?: return
+        val layer = panel.scene.layerOfKind(LayerKind.GUIDES)
+        val image = layer?.items
+            ?.filterIsInstance<ReferenceImageBlock>()
+            ?.sortedByDescending { it.z }
+            ?.firstOrNull { it.bounds.contains(scenePoint) }
+        selectedBubble = null
+        selectedScaffold = null
+        selectedReference = null
+        selectedReference = image?.let { ReferenceSelection(it.id, layer.id, panel.id) }
+    }
+
+    fun selectedReferenceItem(): ReferenceImageBlock? {
+        val selection = selectedReference ?: return null
+        val layer = page.panel(selection.panelId)?.scene?.layer(selection.layerId)
+        return layer?.item(selection.itemId) as? ReferenceImageBlock
+    }
+
+    fun setSelectedReferenceOpacity(opacity: Float) {
+        val image = selectedReferenceItem() ?: return
+        referenceImages.update(image, image.copy(opacity = opacity))
+    }
+
+    fun deleteSelectedReference() {
+        val selection = selectedReference ?: return
+        val image = selectedReferenceItem() ?: return
+        commit(RemoveSceneItem(page.id, selection.panelId, selection.layerId, image))
+        selectedReference = null
     }
 
     fun selectedScaffoldItem(): ScaffoldBlock? {
@@ -546,12 +644,46 @@ class EditorStateHolder(initialProject: ComicProject) {
         )
     }
 
+    fun moveSelectedConstruction(dx: Float, dy: Float) {
+        require(dx.isFinite() && dy.isFinite()) { "Construction movement must be finite" }
+        selectedReferenceItem()?.takeUnless { it.locked }?.let { image ->
+            referenceImages.update(image, image.copy(bounds = image.bounds.translated(dx, dy)))
+        }
+        mutateSelectedScaffold { it.copy(xPt = it.xPt + dx, yPt = it.yPt + dy) }
+    }
+
+    fun resizeSelectedConstruction(factor: Float) {
+        if (!factor.isFinite() || factor <= 0f) return
+        selectedReferenceItem()?.takeUnless { it.locked }?.let { image ->
+            referenceImages.update(image, image.copy(bounds = image.bounds.scaledAroundCenter(factor)))
+        }
+        mutateSelectedScaffold {
+            it.copy(scale = (it.scale * factor).coerceIn(MIN_CONSTRUCTION_SCALE, MAX_CONSTRUCTION_SCALE))
+        }
+    }
+
+    fun rotateSelectedConstruction(deltaDegrees: Float) {
+        if (!deltaDegrees.isFinite()) return
+        selectedReferenceItem()?.takeUnless { it.locked }?.let { image ->
+            referenceImages.update(image, image.copy(rotationDegrees = image.rotationDegrees + deltaDegrees))
+        }
+        mutateSelectedScaffold { it.copy(rotationDegrees = it.rotationDegrees + deltaDegrees) }
+    }
+
+    private fun mutateSelectedScaffold(change: (ScaffoldTransform) -> ScaffoldTransform) {
+        val selection = selectedScaffold
+        val block = selectedScaffoldItem()
+        if (selection == null || block == null || block.locked) return
+        val updated = block.withTransform(change(block.transform))
+        updateScaffold(selection, updated)
+    }
+
     fun updateSelectedScaffold(transform: ScaffoldTransform, locked: Boolean) {
         val selection = selectedScaffold
         val block = selectedScaffoldItem()
         if (selection == null || block == null) return
         if (block.transform == transform && block.locked == locked) return
-        updateScaffold(selection, block.copy(transform = transform, locked = locked))
+        updateScaffold(selection, block.withTransform(transform).copy(locked = locked))
     }
 
     fun deleteSelectedScaffold() {
@@ -560,6 +692,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         if (selection == null || block == null) return
         commit(RemoveSceneItem(page.id, selection.panelId, selection.layerId, block))
         selectedScaffold = null
+        selectedReference = null
     }
 
     private fun updateScaffold(selection: ScaffoldSelection, updated: ScaffoldBlock) {
@@ -656,6 +789,8 @@ class EditorStateHolder(initialProject: ComicProject) {
         require(restored.pages.isNotEmpty()) { "A project must have at least one page" }
         project = restored
         history = ProjectHistory(restored)
+        activeBookId = restored.structuredBooks().first().id
+        activePageId = restored.pages.first().id
         activePanelId = restored.pages.first().panels.first().id
         viewports.clearScene()
         mode = EditorMode.PANEL_FOCUS
@@ -668,9 +803,11 @@ class EditorStateHolder(initialProject: ComicProject) {
     fun undo() {
         if (history.undo() != null) {
             project = history.current
+            ensureActiveLocation()
             clearSelection()
             selectedBubble = null
             selectedScaffold = null
+            selectedReference = null
             saveState = SaveState.UNSAVED
             syncHistoryState()
         }
@@ -679,8 +816,10 @@ class EditorStateHolder(initialProject: ComicProject) {
     fun redo() {
         if (history.redo() != null) {
             project = history.current
+            ensureActiveLocation()
             selectedBubble = null
             selectedScaffold = null
+            selectedReference = null
             saveState = SaveState.UNSAVED
             syncHistoryState()
         }
@@ -696,6 +835,16 @@ class EditorStateHolder(initialProject: ComicProject) {
 
     fun markSaveFailed() {
         saveState = SaveState.FAILED
+    }
+
+    private fun ensureActiveLocation() {
+        val currentPage = project.page(activePageId) ?: project.pages.first()
+        activePageId = currentPage.id
+        activeBookId = project.bookForPage(currentPage.id)?.id ?: project.structuredBooks().first().id
+        if (currentPage.panel(activePanelId) == null) {
+            activePanelId = currentPage.panels.first().id
+        }
+        viewports.clearScene()
     }
 
     private fun syncHistoryState() {
@@ -721,11 +870,15 @@ class EditorStateHolder(initialProject: ComicProject) {
         const val PAGE_BUBBLE_MAX_HEIGHT_PT = 80f
         const val PAGE_TAIL_X_FRACTION = 0.3f
         const val PAGE_TAIL_Y_FRACTION = 0.4f
+        const val MIN_CONSTRUCTION_SCALE = 0.05f
+        const val MAX_CONSTRUCTION_SCALE = 20f
     }
 
     data class BubbleSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId?)
 
     data class ScaffoldSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId)
+
+    data class ReferenceSelection(val itemId: ItemId, val layerId: LayerId, val panelId: PanelId)
 
     private fun commit(edit: PageEdit) {
         commitProject(EditPage(project.id, page.id, edit))
@@ -743,4 +896,23 @@ class EditorStateHolder(initialProject: ComicProject) {
         if (updated == old) return
         commitProject(UpdateProjectSettings(project.id, old, updated))
     }
+}
+
+private const val MIN_CONSTRUCTION_EXTENT_PT = 0.01f
+
+private fun RectPt.scaledAroundCenter(factor: Float): RectPt {
+    val width = (width * factor).coerceAtLeast(MIN_CONSTRUCTION_EXTENT_PT)
+    val height = (height * factor).coerceAtLeast(MIN_CONSTRUCTION_EXTENT_PT)
+    return RectPt(centerX - width / 2f, centerY - height / 2f, width, height)
+}
+
+private fun ScaffoldBlock.withTransform(newTransform: ScaffoldTransform): ScaffoldBlock {
+    val scaled = bounds.scaledAroundCenter(newTransform.scale / transform.scale)
+    val newBounds = RectPt(
+        x = newTransform.xPt - scaled.width / 2f,
+        y = newTransform.yPt - scaled.height / 2f,
+        width = scaled.width,
+        height = scaled.height
+    )
+    return copy(bounds = newBounds, transform = newTransform)
 }

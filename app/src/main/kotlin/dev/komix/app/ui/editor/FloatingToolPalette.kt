@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.FormatColorFill
 import androidx.compose.material.icons.outlined.FormatPaint
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.GridOn
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
@@ -90,6 +91,8 @@ fun FloatingToolPalette(
     onPlacement: (Float, Float) -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
     onOpenMannequin: () -> Unit,
+    onOpenReferenceImage: () -> Unit,
+    onOpenReferenceEdit: () -> Unit,
     onOpenFill: () -> Unit,
     onOpenBubble: () -> Unit,
     onEditBubble: () -> Unit,
@@ -143,6 +146,8 @@ fun FloatingToolPalette(
                     editor = editor,
                     onCollapse = { onCollapsedChange(true) },
                     onOpenMannequin = onOpenMannequin,
+                    onOpenReferenceImage = onOpenReferenceImage,
+                    onOpenReferenceEdit = onOpenReferenceEdit,
                     onOpenFill = onOpenFill,
                     onOpenBubble = onOpenBubble,
                     onEditBubble = onEditBubble,
@@ -227,6 +232,8 @@ private fun ExpandedPalette(
     editor: EditorStateHolder,
     onCollapse: () -> Unit,
     onOpenMannequin: () -> Unit,
+    onOpenReferenceImage: () -> Unit,
+    onOpenReferenceEdit: () -> Unit,
     onOpenFill: () -> Unit,
     onOpenBubble: () -> Unit,
     onEditBubble: () -> Unit,
@@ -352,6 +359,20 @@ private fun ExpandedPalette(
                 onOpenMannequin,
                 EditorTestTags.MANNEQUIN_TOOL
             )
+            PaletteIcon(
+                Icons.Outlined.Image,
+                R.string.reference_image_tool,
+                onOpenReferenceImage,
+                EditorTestTags.REFERENCE_IMPORT
+            )
+            if (editor.selectedReference != null) {
+                PaletteIcon(
+                    Icons.Outlined.Image,
+                    R.string.reference_image_tool,
+                    onOpenReferenceEdit,
+                    EditorTestTags.REFERENCE_EDIT
+                )
+            }
         }
 
         Row(
