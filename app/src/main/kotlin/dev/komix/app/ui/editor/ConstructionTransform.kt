@@ -26,24 +26,37 @@ internal enum class GestureKind {
     ROTATE
 }
 
-internal class ConstructionGesture(
-    private val kind: GestureKind,
-    private val center: Point,
-    private val startMetric: Float
-) {
+internal class ConstructionGesture(private val kind: GestureKind, private val center: Point, startPoint: Point) {
+    private var previousPoint: Point = startPoint
+    private var previousMetric: Float = distance(center, startPoint).coerceAtLeast(MIN_RESIZE_DISTANCE_PT)
+    private var previousAngle: Float = angle(center, startPoint)
+
     val isMove: Boolean get() = kind == GestureKind.MOVE
 
-    fun apply(editor: EditorStateHolder, lastPoint: Point, total: Offset, viewportScale: Float) {
+    fun apply(editor: EditorStateHolder, scenePoint: Point) {
         when (kind) {
-            GestureKind.MOVE -> editor.moveSelectedConstruction(total.x / viewportScale, total.y / viewportScale)
-
-            GestureKind.RESIZE -> {
-                val factor = distance(center, lastPoint) / startMetric.coerceAtLeast(MIN_RESIZE_DISTANCE_PT)
-                editor.resizeSelectedConstruction(factor)
+            GestureKind.MOVE -> {
+                editor.moveSelectedConstruction(
+                    scenePoint.x - previousPoint.x,
+                    scenePoint.y - previousPoint.y
+                )
             }
 
-            GestureKind.ROTATE -> editor.rotateSelectedConstruction(angle(center, lastPoint) - startMetric)
+            GestureKind.RESIZE -> {
+                val metric = distance(center, scenePoint)
+                editor.resizeSelectedConstruction(
+                    metric / previousMetric.coerceAtLeast(MIN_RESIZE_DISTANCE_PT)
+                )
+                previousMetric = metric.coerceAtLeast(MIN_RESIZE_DISTANCE_PT)
+            }
+
+            GestureKind.ROTATE -> {
+                val currentAngle = angle(center, scenePoint)
+                editor.rotateSelectedConstruction(currentAngle - previousAngle)
+                previousAngle = currentAngle
+            }
         }
+        previousPoint = scenePoint
     }
 }
 
@@ -53,19 +66,13 @@ internal fun constructionGesture(editor: EditorStateHolder, point: Point): Const
     if (bounds == null || locked) return null
     val rotateHandle = Point(bounds.centerX, bounds.y - ROTATE_OFFSET_PT)
     return when {
-        distance(point, rotateHandle) <= HANDLE_RADIUS_PT -> ConstructionGesture(
-            GestureKind.ROTATE,
-            bounds.center,
-            angle(bounds.center, point)
-        )
+        distance(point, rotateHandle) <= HANDLE_RADIUS_PT ->
+            ConstructionGesture(GestureKind.ROTATE, bounds.center, point)
 
-        distance(point, Point(bounds.right, bounds.bottom)) <= HANDLE_RADIUS_PT -> ConstructionGesture(
-            GestureKind.RESIZE,
-            bounds.center,
-            distance(bounds.center, point)
-        )
+        distance(point, Point(bounds.right, bounds.bottom)) <= HANDLE_RADIUS_PT ->
+            ConstructionGesture(GestureKind.RESIZE, bounds.center, point)
 
-        bounds.contains(point) -> ConstructionGesture(GestureKind.MOVE, bounds.center, 0f)
+        bounds.contains(point) -> ConstructionGesture(GestureKind.MOVE, bounds.center, point)
 
         else -> null
     }

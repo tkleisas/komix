@@ -165,9 +165,11 @@ the system bars. This supports uninterrupted stylus drawing on tablets.
 
 ## Compact icon palette
 
-The floating palette uses two horizontally scrollable icon rows: drawing tools
-first, then page/panel modes and document actions. The header shows the active
-tool name, drag handle, and collapse control. Every icon has a content
+The floating palette has two icon groups: drawing tools first, then page/panel
+modes and document actions. Icons wrap into additional rows instead of scrolling
+horizontally, and the expanded palette grows up to 720 dp when the display has
+space, so tablets show every tool and action at once. The header shows the
+active tool name, drag handle, and collapse control. Every icon has a content
 description and test tag; selecting a tool highlights its icon. The palette is
 height-bounded and vertically scrollable at large font scales.
 
@@ -211,10 +213,11 @@ and foot modes. Hand guides select palm, back, or side views with optional
 finger detail; foot guides select front, side, or three-quarter views with
 optional toes; the body chart selects four to ten head units.
 
-Selecting a construction guide exposes **Edit construction** in the palette.
-The dialog edits scale and rotation, toggles horizontal/vertical flips, locks
-the guide, or deletes it. Locked guides hide mannequin handles and ignore pose
-drags until unlocked.
+Selecting any construction guide exposes move, corner-resize, and rotation
+handles, plus **Edit construction** in the palette for scale, rotation, flips,
+locking, and deletion. Move, resize, and rotate work for Loomis heads, face
+grids, body proportions, hands, feet, mannequins, and planar heads. Locked
+guides hide transform handles and ignore pose drags until unlocked.
 
 
 ## Backup folder and save state

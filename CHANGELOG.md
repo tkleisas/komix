@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-15
+
+### Added
+
+- Adaptive tool palette: icons wrap into additional rows instead of scrolling
+  horizontally, and the expanded palette grows up to 720 dp on wide tablets so
+  all tools and actions fit without scrolling.
+- Scaffold transform coverage for Loomis head, face grid, body proportions,
+  hand, foot, mannequin, and planar head guides.
+
+### Fixed
+
+- Construction move, resize, and rotate gestures now apply incremental drag
+  deltas instead of compounding cumulative totals, so scaffolds follow the
+  pointer accurately.
+
 ## [1.23.0] - 2026-12-14
 
 ### Added

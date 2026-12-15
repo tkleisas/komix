@@ -3,14 +3,15 @@ package dev.komix.app.ui.editor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -81,6 +82,9 @@ import dev.komix.app.editor.EditorTool
 import kotlin.math.roundToInt
 
 private const val DRAG_HANDLE_LINES = 3
+private val PALETTE_SCREEN_MARGIN = 16.dp
+private val MIN_EXPANDED_WIDTH = 240.dp
+private val MAX_EXPANDED_WIDTH = 720.dp
 
 @Composable
 fun FloatingToolPalette(
@@ -105,6 +109,9 @@ fun FloatingToolPalette(
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val maxHeightDp = with(LocalDensity.current) { constraints.maxHeight.toDp() }
+        val maxWidthDp = with(LocalDensity.current) { constraints.maxWidth.toDp() }
+        val expandedWidth = (maxWidthDp - PALETTE_SCREEN_MARGIN)
+            .coerceIn(MIN_EXPANDED_WIDTH, MAX_EXPANDED_WIDTH)
         var size by remember { mutableStateOf(IntSize.Zero) }
         var dragOffset by remember { mutableStateOf(Offset.Zero) }
         val availableX = (constraints.maxWidth - size.width).coerceAtLeast(0)
@@ -157,6 +164,7 @@ fun FloatingToolPalette(
                     onOpenPanelSettings = onOpenPanelSettings,
                     onOpenSelectionTransform = onOpenSelectionTransform,
                     onOpenScaffoldEdit = onOpenScaffoldEdit,
+                    width = expandedWidth,
                     maxHeight = maxHeightDp,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
@@ -256,12 +264,13 @@ private fun ExpandedPalette(
     onOpenPanelSettings: () -> Unit,
     onOpenSelectionTransform: () -> Unit,
     onOpenScaffoldEdit: () -> Unit,
+    width: androidx.compose.ui.unit.Dp,
     maxHeight: androidx.compose.ui.unit.Dp,
     dragModifier: Modifier
 ) {
     Column(
         modifier = Modifier
-            .width(352.dp)
+            .width(width)
             .heightIn(max = maxHeight)
             .verticalScroll(rememberScrollState())
             .padding(12.dp),
@@ -293,9 +302,10 @@ private fun ExpandedPalette(
             }
         }
 
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             PaletteIcon(
                 Icons.Outlined.Edit,
@@ -389,9 +399,10 @@ private fun ExpandedPalette(
             }
         }
 
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             PaletteIcon(
                 Icons.Outlined.Description,

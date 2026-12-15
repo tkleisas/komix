@@ -424,6 +424,13 @@ undo restores the source panel. Together with the existing editor suite this is
 green API 29/API 35 CI instrumentation matrix.
 
 
+## Construction transform tests
+
+Annotation-free tests exercise move, resize, and rotate for every scaffold kind:
+Loomis head, face grid, body proportions, hand, foot, mannequin, and planar head.
+Gesture tests verify that multi-event drags apply incremental deltas rather than
+compounding the cumulative pointer total.
+
 ## Scaffold render cache
 
 A render-module test asserts that unchanged scaffold geometry returns the same

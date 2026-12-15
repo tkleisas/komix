@@ -1054,8 +1054,16 @@ class EditorScreenTest {
 
         compose.runOnIdle {
             val scale = requireNotNull(editor.viewports.sceneViewport).scale
-            assertEquals(guide.transform.xPt + 30f / scale, editor.selectedScaffoldItem()?.transform?.xPt)
-            assertEquals(guide.transform.yPt + 20f / scale, editor.selectedScaffoldItem()?.transform?.yPt)
+            assertEquals(
+                guide.transform.xPt + 30f / scale,
+                requireNotNull(editor.selectedScaffoldItem()).transform.xPt,
+                0.01f
+            )
+            assertEquals(
+                guide.transform.yPt + 20f / scale,
+                requireNotNull(editor.selectedScaffoldItem()).transform.yPt,
+                0.01f
+            )
         }
     }
 

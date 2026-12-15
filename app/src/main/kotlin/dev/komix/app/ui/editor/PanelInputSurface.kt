@@ -89,7 +89,7 @@ private fun SelectInputSurface(editor: EditorStateHolder, sceneViewport: PageVie
                             previewDelta = if (construction.isMove) total else Offset.Zero
                             change.consume()
                         }
-                        construction.apply(editor, lastScene, total, sceneViewport.scale)
+                        construction.apply(editor, lastScene)
                         previewDelta = Offset.Zero
                         return@awaitEachGesture
                     }

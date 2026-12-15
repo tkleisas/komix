@@ -156,7 +156,7 @@
     <string name="layer_kind_tone">Τόνος</string>
     <string name="layer_kind_ink">Μελάνη</string>
     <string name="layer_kind_lettering">Γράμματα</string>
-    <string name="panel_settings">Καρέ</string>
+    <string name="panel_settings">Ρυθμίσεις καρέ</string>
     <string name="panel_settings_title">Ρυθμίσεις καρέ</string>
     <string name="border_style">Στυλ περιγράμματος</string>
     <string name="border_none">Κανένα</string>
