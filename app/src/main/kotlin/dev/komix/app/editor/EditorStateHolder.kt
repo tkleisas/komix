@@ -38,6 +38,7 @@ import dev.komix.core.model.ReferenceImageBlock
 import dev.komix.core.model.RemoveSceneItem
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldSpec
+import dev.komix.core.model.ScaffoldStyle
 import dev.komix.core.model.ScaffoldTransform
 import dev.komix.core.model.SceneLayer
 import dev.komix.core.model.SceneView
@@ -272,7 +273,7 @@ class EditorStateHolder(initialProject: ComicProject) {
         }
     )
 
-    private val constructionTransforms = ConstructionTransformController(
+    internal val constructionTransforms = ConstructionTransformController(
         selectedReference = { selectedReferenceItem() },
         selectedScaffold = { selectedScaffoldItem() },
         selectedScaffoldSelection = { selectedScaffold },
@@ -629,15 +630,23 @@ class EditorStateHolder(initialProject: ComicProject) {
         constructionTransforms.rotate(deltaDegrees)
     }
 
-    fun updateSelectedScaffold(transform: ScaffoldTransform, locked: Boolean, spec: ScaffoldSpec? = null) {
+    fun updateSelectedScaffold(
+        transform: ScaffoldTransform,
+        locked: Boolean,
+        spec: ScaffoldSpec? = null,
+        style: ScaffoldStyle? = null
+    ) {
         val selection = selectedScaffold
         val block = selectedScaffoldItem()
         if (selection == null || block == null) return
         val targetSpec = spec ?: block.spec
-        if (block.transform == transform && block.locked == locked && block.spec == targetSpec) return
+        val targetStyle = style ?: block.style
+        val samePresentation = block.locked == locked && block.spec == targetSpec &&
+            block.style == targetStyle
+        if (block.transform == transform && samePresentation) return
         updateScaffold(
             selection,
-            block.withTransform(transform).copy(locked = locked, spec = targetSpec)
+            block.withTransform(transform).copy(locked = locked, spec = targetSpec, style = targetStyle)
         )
     }
 

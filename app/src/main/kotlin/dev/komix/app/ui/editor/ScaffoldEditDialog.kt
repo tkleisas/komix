@@ -39,9 +39,10 @@ import kotlin.math.roundToInt
 private const val MIN_SCAFFOLD_SCALE = 0.25f
 private const val MAX_SCAFFOLD_SCALE = 4f
 private const val SCAFFOLD_ROTATION_LIMIT = 180f
-private const val MODEL_ORBIT_LIMIT = 180f
-private const val MODEL_PITCH_LIMIT = 60f
 private const val MIN_PREVIEW_RELATIVE_SCALE = 0.05f
+private const val MIN_GUIDE_OPACITY = 0.15f
+private const val MAX_GUIDE_OPACITY = 1f
+private const val PERCENT_SCALE = 100
 
 @Composable
 fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
@@ -51,42 +52,14 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
     var flipX by remember(block.id) { mutableStateOf(block.transform.flipX) }
     var flipY by remember(block.id) { mutableStateOf(block.transform.flipY) }
     var locked by remember(block.id) { mutableStateOf(block.locked) }
-    val initialOrbit = when (val spec = block.spec) {
-        is ScaffoldSpec.LoomisHead3D -> spec.yawDegrees
-        is ScaffoldSpec.Hand3D -> spec.yawDegrees
-        is ScaffoldSpec.Foot3D -> spec.yawDegrees
-        else -> 0f
-    }
-    val initialPitch = when (val spec = block.spec) {
-        is ScaffoldSpec.LoomisHead3D -> spec.pitchDegrees
-        is ScaffoldSpec.Hand3D -> spec.pitchDegrees
-        is ScaffoldSpec.Foot3D -> spec.pitchDegrees
-        else -> 0f
-    }
+    var opacity by remember(block.id) { mutableFloatStateOf(block.style.opacity) }
+    val initialOrbit = block.spec.orbit().first
+    val initialPitch = block.spec.orbit().second
     var modelOrbit by remember(block.id) { mutableFloatStateOf(initialOrbit) }
     var modelPitch by remember(block.id) { mutableFloatStateOf(initialPitch) }
-    val is3DModel = block.spec is ScaffoldSpec.LoomisHead3D ||
-        block.spec is ScaffoldSpec.Hand3D ||
-        block.spec is ScaffoldSpec.Foot3D
+    val is3DModel = block.spec.supportsOrbit()
     val lockDescription = stringResource(R.string.scaffold_lock)
-    val previewSpec = when (val spec = block.spec) {
-        is ScaffoldSpec.LoomisHead3D -> spec.copy(
-            yawDegrees = modelOrbit,
-            pitchDegrees = modelPitch
-        )
-
-        is ScaffoldSpec.Hand3D -> spec.copy(
-            yawDegrees = modelOrbit,
-            pitchDegrees = modelPitch
-        )
-
-        is ScaffoldSpec.Foot3D -> spec.copy(
-            yawDegrees = modelOrbit,
-            pitchDegrees = modelPitch
-        )
-
-        else -> spec
-    }
+    val previewSpec = block.spec.withOrbit(modelOrbit, modelPitch)
     val previewScale = (scale / block.transform.scale).coerceAtLeast(MIN_PREVIEW_RELATIVE_SCALE)
 
     AlertDialog(
@@ -100,6 +73,7 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                     rotationDegrees = rotation,
                     flipX = flipX,
                     flipY = flipY,
+                    guideOpacity = opacity,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(180.dp)
@@ -122,11 +96,17 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                             .testTag(EditorTestTags.SCAFFOLD_SCALE)
                     )
                     if (is3DModel) {
+                        ViewPresetChips(
+                            yaw = modelOrbit,
+                            pitch = modelPitch,
+                            onYaw = { modelOrbit = it },
+                            onPitch = { modelPitch = it }
+                        )
                         Text(stringResource(R.string.mannequin_orbit, modelOrbit.roundToInt()))
                         Slider(
                             value = modelOrbit,
                             onValueChange = { modelOrbit = it },
-                            valueRange = -MODEL_ORBIT_LIMIT..MODEL_ORBIT_LIMIT,
+                            valueRange = -ORBIT_YAW_LIMIT..ORBIT_YAW_LIMIT,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag(EditorTestTags.SCAFFOLD_ORBIT)
@@ -135,7 +115,7 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                         Slider(
                             value = modelPitch,
                             onValueChange = { modelPitch = it },
-                            valueRange = -MODEL_PITCH_LIMIT..MODEL_PITCH_LIMIT,
+                            valueRange = -ORBIT_PITCH_LIMIT..ORBIT_PITCH_LIMIT,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag(EditorTestTags.SCAFFOLD_PITCH)
@@ -164,6 +144,20 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                             modifier = Modifier.testTag(EditorTestTags.SCAFFOLD_FLIP_Y)
                         )
                     }
+                    Text(
+                        stringResource(
+                            R.string.guide_opacity,
+                            (opacity * PERCENT_SCALE).roundToInt()
+                        )
+                    )
+                    Slider(
+                        value = opacity,
+                        onValueChange = { opacity = it },
+                        valueRange = MIN_GUIDE_OPACITY..MAX_GUIDE_OPACITY,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(EditorTestTags.SCAFFOLD_OPACITY)
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = stringResource(R.string.scaffold_lock),
@@ -187,24 +181,6 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
         confirmButton = {
             TextButton(
                 onClick = {
-                    val updatedSpec = when (val spec = block.spec) {
-                        is ScaffoldSpec.LoomisHead3D -> spec.copy(
-                            yawDegrees = modelOrbit,
-                            pitchDegrees = modelPitch
-                        )
-
-                        is ScaffoldSpec.Hand3D -> spec.copy(
-                            yawDegrees = modelOrbit,
-                            pitchDegrees = modelPitch
-                        )
-
-                        is ScaffoldSpec.Foot3D -> spec.copy(
-                            yawDegrees = modelOrbit,
-                            pitchDegrees = modelPitch
-                        )
-
-                        else -> spec
-                    }
                     editor.updateSelectedScaffold(
                         transform = ScaffoldTransform(
                             xPt = block.transform.xPt,
@@ -215,7 +191,8 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                             flipY = flipY
                         ),
                         locked = locked,
-                        spec = updatedSpec
+                        spec = block.spec.withOrbit(modelOrbit, modelPitch),
+                        style = block.style.copy(opacity = opacity)
                     )
                     onDismiss()
                 },
@@ -241,4 +218,32 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
             }
         }
     )
+}
+
+private fun ScaffoldSpec.supportsOrbit(): Boolean = when (this) {
+    is ScaffoldSpec.LoomisHead3D,
+    is ScaffoldSpec.Hand3D,
+    is ScaffoldSpec.Foot3D,
+    is ScaffoldSpec.PlanarHead3D,
+    is ScaffoldSpec.Mannequin3D -> true
+
+    else -> false
+}
+
+private fun ScaffoldSpec.orbit(): Pair<Float, Float> = when (this) {
+    is ScaffoldSpec.LoomisHead3D -> yawDegrees to pitchDegrees
+    is ScaffoldSpec.Hand3D -> yawDegrees to pitchDegrees
+    is ScaffoldSpec.Foot3D -> yawDegrees to pitchDegrees
+    is ScaffoldSpec.PlanarHead3D -> yawDegrees to pitchDegrees
+    is ScaffoldSpec.Mannequin3D -> yawDegrees to pitchDegrees
+    else -> 0f to 0f
+}
+
+private fun ScaffoldSpec.withOrbit(yaw: Float, pitch: Float): ScaffoldSpec = when (this) {
+    is ScaffoldSpec.LoomisHead3D -> copy(yawDegrees = yaw, pitchDegrees = pitch)
+    is ScaffoldSpec.Hand3D -> copy(yawDegrees = yaw, pitchDegrees = pitch)
+    is ScaffoldSpec.Foot3D -> copy(yawDegrees = yaw, pitchDegrees = pitch)
+    is ScaffoldSpec.PlanarHead3D -> copy(yawDegrees = yaw, pitchDegrees = pitch)
+    is ScaffoldSpec.Mannequin3D -> copy(yawDegrees = yaw, pitchDegrees = pitch)
+    else -> this
 }

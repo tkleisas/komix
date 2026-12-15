@@ -44,7 +44,8 @@ fun ScaffoldPreview(
     scale: Float = 1f,
     rotationDegrees: Float = 0f,
     flipX: Boolean = false,
-    flipY: Boolean = false
+    flipY: Boolean = false,
+    guideOpacity: Float = PREVIEW_OPACITY
 ) {
     val description = stringResource(R.string.scaffold_preview)
     Canvas(
@@ -83,7 +84,7 @@ fun ScaffoldPreview(
             displayList = display,
             style = ScaffoldStyle(
                 colorArgb = PreviewGuideColor.toArgb(),
-                opacity = PREVIEW_OPACITY,
+                opacity = guideOpacity.coerceIn(0f, 1f),
                 lineWidthPt = PREVIEW_LINE_WIDTH_PT
             )
         )

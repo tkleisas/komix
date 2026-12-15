@@ -420,7 +420,7 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-87 connected tests on the Lenovo tablet, a local API 29 emulator pass, and a
+90 connected tests on the Lenovo tablet, a local API 29 emulator pass, and a
 green API 29/API 35 CI instrumentation matrix.
 
 
@@ -437,11 +437,14 @@ orbiting an existing 3D head.
 
 ## 3D scaffold models
 
-Scaffold tests verify that head, hand, and foot meshes produce faceted geometry,
-respond to orbit changes, include closed facial/ear outlines and Loomis
-guideline polylines, and round-trip through the project codec. Construction
-gesture tests include all 3D variants, and UI tests keep the preview visible
-while settings scroll.
+Scaffold tests verify that the MakeHuman-derived head, hand, foot, and planar
+head meshes carry detailed face counts, produce faceted geometry, respond to
+orbit changes, include closed facial/ear outlines and surface-following Loomis
+guidelines, and round-trip through the project codec. Unit tests verify
+undoable guide opacity and quick-dim state; connected UI tests apply view
+presets and opacity in Edit construction, toggle **Dim guide** from the
+palette, and add a planar head from a view preset while keeping the preview
+visible. Construction gesture tests include all 3D variants.
 
 ## Scaffold render cache
 

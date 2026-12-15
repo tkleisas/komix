@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import dev.komix.app.data.SampleDocument
+import dev.komix.app.editor.ConstructionTransformController
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.settings.AppSettings
 import dev.komix.app.ui.theme.KomixTheme
@@ -106,6 +107,72 @@ class ScaffoldEditTest {
             val spec = editor.selectedScaffoldItem()?.spec as? ScaffoldSpec.LoomisHead3D
             assertEquals(60f, spec?.yawDegrees ?: 0f, 0.1f)
             assertEquals(20f, spec?.pitchDegrees ?: 0f, 0.1f)
+        }
+    }
+
+    @Test
+    fun editDialogAppliesViewPresetsAndGuideOpacity() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.LoomisHead3D())
+        val head = lastScaffold(editor)
+        editor.selectScaffoldAtScene(head.bounds.center)
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_EDIT).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.VIEW_PRESET_PROFILE).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_OPACITY)
+            .performScrollTo()
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(0.3f) }
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_APPLY).performClick()
+
+        compose.runOnIdle {
+            val updated = requireNotNull(editor.selectedScaffoldItem())
+            val spec = updated.spec as? ScaffoldSpec.LoomisHead3D
+            assertEquals(90f, spec?.yawDegrees ?: 0f, 0.1f)
+            assertEquals(0f, spec?.pitchDegrees ?: 1f, 0.1f)
+            assertEquals(0.3f, updated.style.opacity, 0.01f)
+        }
+    }
+
+    @Test
+    fun paletteQuickDimTogglesSelectedGuideOpacity() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.Hand3D())
+        val hand = lastScaffold(editor)
+        editor.selectScaffoldAtScene(hand.bounds.center)
+        val collapsed = mutableStateOf(true)
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = collapsed.value),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = { collapsed.value = it },
+                    onOpenSettings = {}
+                )
+            }
+        }
+
+        compose.onNodeWithTag(EditorTestTags.PALETTE_EXPAND).performClick()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_DIM_PALETTE).performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(0.25f, editor.selectedScaffoldItem()?.style?.opacity ?: 0f, 0.001f)
+            assertTrue(ConstructionTransformController.isDimmed(editor.selectedScaffoldItem()))
+        }
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_DIM_PALETTE).performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(0.55f, editor.selectedScaffoldItem()?.style?.opacity ?: 0f, 0.001f)
+            assertTrue(!ConstructionTransformController.isDimmed(editor.selectedScaffoldItem()))
         }
     }
 

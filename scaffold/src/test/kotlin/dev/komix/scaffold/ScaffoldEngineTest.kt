@@ -149,6 +149,31 @@ class ScaffoldEngineTest {
     }
 
     @Test
+    fun `makehuman derived meshes carry anatomical detail and surface guidelines`() {
+        val head = GeneratedScaffoldModels.head()
+        val hand = GeneratedScaffoldModels.hand()
+        val foot = GeneratedScaffoldModels.foot()
+        val planar = GeneratedScaffoldModels.planarHead()
+        val features = GeneratedScaffoldModels.headFeatures()
+
+        assertTrue(head.faces.size > 700)
+        assertTrue(hand.faces.size > 300)
+        assertTrue(foot.faces.size > 350)
+        assertTrue(planar.faces.size in 100..300)
+        assertTrue(features.count { it.closed } >= 8)
+        assertTrue(features.any { it.role == GuideRole.LANDMARK })
+        assertTrue(features.any { it.role == GuideRole.SILHOUETTE })
+        val headLeft = head.vertices.minOf { it.x }
+        val headRight = head.vertices.maxOf { it.x }
+        val headBottom = head.vertices.minOf { it.y }
+        val headTop = head.vertices.maxOf { it.y }
+        features.flatMap { it.points }.forEach { point ->
+            assertTrue(point.x in headLeft - 0.01f..headRight + 0.01f)
+            assertTrue(point.y in headBottom - 0.01f..headTop + 0.01f)
+        }
+    }
+
+    @Test
     fun `transform uses the canonical centre as the scene pivot`() {
         val display = ScaffoldEngine.build(
             block(

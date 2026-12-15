@@ -42,17 +42,33 @@ class ConstructionTransformController(
         mutateScaffold { it.copy(rotationDegrees = it.rotationDegrees + deltaDegrees) }
     }
 
+    fun toggleDim() {
+        val selection = selectedScaffoldSelection()
+        val block = selectedScaffold()
+        if (selection == null || block == null) return
+        val opacity = if (isDimmed(block)) NORMAL_GUIDE_OPACITY else DIM_GUIDE_OPACITY
+        updateScaffold(selection, block.copy(style = block.style.copy(opacity = opacity)))
+    }
+
     private fun mutateScaffold(change: (ScaffoldTransform) -> ScaffoldTransform) {
         val selection = selectedScaffoldSelection()
         val block = selectedScaffold()
         if (selection == null || block == null || block.locked) return
         updateScaffold(selection, block.withTransform(change(block.transform)))
     }
+
+    companion object {
+        fun isDimmed(block: ScaffoldBlock?): Boolean =
+            (block?.style?.opacity ?: NORMAL_GUIDE_OPACITY) <= DIM_GUIDE_OPACITY + DIM_EPSILON
+    }
 }
 
 private const val MIN_CONSTRUCTION_SCALE = 0.05f
 private const val MAX_CONSTRUCTION_SCALE = 20f
 private const val MIN_CONSTRUCTION_EXTENT_PT = 0.01f
+private const val DIM_GUIDE_OPACITY = 0.25f
+private const val NORMAL_GUIDE_OPACITY = 0.55f
+private const val DIM_EPSILON = 0.001f
 
 private fun RectPt.scaledAroundCenter(factor: Float): RectPt {
     val width = (width * factor).coerceAtLeast(MIN_CONSTRUCTION_EXTENT_PT)

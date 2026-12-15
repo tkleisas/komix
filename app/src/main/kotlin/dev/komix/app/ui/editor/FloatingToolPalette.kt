@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Opacity
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
@@ -509,6 +510,15 @@ private fun ExpandedPalette(
                     R.string.scaffold_edit,
                     onOpenScaffoldEdit,
                     EditorTestTags.SCAFFOLD_EDIT
+                )
+                PaletteIcon(
+                    Icons.Outlined.Opacity,
+                    R.string.dim_guide,
+                    editor.constructionTransforms::toggleDim,
+                    EditorTestTags.SCAFFOLD_DIM_PALETTE,
+                    selected = dev.komix.app.editor.ConstructionTransformController.isDimmed(
+                        editor.selectedScaffoldItem()
+                    )
                 )
                 PaletteIcon(
                     Icons.Outlined.Delete,

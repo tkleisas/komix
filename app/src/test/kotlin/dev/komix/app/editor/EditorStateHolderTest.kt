@@ -548,6 +548,41 @@ class EditorStateHolderTest {
     }
 
     @Test
+    fun `guide opacity and quick dim are undoable`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.LoomisHead3D())
+        val guide = requireNotNull(
+            editor.activePanel?.scene
+                ?.layerOfKind(LayerKind.GUIDES)
+                ?.items
+                ?.filterIsInstance<ScaffoldBlock>()
+                ?.last()
+        )
+        editor.selectScaffoldAtScene(guide.bounds.center)
+
+        editor.updateSelectedScaffold(
+            transform = guide.transform,
+            locked = false,
+            style = guide.style.copy(opacity = 0.4f)
+        )
+        assertEquals(0.4f, editor.selectedScaffoldItem()?.style?.opacity)
+
+        editor.constructionTransforms.toggleDim()
+        assertEquals(0.25f, editor.selectedScaffoldItem()?.style?.opacity)
+        assertTrue(ConstructionTransformController.isDimmed(editor.selectedScaffoldItem()))
+        editor.constructionTransforms.toggleDim()
+        assertEquals(0.55f, editor.selectedScaffoldItem()?.style?.opacity)
+        assertFalse(ConstructionTransformController.isDimmed(editor.selectedScaffoldItem()))
+
+        editor.undo()
+        editor.selectScaffoldAtScene(guide.bounds.center)
+        assertEquals(0.25f, editor.selectedScaffoldItem()?.style?.opacity)
+        editor.undo()
+        editor.selectScaffoldAtScene(guide.bounds.center)
+        assertEquals(0.4f, editor.selectedScaffoldItem()?.style?.opacity)
+    }
+
+    @Test
     fun `construction gestures move resize and rotate scaffolds as undoable edits`() {
         val editor = EditorStateHolder(SampleDocument.create())
         editor.panels.addGuide(ScaffoldSpec.LoomisHead())

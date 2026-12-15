@@ -6,6 +6,30 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-15
+
+### Added
+
+- Rebuilt the Loomis head, planar head, hand, and foot construction guides from
+  a neutral MakeHuman body generated offline with MPFB2 in Blender. The hands
+  keep separate fingers and thumb, the foot keeps toes and ankle form, and the
+  Loomis head now has surface-following facial/ear guides generated from the
+  actual mesh landmarks.
+- Wrapping figure-mode chips, one-tap Front / 3/4 / Profile view presets, and
+  guide opacity controls in the figure and Edit construction dialogs.
+- Quick **Dim guide** palette toggle for the selected construction guide;
+  guide opacity and dimming are undoable.
+
+### Changed
+
+- Edit construction now supports 3D orbit/tilt for planar head and mannequin
+  guides as well as head, hand, and foot models, and its live preview reflects
+  the chosen guide opacity.
+- Updated the Blender generator to document and run the MPFB2 pipeline; builds
+  still consume the committed low-poly Kotlin data without requiring Blender.
+- Batched rendered scaffold facets by shade into cached paths so the detailed
+  models stay responsive during editing and instrumentation runs.
+
 ## [1.27.1] - 2026-12-15
 
 ### Added

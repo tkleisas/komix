@@ -41,6 +41,7 @@ fonts must be OFL or GPL-compatible and must cover Latin and Greek before 1.0.
 | Android Gradle Plugin | Apache-2.0 | Android build |
 | Detekt | Apache-2.0 | Static analysis |
 | ktlint / Spotless | Apache-2.0 | Formatting |
+| MakeHuman system assets + MPFB2 | CC0 assets / GPL-3.0-or-later tool | Offline source of the decimated anatomical head, hand, and foot construction meshes. MPFB2 code is not bundled in the app. |
 
 ## Notes
 

@@ -1,10 +1,18 @@
-"""Generate low-poly construction meshes with Blender and emit Kotlin data.
+"""Generate low-poly MakeHuman-derived construction meshes and Kotlin data.
+
+The figure aids are built from a neutral MakeHuman body through MPFB2 (Blender's
+MakeHuman plugin) and embedded in the app as compact vertex/face lists. The
+procedural mannequin rig stays separate so poses and IK remain interactive;
+these meshes improve the anatomical detail of the head, planar head, hand, and
+foot construction guides.
 
 Run:
   blender -b --python scripts/blender/generate_scaffold_models.py -- \
       scaffold/src/main/kotlin/dev/komix/scaffold/GeneratedScaffoldModels.kt
 
-The generated meshes are wireframe/shaded construction guides, not production art.
+Blender is only needed to regenerate the committed Kotlin data. The generated
+meshes are construction guides, not production art. MakeHuman's system assets
+are CC0.
 """
 
 from __future__ import annotations
@@ -13,9 +21,37 @@ import math
 import sys
 from pathlib import Path
 
-import bpy
+import addon_utils
 import bmesh
-from mathutils import Vector
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+TARGET_FACES = {
+    "HEAD": 800,
+    "HAND": 400,
+    "FOOT": 450,
+    "PLANAR_HEAD": 180,
+}
+NECK_CUT_Z = 1.400
+ANKLE_CUT_Z = 0.100
+HEAD_BOTTOM = 3.22
+HEAD_HEIGHT = 1.88
+HAND_BOTTOM = 3.35
+HAND_HEIGHT = 1.70
+FOOT_BOTTOM = 3.20
+FOOT_LENGTH = 1.70
+KOTLIN_DECIMALS = 4
+
+
+def enable_mpfb() -> None:
+    try:
+        addon_utils.enable("bl_ext.blender_org.mpfb", default_set=True)
+    except Exception as exc:  # pragma: no cover - environment failure path.
+        raise RuntimeError(
+            "MPFB2 is required to regenerate scaffold models. "
+            "Install Blender 5.2 LTS and the MPFB extension first."
+        ) from exc
 
 
 def clear_scene() -> None:
@@ -25,249 +61,532 @@ def clear_scene() -> None:
         bpy.data.meshes,
         bpy.data.curves,
         bpy.data.materials,
+        bpy.data.armatures,
     ):
         for datablock in list(datablocks):
             if datablock.users == 0:
                 datablocks.remove(datablock)
 
 
-def sphere(name: str, location, scale, segments=14, rings=9) -> bpy.types.Object:
-    bpy.ops.mesh.primitive_uv_sphere_add(
-        segments=segments,
-        ring_count=rings,
-        radius=1.0,
-        location=location,
+def make_human() -> tuple[bpy.types.Object, bpy.types.Object]:
+    """Create a balanced neutral adult with the game_engine skeleton weights."""
+    from bl_ext.blender_org.mpfb.entities.objectproperties import HumanObjectProperties
+    from bl_ext.blender_org.mpfb.services.humanservice import HumanService
+    from bl_ext.blender_org.mpfb.services.targetservice import TargetService
+
+    human = HumanService.create_human()
+    for key, value in {
+        "gender": 0.5,
+        "age": 0.55,
+        "weight": 0.5,
+        "muscle": 0.45,
+        "height": 0.5,
+        "proportions": 0.5,
+    }.items():
+        HumanObjectProperties.set_value(key, value, entity_reference=human)
+    TargetService.reapply_macro_details(human)
+    rig = HumanService.add_builtin_rig(human, "game_engine")
+    return human, rig
+
+
+def group_indices(obj: bpy.types.Object, name: str, threshold: float = 0.2) -> set[int]:
+    if name not in obj.vertex_groups:
+        return set()
+    group_index = obj.vertex_groups[name].index
+    return {
+        vertex.index
+        for vertex in obj.data.vertices
+        if any(entry.group == group_index and entry.weight > threshold for entry in vertex.groups)
+    }
+
+
+def group_center(obj: bpy.types.Object, name: str) -> Vector | None:
+    indices = group_indices(obj, name, 0.1)
+    points = [obj.matrix_world @ obj.data.vertices[index].co for index in indices]
+    if not points:
+        return None
+    return sum(points, Vector()) / len(points)
+
+
+def group_bounds(obj: bpy.types.Object, name: str) -> tuple[float, ...] | None:
+    indices = group_indices(obj, name, 0.1)
+    points = [obj.matrix_world @ obj.data.vertices[index].co for index in indices]
+    if not points:
+        return None
+    return (
+        min(point.x for point in points),
+        max(point.x for point in points),
+        min(point.y for point in points),
+        max(point.y for point in points),
+        min(point.z for point in points),
+        max(point.z for point in points),
     )
-    obj = bpy.context.object
-    obj.name = name
-    obj.scale = scale
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    return obj
 
 
-def cylinder(name: str, start, end, radius: float, vertices=10) -> bpy.types.Object:
-    a = Vector(start)
-    b = Vector(end)
-    mid = (a + b) / 2.0
-    delta = b - a
-    length = delta.length
-    bpy.ops.mesh.primitive_cylinder_add(
-        vertices=vertices,
-        radius=radius,
-        depth=length,
-        location=mid,
+def side_bounds(obj: bpy.types.Object, name: str, sign: int) -> tuple[float, ...] | None:
+    indices = group_indices(obj, name, 0.1)
+    points = [obj.matrix_world @ obj.data.vertices[index].co for index in indices]
+    points = [point for point in points if (point.x >= 0 if sign > 0 else point.x <= 0)]
+    if not points:
+        return None
+    return (
+        min(point.x for point in points),
+        max(point.x for point in points),
+        min(point.y for point in points),
+        max(point.y for point in points),
+        min(point.z for point in points),
+        max(point.z for point in points),
     )
-    obj = bpy.context.object
-    obj.name = name
-    obj.rotation_mode = "QUATERNION"
-    obj.rotation_quaternion = delta.to_track_quat("Z", "Y")
-    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+
+
+def make_clean_body(human: bpy.types.Object) -> bpy.types.Object:
+    """Copy the visible body surface without MakeHuman helper geometry."""
+    body_indices = group_indices(human, "body", 0.5)
+    mesh = human.data
+    faces = [
+        tuple(polygon.vertices)
+        for polygon in mesh.polygons
+        if all(index in body_indices for index in polygon.vertices)
+    ]
+    used = sorted({index for face in faces for index in face})
+    remap = {old: new for new, old in enumerate(used)}
+    vertices = [human.matrix_world @ mesh.vertices[old].co for old in used]
+    new_mesh = bpy.data.meshes.new("body_clean")
+    new_mesh.from_pydata(
+        [tuple(vertex) for vertex in vertices],
+        [],
+        [tuple(remap[index] for index in face) for face in faces],
+    )
+    new_mesh.update()
+    obj = bpy.data.objects.new("body_clean", new_mesh)
+    bpy.context.collection.objects.link(obj)
     return obj
 
 
-def cube(name: str, location, scale, bevel=0.0) -> bpy.types.Object:
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
-    obj = bpy.context.object
-    obj.name = name
-    obj.scale = scale
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    if bevel > 0:
-        modifier = obj.modifiers.new("bevel", "BEVEL")
-        modifier.width = bevel
-        modifier.segments = 2
-        bpy.context.view_layer.objects.active = obj
-        bpy.ops.object.modifier_apply(modifier=modifier.name)
-    return obj
+def duplicate_object(obj: bpy.types.Object, name: str) -> bpy.types.Object:
+    duplicate = obj.copy()
+    duplicate.data = obj.data.copy()
+    duplicate.name = name
+    bpy.context.collection.objects.link(duplicate)
+    return duplicate
 
 
-def join(objects: list[bpy.types.Object], name: str) -> bpy.types.Object:
-    bpy.ops.object.select_all(action="DESELECT")
-    for obj in objects:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = objects[0]
-    bpy.ops.object.join()
-    result = bpy.context.object
-    result.name = name
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+def bounds(obj: bpy.types.Object) -> tuple[float, ...]:
+    points = [vertex.co for vertex in obj.data.vertices]
+    return (
+        min(point.x for point in points),
+        max(point.x for point in points),
+        min(point.y for point in points),
+        max(point.y for point in points),
+        min(point.z for point in points),
+        max(point.z for point in points),
+    )
+
+
+def bm_for(obj: bpy.types.Object) -> bmesh.types.BMesh:
     bm = bmesh.new()
-    bm.from_mesh(result.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(result.data)
+    bm.from_mesh(obj.data)
+    return bm
+
+
+def write_bm(bm: bmesh.types.BMesh, obj: bpy.types.Object) -> None:
+    bm.normal_update()
+    bm.to_mesh(obj.data)
+    obj.data.update()
     bm.free()
-    return result
 
 
-def make_head() -> bpy.types.Object:
-    skull = sphere("skull", (0, 0, 4.15), (0.78, 0.82, 0.95))
-    # Narrow the jaw and push the face slightly forward.
-    for vertex in skull.data.vertices:
-        z = vertex.co.z
-        if z < 0.0:
-            factor = max(0.55, 1.0 + z * 0.38)
-            vertex.co.x *= factor
-            vertex.co.y *= factor
-        if vertex.co.y < 0:
-            vertex.co.y *= 0.9
-    neck = cylinder("neck", (0, 0, 3.25), (0, 0, 3.75), 0.34)
-    return join([skull, neck], "Head3D")
+def bisect_cap(
+    obj: bpy.types.Object,
+    plane_co: tuple[float, float, float],
+    plane_no: tuple[float, float, float],
+    keep: str,
+) -> None:
+    """Cut a mesh on a plane and cap the opening on the kept side."""
+    bm = bm_for(obj)
+    geometry = list(bm.verts) + list(bm.edges) + list(bm.faces)
+    result = bmesh.ops.bisect_plane(
+        bm,
+        geom=geometry,
+        plane_co=plane_co,
+        plane_no=plane_no,
+        clear_inner=keep == "positive",
+        clear_outer=keep == "negative",
+    )
+    cut_edges = [edge for edge in result["geom_cut"] if isinstance(edge, bmesh.types.BMEdge)]
+    if cut_edges:
+        bmesh.ops.holes_fill(bm, edges=cut_edges, sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    write_bm(bm, obj)
 
 
-def apply_modifiers(obj: bpy.types.Object) -> None:
+def decimate(obj: bpy.types.Object, target_faces: int) -> None:
+    # Collapse works on triangulated face counts; MakeHuman's base is mostly quads.
+    triangle_count = sum(len(polygon.vertices) - 2 for polygon in obj.data.polygons)
+    if triangle_count <= target_faces:
+        return
     bpy.context.view_layer.objects.active = obj
-    for modifier in list(obj.modifiers):
-        bpy.ops.object.modifier_apply(modifier=modifier.name)
+    obj.select_set(True)
+    modifier = obj.modifiers.new("decimate", "DECIMATE")
+    modifier.decimate_type = "COLLAPSE"
+    modifier.ratio = max(0.01, target_faces / triangle_count)
+    modifier.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier=modifier.name)
+    obj.select_set(False)
 
 
-def make_planar_head() -> bpy.types.Object:
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1.0, location=(0, 0, 4.15))
-    skull = bpy.context.object
-    skull.name = "planar_skull"
-    skull.scale = (0.78, 0.82, 0.95)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    for vertex in skull.data.vertices:
-        z = vertex.co.z
-        if z < 0.0:
-            factor = max(0.52, 1.0 + z * 0.42)
-            vertex.co.x *= factor
-            vertex.co.y *= factor
-        if vertex.co.y < 0:
-            vertex.co.y *= 0.9
-    neck = cylinder("planar_neck", (0, 0, 3.25), (0, 0, 3.75), 0.34)
-    joined = join([skull, neck], "PlanarHead3D")
-    decimate = joined.modifiers.new("decimate", "DECIMATE")
-    decimate.ratio = 0.42
-    apply_modifiers(joined)
-    return joined
+def triangulate_and_clean(obj: bpy.types.Object) -> None:
+    bm = bm_for(obj)
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    bmesh.ops.dissolve_degenerate(bm, dist=1e-6, edges=list(bm.edges))
+    bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-6)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    write_bm(bm, obj)
 
 
-def make_hand() -> bpy.types.Object:
-    verts = [
-        (0.0, 0.0, 3.55),
-        (0.0, 0.0, 3.85),
-        (0.0, 0.0, 4.15),
-        (0.0, 0.0, 4.38),
-        (-0.40, -0.02, 4.36),
-        (-0.13, -0.02, 4.38),
-        (0.14, -0.02, 4.38),
-        (0.40, -0.02, 4.36),
-        (-0.41, -0.03, 4.64),
-        (-0.135, -0.03, 4.72),
-        (0.145, -0.03, 4.68),
-        (0.41, -0.03, 4.54),
-        (-0.42, -0.08, 4.88),
-        (-0.14, -0.08, 5.04),
-        (0.15, -0.08, 4.94),
-        (0.42, -0.08, 4.72),
-        (-0.48, 0.0, 3.94),
-        (-0.80, -0.10, 4.02),
-        (-1.04, -0.22, 4.30),
+def transform_mesh(obj: bpy.types.Object, transform) -> None:
+    for vertex in obj.data.vertices:
+        vertex.co = transform(vertex.co.copy())
+    obj.data.update()
+
+
+def normalize_part(
+    obj: bpy.types.Object,
+    *,
+    height: float | None = None,
+    length: float | None = None,
+    bottom: float,
+) -> Matrix:
+    box = bounds(obj)
+    if height is not None:
+        scale = height / (box[5] - box[4])
+    elif length is not None:
+        scale = length / (box[3] - box[2])
+    else:
+        raise ValueError("Either height or length is required")
+    center_x = (box[0] + box[1]) / 2
+    center_y = (box[2] + box[3]) / 2
+    min_z = box[4]
+    transform_mesh(
+        obj,
+        lambda point: Vector(
+            (
+                (point.x - center_x) * scale,
+                (point.y - center_y) * scale,
+                (point.z - min_z) * scale + bottom,
+            )
+        ),
+    )
+    return (
+        Matrix.Translation((0.0, 0.0, bottom))
+        @ Matrix.Diagonal((scale, scale, scale, 1.0))
+        @ Matrix.Translation((-center_x, -center_y, -min_z))
+    )
+
+
+def make_head(clean: bpy.types.Object) -> tuple[bpy.types.Object, Matrix]:
+    head = duplicate_object(clean, "HEAD")
+    bisect_cap(head, (0, 0, NECK_CUT_Z), (0, 0, 1), keep="positive")
+    transform = normalize_part(head, height=HEAD_HEIGHT, bottom=HEAD_BOTTOM)
+    decimate(head, TARGET_FACES["HEAD"])
+    triangulate_and_clean(head)
+    return head, transform
+
+
+def make_planar_head(clean: bpy.types.Object) -> bpy.types.Object:
+    planar = duplicate_object(clean, "PLANAR_HEAD")
+    bisect_cap(planar, (0, 0, NECK_CUT_Z), (0, 0, 1), keep="positive")
+    normalize_part(planar, height=HEAD_HEIGHT, bottom=HEAD_BOTTOM)
+    decimate(planar, TARGET_FACES["PLANAR_HEAD"])
+    triangulate_and_clean(planar)
+    return planar
+
+
+def make_hand(human: bpy.types.Object, rig: bpy.types.Object) -> bpy.types.Object:
+    body_indices = group_indices(human, "body", 0.5)
+    hand_names = ["hand_r"] + [
+        f"{finger}_{index:02d}_r"
+        for finger in ("thumb", "index", "middle", "ring", "pinky")
+        for index in range(1, 4)
     ]
-    edges = [
-        (0, 1), (1, 2), (2, 3),
-        (3, 4), (3, 5), (3, 6), (3, 7),
-        (4, 8), (8, 12),
-        (5, 9), (9, 13),
-        (6, 10), (10, 14),
-        (7, 11), (11, 15),
-        (1, 16), (16, 17), (17, 18),
+    region: set[int] = set()
+    for name in hand_names:
+        region |= group_indices(human, name, 0.05)
+    wrist = rig.data.bones["hand_r"].head_local.copy()
+    for index in group_indices(human, "lowerarm_r", 0.05):
+        if (human.matrix_world @ human.data.vertices[index].co - wrist).length <= 0.045:
+            region.add(index)
+    region &= body_indices
+
+    mesh = human.data
+    faces = [
+        tuple(polygon.vertices)
+        for polygon in mesh.polygons
+        if all(index in region for index in polygon.vertices)
     ]
-    radii = [
-        (0.24, 0.20), (0.44, 0.18), (0.55, 0.17), (0.48, 0.16),
-        (0.13, 0.13), (0.14, 0.14), (0.135, 0.135), (0.12, 0.12),
-        (0.12, 0.12), (0.125, 0.125), (0.12, 0.12), (0.11, 0.11),
-        (0.095, 0.095), (0.10, 0.10), (0.095, 0.095), (0.085, 0.085),
-        (0.17, 0.16), (0.15, 0.14), (0.11, 0.10),
-    ]
-    mesh = bpy.data.meshes.new("hand_mesh")
-    mesh.from_pydata(verts, edges, [])
-    mesh.update()
-    hand = bpy.data.objects.new("Hand3D", mesh)
+    used = sorted({index for face in faces for index in face})
+    remap = {old: new for new, old in enumerate(used)}
+    vertices = [human.matrix_world @ mesh.vertices[old].co for old in used]
+    new_mesh = bpy.data.meshes.new("hand_raw")
+    new_mesh.from_pydata(
+        [tuple(vertex) for vertex in vertices],
+        [],
+        [tuple(remap[index] for index in face) for face in faces],
+    )
+    new_mesh.update()
+    hand = bpy.data.objects.new("HAND", new_mesh)
     bpy.context.collection.objects.link(hand)
-    bpy.context.view_layer.objects.active = hand
-    hand.select_set(True)
-    hand.modifiers.new("skin", "SKIN")
-    skin_data = hand.data.skin_vertices[0].data
-    for index, radius in enumerate(radii):
-        skin_data[index].radius = radius
-    subsurf = hand.modifiers.new("subsurf", "SUBSURF")
-    subsurf.levels = 1
-    subsurf.render_levels = 1
-    decimate = hand.modifiers.new("decimate", "DECIMATE")
-    decimate.ratio = 0.46
-    apply_modifiers(hand)
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    bm = bmesh.new()
-    bm.from_mesh(hand.data)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(hand.data)
-    bm.free()
+
+    tip_groups = [f"{finger}_03_r" for finger in ("index", "middle", "ring", "pinky")]
+    tips = [group_center(human, name) for name in tip_groups]
+    tip_average = sum((tip for tip in tips if tip is not None), Vector()) / len(tip_groups)
+    up = (tip_average - wrist).normalized()
+    thumb = group_center(human, "thumb_03_r")
+    pinky = group_center(human, "pinky_03_r")
+    side = pinky - thumb
+    side = (side - up * side.dot(up)).normalized()
+    depth = up.cross(side).normalized()
+    rotation = Matrix((side, depth, up)).transposed()
+    transform_mesh(hand, lambda point: rotation @ (point - wrist))
+    normalize_part(hand, height=HAND_HEIGHT, bottom=HAND_BOTTOM)
+    decimate(hand, TARGET_FACES["HAND"])
+    triangulate_and_clean(hand)
     return hand
 
 
-def make_foot() -> bpy.types.Object:
-    segments = 8
-    rings = [
-        (0.64, 3.50, 0.28, 0.36),
-        (0.42, 3.55, 0.42, 0.48),
-        (0.05, 3.58, 0.47, 0.50),
-        (-0.35, 3.48, 0.54, 0.42),
-        (-0.75, 3.38, 0.62, 0.32),
-        (-1.02, 3.29, 0.58, 0.22),
-    ]
-    verts = []
-    for y, center_z, width, height in rings:
-        for index in range(segments):
-            angle = index * 2.0 * 3.141592653589793 / segments
-            verts.append((width * math.cos(angle), y, center_z + height * math.sin(angle)))
-    faces = []
-    for ring in range(len(rings) - 1):
-        base = ring * segments
-        next_base = (ring + 1) * segments
-        for index in range(segments):
-            nxt = (index + 1) % segments
-            faces.append((base + index, base + nxt, next_base + nxt, next_base + index))
-    faces.append(tuple(reversed(range(segments))))
-    last = (len(rings) - 1) * segments
-    faces.append(tuple(last + index for index in range(segments)))
-    mesh = bpy.data.meshes.new("foot_mesh")
-    mesh.from_pydata(verts, [], faces)
-    mesh.update()
-    foot = bpy.data.objects.new("Foot3D", mesh)
-    bpy.context.collection.objects.link(foot)
-    parts = [foot]
-    for index, x in enumerate((-0.32, -0.16, 0.0, 0.16, 0.32)):
-        parts.append(
-            sphere(
-                f"toe_{index}",
-                (x, -1.06, 3.24 + 0.02 * (2 - abs(index - 2))),
-                (0.115, 0.19, 0.105),
-                8,
-                6,
-            )
+def make_foot(clean: bpy.types.Object) -> bpy.types.Object:
+    foot = duplicate_object(clean, "FOOT")
+    bisect_cap(foot, (0, 0, ANKLE_CUT_Z), (0, 0, 1), keep="negative")
+    bm = bm_for(foot)
+    bmesh.ops.delete(bm, geom=[vertex for vertex in bm.verts if vertex.co.x < 0.0], context="VERTS")
+    boundary = [edge for edge in bm.edges if edge.is_boundary]
+    if boundary:
+        bmesh.ops.holes_fill(bm, edges=boundary, sides=0)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    write_bm(bm, foot)
+    normalize_part(foot, length=FOOT_LENGTH, bottom=FOOT_BOTTOM)
+    decimate(foot, TARGET_FACES["FOOT"])
+    triangulate_and_clean(foot)
+    return foot
+
+
+def bbox_center(box: tuple[float, ...]) -> Vector:
+    return Vector(((box[0] + box[1]) / 2, (box[2] + box[3]) / 2, (box[4] + box[5]) / 2))
+
+
+def build_head_features(
+    head: bpy.types.Object,
+    human: bpy.types.Object,
+    transform: Matrix,
+) -> list[dict]:
+    """Emit Loomis curves that lie on the generated head surface."""
+    bm = bm_for(head)
+    bvh = BVHTree.FromBMesh(bm)
+
+    def surface(x: float, z: float) -> Vector | None:
+        location, _normal, _index, _distance = bvh.ray_cast(
+            Vector((x, -10.0, z)), Vector((0.0, 1.0, 0.0)), 20.0
         )
-    joined = join(parts, "Foot3D")
-    subsurf = joined.modifiers.new("subsurf", "SUBSURF")
-    subsurf.levels = 1
-    subsurf.render_levels = 1
-    decimate = joined.modifiers.new("decimate", "DECIMATE")
-    decimate.ratio = 0.5
-    apply_modifiers(joined)
-    return joined
+        if location is None:
+            return None
+        return Vector((location.x, location.z, -location.y))
+
+    def mapped(point: Vector) -> Vector:
+        return transform @ point
+
+    lines: list[dict] = []
+
+    def add_curve(
+        samples: list[tuple[float, float]],
+        *,
+        closed: bool = False,
+        role: str = "LANDMARK",
+    ) -> None:
+        points: list[Vector] = []
+        for x, z in samples:
+            point = surface(x, z)
+            if point is None:
+                continue
+            if not points or (point - points[-1]).length > 1e-3:
+                points.append(point)
+        if len(points) >= 2:
+            lines.append(
+                {
+                    "points": [[round(value, KOTLIN_DECIMALS) for value in point] for point in points],
+                    "closed": closed,
+                    "role": role,
+                }
+            )
+
+    eye_left = mapped(bbox_center(group_bounds(human, "helper-l-eye")))
+    eye_right = mapped(bbox_center(group_bounds(human, "helper-r-eye")))
+    lips_box = group_bounds(human, "lips")
+    lip_corners = [
+        mapped(Vector((lips_box[0], lips_box[2], lips_box[4]))),
+        mapped(Vector((lips_box[1], lips_box[3], lips_box[5]))),
+    ]
+    ear_left_box = side_bounds(human, "ears", +1)
+    ear_right_box = side_bounds(human, "ears", -1)
+
+    eye_z = (eye_left.z + eye_right.z) / 2
+    lip_min_z = min(point.z for point in lip_corners)
+    lip_max_z = max(point.z for point in lip_corners)
+    mouth_z = (lip_min_z + lip_max_z) / 2
+    mouth_half = max(abs(lip_corners[0].x), abs(lip_corners[1].x)) * 1.15
+    box = bounds(head)
+    top_z = box[5]
+    bottom_z = box[4]
+    brow_z = eye_z + 0.12
+    nose_base_z = lip_max_z + 0.10
+
+    z = top_z - 0.16
+    centerline = []
+    while z > bottom_z + 0.16:
+        centerline.append((0.0, z))
+        z -= 0.055
+    add_curve(centerline)
+
+    for line_z, half_width in (
+        (eye_z, 0.48),
+        (brow_z, 0.44),
+        (nose_base_z, 0.18),
+        (mouth_z, mouth_half),
+    ):
+        add_curve(
+            [(-half_width + 2 * half_width * index / 12, line_z) for index in range(13)]
+        )
+
+    for center_x in (eye_left.x, eye_right.x):
+        for radius_x, radius_y, segments in (
+            (0.165, 0.078, 16),
+            (0.060, 0.060, 12),
+        ):
+            points = []
+            for index in range(segments):
+                angle = 2 * math.pi * index / segments
+                point = surface(
+                    center_x + radius_x * math.cos(angle),
+                    eye_z + radius_y * math.sin(angle),
+                )
+                if point is not None:
+                    points.append(point)
+            if len(points) >= 3:
+                lines.append(
+                    {
+                        "points": [
+                            [round(value, KOTLIN_DECIMALS) for value in point]
+                            for point in points
+                        ],
+                        "closed": True,
+                        "role": "SILHOUETTE",
+                    }
+                )
+
+    for sign, ear_box in ((+1, ear_left_box), (-1, ear_right_box)):
+        if ear_box is None:
+            continue
+        corner_a = mapped(Vector((ear_box[0], ear_box[2], ear_box[4])))
+        corner_b = mapped(Vector((ear_box[1], ear_box[3], ear_box[5])))
+        depth_a, depth_b = -corner_a.y, -corner_b.y
+        vertical_a, vertical_b = corner_a.z, corner_b.z
+        depth_min = min(depth_a, depth_b)
+        depth_max = max(depth_a, depth_b)
+        vertical_min = min(vertical_a, vertical_b)
+        vertical_max = max(vertical_a, vertical_b)
+        center_depth = (depth_min + depth_max) / 2
+        center_vertical = (vertical_min + vertical_max) / 2
+        radius_depth = (depth_max - depth_min) / 2
+        radius_vertical = (vertical_max - vertical_min) / 2
+        for scale, role in ((1.0, "SILHOUETTE"), (0.58, "LANDMARK")):
+            points = []
+            for index in range(14):
+                angle = 2 * math.pi * index / 14
+                depth = center_depth + radius_depth * scale * math.sin(angle)
+                vertical = center_vertical + radius_vertical * scale * math.cos(angle)
+                location, _normal, _hit, _distance = bvh.ray_cast(
+                    Vector((sign * 10.0, -depth, vertical)),
+                    Vector((-sign, 0.0, 0.0)),
+                    20.0,
+                )
+                if location is not None:
+                    points.append(Vector((location.x, location.z, -location.y)))
+            if len(points) >= 3:
+                lines.append(
+                    {
+                        "points": [
+                            [round(value, KOTLIN_DECIMALS) for value in point]
+                            for point in points
+                        ],
+                        "closed": True,
+                        "role": role,
+                    }
+                )
+
+    for sign in (-1, 1):
+        samples = []
+        for step in range(7):
+            fraction = step / 6
+            samples.append(
+                (
+                    sign * (0.055 + 0.075 * fraction),
+                    (brow_z - 0.03) + (nose_base_z - brow_z + 0.03) * fraction,
+                )
+            )
+        add_curve(samples, role="SILHOUETTE")
+    add_curve(
+        [
+            (
+                -0.14 + 0.28 * index / 8,
+                nose_base_z - 0.015 * math.sin(math.pi * index / 8),
+            )
+            for index in range(9)
+        ],
+        role="SILHOUETTE",
+    )
+
+    chin_z = bottom_z + 0.18
+    jaw_z = mouth_z - 0.22
+    for sign in (-1, 1):
+        add_curve(
+            [
+                (sign * 0.44, eye_z - 0.04),
+                (sign * 0.44, eye_z - 0.22),
+                (sign * 0.37, jaw_z),
+                (sign * 0.25, chin_z + 0.10),
+                (sign * 0.10, chin_z + 0.01),
+                (0.0, chin_z),
+            ]
+        )
+    bm.free()
+    return lines
+
 
 def export_model(obj: bpy.types.Object) -> dict:
     mesh = obj.data
-    vertices = [(v.co.x, v.co.z, -v.co.y) for v in mesh.vertices]
-    faces = [list(poly.vertices) for poly in mesh.polygons if len(poly.vertices) >= 3]
+    vertices = [(vertex.co.x, vertex.co.z, -vertex.co.y) for vertex in mesh.vertices]
+    faces = [list(polygon.vertices) for polygon in mesh.polygons if len(polygon.vertices) >= 3]
     return {"vertices": vertices, "faces": faces}
 
 
 def kotlin_float(value: float) -> str:
     text = f"{value:.4f}".rstrip("0").rstrip(".")
-    return text if text else "0"
+    return text if text and text != "-0" else "0"
 
 
-def emit_kotlin(models: dict[str, dict], path: Path) -> None:
+def emit_feature(lines: list[str], feature: dict) -> None:
+    lines.append("        GeneratedFeatureLine(")
+    lines.append("            points = listOf(")
+    for x, y, z in feature["points"]:
+        lines.append(
+            f"                Vec3({kotlin_float(x)}f, {kotlin_float(y)}f, {kotlin_float(z)}f),"
+        )
+    lines.append("            ),")
+    lines.append(f"            closed = {str(feature['closed']).lower()},")
+    lines.append(f"            role = GuideRole.{feature['role']},")
+    lines.append("        ),")
+
+
+def emit_kotlin(models: dict[str, dict], features: list[dict], path: Path) -> None:
     lines = [
         "// Generated by scripts/blender/generate_scaffold_models.py. Do not edit by hand.",
         "",
@@ -276,6 +595,12 @@ def emit_kotlin(models: dict[str, dict], path: Path) -> None:
         "package dev.komix.scaffold",
         "",
         "internal data class Mesh3DData(val vertices: List<Vec3>, val faces: List<List<Int>>)",
+        "",
+        "internal data class GeneratedFeatureLine(",
+        "    val points: List<Vec3>,",
+        "    val closed: Boolean,",
+        "    val role: GuideRole",
+        ")",
         "",
         "internal object GeneratedScaffoldModels {",
     ]
@@ -286,8 +611,7 @@ def emit_kotlin(models: dict[str, dict], path: Path) -> None:
         "PLANAR_HEAD": "planarHead",
     }
     for name, model in models.items():
-        function = function_names[name]
-        lines.append(f"    fun {function}(): Mesh3DData = Mesh3DData(")
+        lines.append(f"    fun {function_names[name]}(): Mesh3DData = Mesh3DData(")
         lines.append("        vertices = listOf(")
         for x, y, z in model["vertices"]:
             lines.append(
@@ -301,25 +625,38 @@ def emit_kotlin(models: dict[str, dict], path: Path) -> None:
         lines.append("        )")
         lines.append("    )")
         lines.append("")
+    lines.append("    fun headFeatures(): List<GeneratedFeatureLine> = listOf(")
+    for feature in features:
+        emit_feature(lines, feature)
+    lines.append("    )")
     lines.append("}")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> int:
-    clear_scene()
-    models = {
-        "HEAD": export_model(make_head()),
-        "HAND": export_model(make_hand()),
-        "FOOT": export_model(make_foot()),
-        "PLANAR_HEAD": export_model(make_planar_head()),
-    }
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not args:
         print("Missing output Kotlin path")
         return 2
-    emit_kotlin(models, Path(args[0]))
-    print(f"Generated {', '.join(models)} meshes")
+    clear_scene()
+    enable_mpfb()
+    human, rig = make_human()
+    clean = make_clean_body(human)
+    head, head_transform = make_head(clean)
+    planar = make_planar_head(clean)
+    hand = make_hand(human, rig)
+    foot = make_foot(clean)
+    models = {
+        "HEAD": export_model(head),
+        "HAND": export_model(hand),
+        "FOOT": export_model(foot),
+        "PLANAR_HEAD": export_model(planar),
+    }
+    features = build_head_features(head, human, head_transform)
+    emit_kotlin(models, features, Path(args[0]))
+    counts = ", ".join(f"{name}={len(model['faces'])}" for name, model in models.items())
+    print(f"Generated MakeHuman-derived scaffold meshes: {counts}, features={len(features)}")
     return 0
 
 

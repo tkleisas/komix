@@ -41,6 +41,41 @@ class ScaffoldPreviewTest {
     }
 
     @Test
+    fun viewPresetSetsPlanarHeadOrbitBeforeAdding() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.PLANAR_MODE).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.VIEW_PRESET_PROFILE).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_PREVIEW).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.PLANAR_ADD).performClick()
+
+        compose.runOnIdle {
+            val guide = requireNotNull(
+                editor.activePanel
+                    ?.scene
+                    ?.layerOfKind(LayerKind.GUIDES)
+                    ?.items
+                    ?.filterIsInstance<ScaffoldBlock>()
+                    ?.last()
+            )
+            val spec = guide.spec as? ScaffoldSpec.PlanarHead3D
+            assertEquals(90f, spec?.yawDegrees ?: 0f, 0.1f)
+            assertEquals(0f, spec?.pitchDegrees ?: 1f, 0.1f)
+        }
+    }
+
+    @Test
     fun loomisModeAddsTheSelectedHeadView() {
         val editor = EditorStateHolder(SampleDocument.create())
         compose.setContent {

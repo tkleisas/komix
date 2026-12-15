@@ -231,7 +231,13 @@
     <string name="mannequin_orbit">Orbit %1$d°</string>
     <string name="mannequin_pitch">Pitch %1$d°</string>
     <string name="mannequin_height">Height %1$.1f heads</string>
-    <string name="mannequin_hint">Preset poses and the orbit camera are the 0.2 scaffold. Direct joint posing follows in 0.6.</string>
+    <string name="mannequin_hint">Drag the guide to move it; corner handles scale and rotate. View presets quickly set front, 3/4, or profile.</string>
+    <string name="view_presets">View</string>
+    <string name="view_front">Front</string>
+    <string name="view_three_quarter">3/4</string>
+    <string name="view_profile">Profile</string>
+    <string name="guide_opacity">Guide opacity %1$d%%</string>
+    <string name="dim_guide">Dim guide</string>
     <string name="books">Books</string>
     <string name="new_book_title">New book title</string>
     <string name="create_book">Create</string>

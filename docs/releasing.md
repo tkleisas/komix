@@ -245,13 +245,14 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.27.1` patch adds a persisted horizontal/vertical palette orientation
-toggle and a compact icon-based top toolbar for portrait/narrow screens so menu
-items stay at the top without wrapping gaps. The full 87-test suite passes and
-the API 29/API 35 CI matrix remains green. No outstanding milestone backlog
-remains.
+The `v1.28.0` feature release replaces the primitive Loomis head, planar head,
+hand, and foot meshes with MakeHuman-derived anatomical guides generated
+offline through MPFB2 in Blender, adds surface-following facial guidelines,
+wrapping mode chips, one-tap view presets, guide opacity, and a quick dim
+toggle. The full 90-test suite passes and the API 29/API 35 CI matrix remains
+green. No outstanding milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.27.1>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.28.0>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

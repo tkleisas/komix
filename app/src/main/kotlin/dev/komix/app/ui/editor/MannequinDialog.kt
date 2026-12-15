@@ -3,6 +3,7 @@ package dev.komix.app.ui.editor
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,11 +37,9 @@ import dev.komix.core.model.MannequinPose
 import dev.komix.core.model.ScaffoldSpec
 import kotlin.math.abs
 
-private const val YAW_RANGE_DEGREES = 180f
-private const val PITCH_RANGE_DEGREES = 60f
 private const val MIN_HEIGHT_HEAD_UNITS = 4f
 private const val MAX_HEIGHT_HEAD_UNITS = 10f
-private const val DEFAULT_YAW_DEGREES = 25f
+private const val DEFAULT_YAW_DEGREES = 35f
 private const val DEFAULT_PITCH_DEGREES = -5f
 private const val DEFAULT_HEIGHT_HEAD_UNITS = 8f
 private const val JOINT_RANGE_DEGREES = 60f
@@ -158,9 +157,9 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
                         FilterChip(
                             selected = mode == FigureMode.MANNEQUIN,
@@ -253,19 +252,11 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                                     )
                                 }
                             }
-                            Text(stringResource(R.string.mannequin_orbit, yaw.toInt()))
-                            Slider(
-                                value = yaw,
-                                onValueChange = { yaw = it },
-                                valueRange = -YAW_RANGE_DEGREES..YAW_RANGE_DEGREES,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Text(stringResource(R.string.mannequin_pitch, pitch.toInt()))
-                            Slider(
-                                value = pitch,
-                                onValueChange = { pitch = it },
-                                valueRange = -PITCH_RANGE_DEGREES..PITCH_RANGE_DEGREES,
-                                modifier = Modifier.fillMaxWidth()
+                            OrbitControls(
+                                yaw = yaw,
+                                pitch = pitch,
+                                onYaw = { yaw = it },
+                                onPitch = { pitch = it }
                             )
                             Text(stringResource(R.string.mannequin_height, height))
                             Slider(
@@ -404,28 +395,6 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                 Text(stringResource(R.string.cancel))
             }
         }
-    )
-}
-
-@Composable
-private fun OrbitControls(yaw: Float, pitch: Float, onYaw: (Float) -> Unit, onPitch: (Float) -> Unit) {
-    Text(stringResource(R.string.mannequin_orbit, yaw.toInt()))
-    Slider(
-        value = yaw,
-        onValueChange = onYaw,
-        valueRange = -YAW_RANGE_DEGREES..YAW_RANGE_DEGREES,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(EditorTestTags.MODEL_ORBIT)
-    )
-    Text(stringResource(R.string.mannequin_pitch, pitch.toInt()))
-    Slider(
-        value = pitch,
-        onValueChange = onPitch,
-        valueRange = -PITCH_RANGE_DEGREES..PITCH_RANGE_DEGREES,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(EditorTestTags.MODEL_PITCH)
     )
 }
 
