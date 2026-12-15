@@ -371,11 +371,11 @@ class EditorStateHolder(initialProject: ComicProject) {
     fun selectTool(tool: EditorTool) {
         selectedTool = tool
         framing = false
+        fillSelection.clear()
         if (tool != EditorTool.LASSO) clearSelection()
         if (tool != EditorTool.SELECT) {
             selectedBubble = null
             selectedScaffold = null
-            selectedReference = null
             selectedReference = null
         }
     }

@@ -3,6 +3,7 @@ package dev.komix.app.ui.editor
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -198,6 +199,32 @@ class EditorToolsTest {
                     .none { it is ColorFill }
             )
         }
+    }
+
+    @Test
+    fun penToolReplacesLassoFillInputSurface() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.FILL_LASSO).performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(EditorTool.LASSO_FILL, editor.selectedTool) }
+        compose.onNodeWithTag(EditorTestTags.LASSO_FILL_SURFACE).assertIsDisplayed()
+
+        compose.onNodeWithTag(EditorTestTags.PEN_TOOL).performScrollTo().performClick()
+
+        compose.runOnIdle { assertEquals(EditorTool.PEN, editor.selectedTool) }
+        compose.onNodeWithTag(EditorTestTags.INK_SURFACE).assertIsDisplayed()
+        assertTrue(compose.onAllNodesWithTag(EditorTestTags.LASSO_FILL_SURFACE).fetchSemanticsNodes().isEmpty())
     }
 
     @Test

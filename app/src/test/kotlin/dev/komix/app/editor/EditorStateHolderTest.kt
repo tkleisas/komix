@@ -53,8 +53,17 @@ class EditorStateHolderTest {
         assertEquals(EditorTool.PEN, editor.selectedTool)
         editor.selectTool(EditorTool.ERASER)
         assertEquals(EditorTool.ERASER, editor.selectedTool)
-        editor.selectTool(EditorTool.PEN)
-        assertEquals(EditorTool.PEN, editor.selectedTool)
+        listOf(
+            EditorTool.LASSO,
+            EditorTool.BUCKET,
+            EditorTool.LASSO_FILL,
+            EditorTool.EYEDROPPER,
+            EditorTool.SELECT,
+            EditorTool.PEN
+        ).forEach { tool ->
+            editor.selectTool(tool)
+            assertEquals(tool, editor.selectedTool)
+        }
     }
 
     @Test

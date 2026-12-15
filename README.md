@@ -8,7 +8,7 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.29.3 is the current release. Every milestone in
+**Status:** 1.29.4 is the current release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
@@ -59,7 +59,7 @@ outlined text with configurable page margins, bleed, crop marks, and optional
 construction overlays; page-scene caching keeps editing responsive.
 
 The UI is localized in Greek with accessibility labels and large-font coverage.
-Quality gates include 96 connected tests on the Lenovo tablet, an API 29
+Quality gates include 97 connected tests on the Lenovo tablet, an API 29
 emulator pass, green API 29/API 35 CI instrumentation, a 40% Kover line-coverage
 floor, five Konsist architecture rules, Kotlin file-size budgets, Detekt class
 and method budgets, export-parity/PDF golden checks, a 1,000-stroke render

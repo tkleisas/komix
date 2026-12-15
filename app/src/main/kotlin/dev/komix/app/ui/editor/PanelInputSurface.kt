@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,14 +39,16 @@ internal fun PanelInputSurface(
     sceneViewport: PageViewport,
     modifier: Modifier = Modifier
 ) {
-    when (editor.selectedTool) {
-        EditorTool.PEN -> PenInputSurface(editor, panel, sceneViewport, modifier)
-        EditorTool.ERASER -> EraserInputSurface(editor, panel, sceneViewport, modifier)
-        EditorTool.LASSO -> LassoInputSurface(editor, panel, sceneViewport, modifier)
-        EditorTool.BUCKET -> BucketInputSurface(editor, sceneViewport, modifier)
-        EditorTool.LASSO_FILL -> LassoFillInputSurface(editor, sceneViewport, modifier)
-        EditorTool.EYEDROPPER -> EyedropperInputSurface(editor, sceneViewport, modifier)
-        EditorTool.SELECT -> SelectInputSurface(editor, sceneViewport, modifier)
+    key(editor.selectedTool) {
+        when (editor.selectedTool) {
+            EditorTool.PEN -> PenInputSurface(editor, panel, sceneViewport, modifier)
+            EditorTool.ERASER -> EraserInputSurface(editor, panel, sceneViewport, modifier)
+            EditorTool.LASSO -> LassoInputSurface(editor, panel, sceneViewport, modifier)
+            EditorTool.BUCKET -> BucketInputSurface(editor, sceneViewport, modifier)
+            EditorTool.LASSO_FILL -> LassoFillInputSurface(editor, sceneViewport, modifier)
+            EditorTool.EYEDROPPER -> EyedropperInputSurface(editor, sceneViewport, modifier)
+            EditorTool.SELECT -> SelectInputSurface(editor, sceneViewport, modifier)
+        }
     }
 }
 
@@ -250,7 +253,7 @@ private fun LassoFillInputSurface(editor: EditorStateHolder, sceneViewport: Page
                         path = path + change.position
                         change.consume()
                     }
-                    if (path.size > 2) {
+                    if (path.size > 2 && editor.selectedTool == EditorTool.LASSO_FILL) {
                         editor.panels.fillPolygon(
                             points = path.map { it.toScenePoint(sceneViewport) },
                             colorArgb = editor.fillColorArgb,

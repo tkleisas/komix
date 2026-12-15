@@ -6,6 +6,16 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.29.4] - 2026-12-15
+
+### Fixed
+
+- Switching tools now fully disposes and recreates the active canvas input
+  surface, so selecting the Pen tool reliably replaces a previous Lasso Fill
+  or other tool gesture handler.
+- Lasso Fill only commits a fill while it is still the selected tool, and
+  switching tools clears any pending fill-recolour target.
+
 ## [1.29.3] - 2026-12-15
 
 ### Fixed

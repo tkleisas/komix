@@ -252,10 +252,12 @@ size and zoom controls. The `v1.29.1` and `v1.29.2` patches stabilize small-scre
 instrumentation coverage for the taller palette dialogs and canvas-centred pinch
 zoom. The `v1.29.3` patch fixes undo clearing the active scene viewport (which
 made the panel look blank until switching panels) and preserves zoom across
-undo. The full 96-test suite passes and the API 29/API 35 CI matrix remains
-green. No outstanding milestone backlog remains.
+undo. The `v1.29.4` patch hardens tool switching so the Pen tool always replaces
+the previous Lasso Fill input surface and clears stale gesture/recolour state.
+The full 97-test suite passes and the API 29/API 35 CI matrix remains green. No
+outstanding milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.29.3>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.29.4>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`
