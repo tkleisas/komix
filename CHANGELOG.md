@@ -6,6 +6,15 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.30.1] - 2026-12-15
+
+### Fixed
+
+- Bubble and caption text is now horizontally centred inside its shape instead
+  of being shifted left by half its width, which made long text extend outside
+  the bubble and visually detach from it when moved. The fix also corrects the
+  outlined PDF text path and adds a rendered-pixel centring regression test.
+
 ## [1.30.0] - 2026-12-15
 
 ### Added

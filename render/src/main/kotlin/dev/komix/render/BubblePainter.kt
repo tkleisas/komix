@@ -157,7 +157,9 @@ object BubblePainter {
     private fun layoutText(bubble: BubbleBlock, text: CharSequence, width: Int, maxHeight: Float): StaticLayout {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = bubble.style.textColorArgb
-            textAlign = Paint.Align.CENTER
+            // StaticLayout centres each line; leave Paint alignment at LEFT so glyphs
+            // are not horizontally centred twice (which shifts text left by half a line).
+            textAlign = Paint.Align.LEFT
             typeface = BubbleFonts.typeface(bubble.style.fontId) ?: Typeface.DEFAULT
         }
         var size = bubble.textSizePt

@@ -8,7 +8,7 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.30.0 is the current release. Every milestone in
+**Status:** 1.30.1 is the current release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
@@ -47,8 +47,9 @@ locks and a bounded display-list cache are included.
 Colour and lettering include flat colour, bucket/lasso fills, procedural tone
 fills, gap-closing flood masks that reach the ink line, grouped colour palettes
 (basics, skin tones, ink/greys, vivid, earth, pastels, recent), a custom
-RGB/hex colour picker, and tap-to-recolour existing fills with the bucket tool. Editable panel/page bubbles use rich text runs and
-a bundled Comic Neue font, with in-canvas bubble resizing and tail editing.
+RGB/hex colour picker, and tap-to-recolour existing fills with the bucket tool.
+Editable panel/page bubbles use rich text runs and a bundled Comic Neue font,
+with centred text, in-canvas bubble resizing, and tail editing.
 Camera-tour editing supports safe areas, 1080p/1440p, and 30/60 fps silent
 video export.
 
@@ -60,7 +61,7 @@ outlined text with configurable page margins, bleed, crop marks, and optional
 construction overlays; page-scene caching keeps editing responsive.
 
 The UI is localized in Greek with accessibility labels and large-font coverage.
-Quality gates include 99 connected tests on the Lenovo tablet, an API 29
+Quality gates include 100 connected tests on the Lenovo tablet, an API 29
 emulator pass, green API 29/API 35 CI instrumentation, a 40% Kover line-coverage
 floor, five Konsist architecture rules, Kotlin file-size budgets, Detekt class
 and method budgets, export-parity/PDF golden checks, a 1,000-stroke render

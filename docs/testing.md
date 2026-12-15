@@ -420,7 +420,7 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-99 connected tests on the Lenovo tablet, a local API 29 emulator pass, and a
+100 connected tests on the Lenovo tablet, a local API 29 emulator pass, and a
 green API 29/API 35 CI instrumentation matrix.
 
 ## Undo, palette, fill recolour, and detail-control tests
@@ -439,7 +439,9 @@ replaces a previously active Lasso Fill input surface. Scaffold tests verify
 that left/right hand and foot meshes mirror while preserving bounds, the codec
 round-trips the side field, and connected UI tests add hand/foot sides and
 switch an existing foot side in Edit construction. Bucket-fill tests verify the
-expanded mask reaches the blocked ink boundary without crossing it.
+expanded mask reaches the blocked ink boundary without crossing it. A
+rendered-pixel export test verifies that bubble and caption text is horizontally
+centred inside its shape rather than shifted left by half a line.
 
 
 ## Construction transform tests

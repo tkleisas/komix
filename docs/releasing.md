@@ -255,10 +255,13 @@ made the panel look blank until switching panels) and preserves zoom across
 undo. The `v1.29.4` patch hardens tool switching so the Pen tool always replaces
 the previous Lasso Fill input surface and clears stale gesture/recolour state.
 The `v1.30.0` feature release adds left/right hand and foot versions and fixes
-flood fill stopping short of ink lines. The full 99-test suite passes and the
-API 29/API 35 CI matrix remains green. No outstanding milestone backlog remains.
+flood fill stopping short of ink lines. The `v1.30.1` patch fixes bubble and
+caption text being shifted left by double horizontal centring, restoring
+centred text inside the bubble and outlined PDF text paths. The full 100-test
+suite passes and the API 29/API 35 CI matrix remains green. No outstanding
+milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.30.0>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.30.1>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

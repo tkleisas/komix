@@ -153,6 +153,58 @@ class ExportRenderTest {
     }
 
     @Test
+    fun bubbleTextIsHorizontallyCentredInsideTheBubble() {
+        val page = SampleDocument.create()
+        val bounds = RectPt(150f, 330f, 260f, 80f)
+        val bubble = BubbleBlock(
+            id = ItemId("centred-caption"),
+            z = 0,
+            bounds = bounds,
+            kind = BubbleKind.CAPTION,
+            text = "WIDE CENTRED TEXT",
+            textSizePt = 24f
+        )
+        val captioned = page.copy(
+            pageLayers = listOf(
+                SceneLayer(
+                    id = LayerId("centred-lettering"),
+                    name = "Lettering",
+                    kind = LayerKind.LETTERING,
+                    z = 0,
+                    items = listOf(bubble)
+                )
+            )
+        )
+        val bitmap = render(captioned)
+        val inset = 10f
+        val x0 = ((bounds.x + inset) * exportScale).roundToInt()
+        val x1 = ((bounds.right - inset) * exportScale).roundToInt()
+        val y0 = ((bounds.y + inset) * exportScale).roundToInt()
+        val y1 = ((bounds.bottom - inset) * exportScale).roundToInt()
+        var minX = Int.MAX_VALUE
+        var maxX = Int.MIN_VALUE
+        for (y in y0..y1) {
+            for (x in x0..x1) {
+                val pixel = bitmap.getPixel(x, y)
+                val red = (pixel shr 16) and 0xFF
+                val green = (pixel shr 8) and 0xFF
+                val blue = pixel and 0xFF
+                if (red < 100 && green < 100 && blue < 100) {
+                    if (x < minX) minX = x
+                    if (x > maxX) maxX = x
+                }
+            }
+        }
+        assertTrue("Bubble text should render inside its interior", maxX >= minX)
+        val textCentre = (minX + maxX) / 2f
+        val bubbleCentre = bounds.centerX * exportScale
+        assertTrue(
+            "Text centre $textCentre should match bubble centre $bubbleCentre",
+            kotlin.math.abs(textCentre - bubbleCentre) <= 4f * exportScale
+        )
+    }
+
+    @Test
     fun richTextRunsRenderWithTheirOwnColour() {
         val page = SampleDocument.create()
         val panel = page.panels.first()
