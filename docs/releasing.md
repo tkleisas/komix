@@ -250,10 +250,12 @@ undo and redo, 200-step history, preset colour palettes with skin tones and
 recent colours, a custom colour picker, tap-to-recolour fills, and quick brush
 size and zoom controls. The `v1.29.1` and `v1.29.2` patches stabilize small-screen
 instrumentation coverage for the taller palette dialogs and canvas-centred pinch
-zoom. The full 95-test suite passes and the API 29/API 35 CI matrix remains
+zoom. The `v1.29.3` patch fixes undo clearing the active scene viewport (which
+made the panel look blank until switching panels) and preserves zoom across
+undo. The full 96-test suite passes and the API 29/API 35 CI matrix remains
 green. No outstanding milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.29.2>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.29.3>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

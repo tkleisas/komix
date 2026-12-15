@@ -164,6 +164,43 @@ class EditorToolsTest {
     }
 
     @Test
+    fun undoFillKeepsTheSceneCanvasAndZoomVisible() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.fillPanel(0xFF3366CC.toInt())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = true),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { editor.viewports.zoomIn(editor.mode) }
+        compose.waitForIdle()
+        val zoomBefore = editor.viewports.zoomRatio(editor.mode)
+
+        compose.onNodeWithTag(EditorTestTags.UNDO).performClick()
+
+        compose.onNodeWithTag(EditorTestTags.SCENE_CANVAS).assertIsDisplayed()
+        compose.runOnIdle {
+            assertTrue(editor.viewports.sceneViewport != null)
+            assertEquals(zoomBefore, editor.viewports.zoomRatio(editor.mode), 0.001f)
+            assertTrue(
+                requireNotNull(editor.activePanel)
+                    .scene
+                    .layerOfKind(LayerKind.COLOUR)
+                    ?.items
+                    .orEmpty()
+                    .none { it is ColorFill }
+            )
+        }
+    }
+
+    @Test
     fun compactFillColorDotOpensFillDialog() {
         val editor = EditorStateHolder(SampleDocument.create())
         compose.setContent {

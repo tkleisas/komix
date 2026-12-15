@@ -34,10 +34,15 @@ class BookNavigationController(
     }
 
     fun ensureActiveLocation(project: ComicProject) {
+        val previousPageId = activePageId
         val currentPage = project.page(activePageId) ?: project.pages.first()
         activePageId = currentPage.id
         activeBookId = project.bookForPage(currentPage.id)?.id ?: project.structuredBooks().first().id
-        onEnsureLocation(currentPage)
+        if (currentPage.id != previousPageId) {
+            onPageChanged(currentPage)
+        } else {
+            onEnsureLocation(currentPage)
+        }
     }
 
     fun restore(restored: ComicProject) {

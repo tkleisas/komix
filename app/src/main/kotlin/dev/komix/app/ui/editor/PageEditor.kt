@@ -119,7 +119,8 @@ fun PageEditor(editor: EditorStateHolder, modifier: Modifier = Modifier) {
                     constraints.maxWidth,
                     constraints.maxHeight,
                     active.frame,
-                    paddingPx
+                    paddingPx,
+                    editor.viewports.sceneViewport == null
                 ) {
                     editor.viewports.fitScene(
                         panel = active,

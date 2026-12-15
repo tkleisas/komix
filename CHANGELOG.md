@@ -6,6 +6,16 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.29.3] - 2026-12-15
+
+### Fixed
+
+- Undoing a fill no longer clears the active scene viewport, which had made
+  the panel appear blank until switching panels; undo now preserves the current
+  view and zoom and redraws the canvas immediately.
+- Re-fitting the scene viewport after a page or panel restore now recovers
+  immediately when the viewport was cleared.
+
 ## [1.29.2] - 2026-12-15
 
 ### Fixed

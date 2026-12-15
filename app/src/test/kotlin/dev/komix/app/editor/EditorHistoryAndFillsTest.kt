@@ -69,6 +69,25 @@ class EditorHistoryAndFillsTest {
     }
 
     @Test
+    fun `undoing a fill keeps the scene viewport and zoom`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val panel = requireNotNull(editor.activePanel)
+        editor.viewports.fitScene(panel, widthPx = 600f, heightPx = 500f, paddingPx = 0f)
+        editor.viewports.zoomIn(EditorMode.PANEL_FOCUS)
+        val zoomBefore = editor.viewports.zoomRatio(EditorMode.PANEL_FOCUS)
+        editor.panels.fillPanel(0xFF3366CC.toInt())
+
+        editor.undo()
+
+        assertTrue(editor.viewports.sceneViewport != null)
+        assertEquals(
+            zoomBefore,
+            editor.viewports.zoomRatio(EditorMode.PANEL_FOCUS),
+            0.001f
+        )
+    }
+
+    @Test
     fun `recent colours remember ink fill and picked colours`() {
         val editor = EditorStateHolder(SampleDocument.create())
         val red = 0xFFE53935.toInt()

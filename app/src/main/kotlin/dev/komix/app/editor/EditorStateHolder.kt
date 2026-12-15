@@ -105,8 +105,8 @@ class EditorStateHolder(initialProject: ComicProject) {
         onEnsureLocation = { target ->
             if (target.panel(activePanelId) == null) {
                 activePanelId = target.panels.first().id
+                viewports.clearScene()
             }
-            viewports.clearScene()
         }
     )
 
