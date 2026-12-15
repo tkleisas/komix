@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.29.1] - 2026-12-15
+
+### Fixed
+
+- Stabilized the two-finger pinch-zoom instrumentation test by pinching around
+  the canvas centre with timed pointer events, avoiding floating detail and
+  palette controls on small CI emulator screens.
+
 ## [1.29.0] - 2026-12-15
 
 ### Added

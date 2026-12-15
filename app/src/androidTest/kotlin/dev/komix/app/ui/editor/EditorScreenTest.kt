@@ -116,10 +116,15 @@ class EditorScreenTest {
         val initialScale = requireNotNull(editor.viewports.pageViewport).scale
 
         compose.onNodeWithTag(EditorTestTags.PAGE_CANVAS).performTouchInput {
-            down(0, Offset(40f, 40f))
-            down(1, Offset(100f, 40f))
-            moveTo(0, Offset(10f, 40f))
-            moveTo(1, Offset(130f, 40f))
+            val y = center.y
+            down(0, Offset(center.x - 30f, y))
+            advanceEventTime(20)
+            down(1, Offset(center.x + 30f, y))
+            advanceEventTime(20)
+            moveTo(0, Offset(center.x - 60f, y))
+            advanceEventTime(20)
+            moveTo(1, Offset(center.x + 60f, y))
+            advanceEventTime(20)
             up(0)
             up(1)
         }
