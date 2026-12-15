@@ -245,14 +245,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.26.1` patch adds eye, iris, nose, ear, and Loomis guideline overlays to
-the 3D head so it reads as construction geometry instead of a solid. The
-`v1.26.0` release introduced the Blender-generated 3D models, orbit controls,
-and fixed live preview. The full 85-test suite passes on the Lenovo tablet and
-the API 29 emulator, alongside the green API 29/API 35 CI matrix. No outstanding
+The `v1.26.2` patch lets existing 3D guides be re-orbited and re-tilted from
+Edit construction and adds a direct Delete guide action to the contextual
+palette so a selected Loomis head can be removed immediately. The full 87-test
+suite passes and the API 29/API 35 CI matrix remains green. No outstanding
 milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.26.1>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.26.2>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

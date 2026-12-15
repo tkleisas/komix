@@ -250,3 +250,12 @@ palette) opens one dialog for ink and layer work. Ink colour swatches and a
 brush-size slider with a live thickness preview sit above contextual selected-ink
 actions (delete, transform, clear). Scene layers below support creation,
 visibility, locking, and reordering; boundary move controls are disabled.
+
+
+## Editing and deleting a construction guide
+
+With the Select tool, tap a guide to select it. The exposed **Edit
+construction** action opens scale, rotation, flip, lock, 3D orbit/tilt (for 3D
+head/hand/foot models), and delete controls. A contextual **Delete guide** icon
+next to Edit construction removes the selected guide immediately; deletion is
+undoable.

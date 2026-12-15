@@ -629,12 +629,16 @@ class EditorStateHolder(initialProject: ComicProject) {
         constructionTransforms.rotate(deltaDegrees)
     }
 
-    fun updateSelectedScaffold(transform: ScaffoldTransform, locked: Boolean) {
+    fun updateSelectedScaffold(transform: ScaffoldTransform, locked: Boolean, spec: ScaffoldSpec? = null) {
         val selection = selectedScaffold
         val block = selectedScaffoldItem()
         if (selection == null || block == null) return
-        if (block.transform == transform && block.locked == locked) return
-        updateScaffold(selection, block.withTransform(transform).copy(locked = locked))
+        val targetSpec = spec ?: block.spec
+        if (block.transform == transform && block.locked == locked && block.spec == targetSpec) return
+        updateScaffold(
+            selection,
+            block.withTransform(transform).copy(locked = locked, spec = targetSpec)
+        )
     }
 
     fun deleteSelectedScaffold() {

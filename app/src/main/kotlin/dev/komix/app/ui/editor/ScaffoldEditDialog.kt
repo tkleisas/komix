@@ -28,12 +28,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
+import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.ScaffoldTransform
 import kotlin.math.roundToInt
 
 private const val MIN_SCAFFOLD_SCALE = 0.25f
 private const val MAX_SCAFFOLD_SCALE = 4f
 private const val SCAFFOLD_ROTATION_LIMIT = 180f
+private const val MODEL_ORBIT_LIMIT = 180f
+private const val MODEL_PITCH_LIMIT = 60f
 
 @Composable
 fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
@@ -43,6 +46,23 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
     var flipX by remember(block.id) { mutableStateOf(block.transform.flipX) }
     var flipY by remember(block.id) { mutableStateOf(block.transform.flipY) }
     var locked by remember(block.id) { mutableStateOf(block.locked) }
+    val initialOrbit = when (val spec = block.spec) {
+        is ScaffoldSpec.LoomisHead3D -> spec.yawDegrees
+        is ScaffoldSpec.Hand3D -> spec.yawDegrees
+        is ScaffoldSpec.Foot3D -> spec.yawDegrees
+        else -> 0f
+    }
+    val initialPitch = when (val spec = block.spec) {
+        is ScaffoldSpec.LoomisHead3D -> spec.pitchDegrees
+        is ScaffoldSpec.Hand3D -> spec.pitchDegrees
+        is ScaffoldSpec.Foot3D -> spec.pitchDegrees
+        else -> 0f
+    }
+    var modelOrbit by remember(block.id) { mutableFloatStateOf(initialOrbit) }
+    var modelPitch by remember(block.id) { mutableFloatStateOf(initialPitch) }
+    val is3DModel = block.spec is ScaffoldSpec.LoomisHead3D ||
+        block.spec is ScaffoldSpec.Hand3D ||
+        block.spec is ScaffoldSpec.Foot3D
     val lockDescription = stringResource(R.string.scaffold_lock)
 
     AlertDialog(
@@ -62,6 +82,26 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .testTag(EditorTestTags.SCAFFOLD_SCALE)
                 )
+                if (is3DModel) {
+                    Text(stringResource(R.string.mannequin_orbit, modelOrbit.roundToInt()))
+                    Slider(
+                        value = modelOrbit,
+                        onValueChange = { modelOrbit = it },
+                        valueRange = -MODEL_ORBIT_LIMIT..MODEL_ORBIT_LIMIT,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(EditorTestTags.SCAFFOLD_ORBIT)
+                    )
+                    Text(stringResource(R.string.mannequin_pitch, modelPitch.roundToInt()))
+                    Slider(
+                        value = modelPitch,
+                        onValueChange = { modelPitch = it },
+                        valueRange = -MODEL_PITCH_LIMIT..MODEL_PITCH_LIMIT,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(EditorTestTags.SCAFFOLD_PITCH)
+                    )
+                }
                 Text(stringResource(R.string.scaffold_rotation, rotation.roundToInt()))
                 Slider(
                     value = rotation,
@@ -107,6 +147,24 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
         confirmButton = {
             TextButton(
                 onClick = {
+                    val updatedSpec = when (val spec = block.spec) {
+                        is ScaffoldSpec.LoomisHead3D -> spec.copy(
+                            yawDegrees = modelOrbit,
+                            pitchDegrees = modelPitch
+                        )
+
+                        is ScaffoldSpec.Hand3D -> spec.copy(
+                            yawDegrees = modelOrbit,
+                            pitchDegrees = modelPitch
+                        )
+
+                        is ScaffoldSpec.Foot3D -> spec.copy(
+                            yawDegrees = modelOrbit,
+                            pitchDegrees = modelPitch
+                        )
+
+                        else -> spec
+                    }
                     editor.updateSelectedScaffold(
                         transform = ScaffoldTransform(
                             xPt = block.transform.xPt,
@@ -116,7 +174,8 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                             flipX = flipX,
                             flipY = flipY
                         ),
-                        locked = locked
+                        locked = locked,
+                        spec = updatedSpec
                     )
                     onDismiss()
                 },

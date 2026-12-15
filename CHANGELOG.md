@@ -6,6 +6,20 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.26.2] - 2026-12-15
+
+### Added
+
+- Existing 3D head, hand, and foot guides can be re-orbited and re-tilted from
+  **Edit construction**.
+- Quick **Delete guide** action appears in the contextual palette row whenever
+  a construction guide is selected.
+
+### Fixed
+
+- Selected Loomis heads and other guides can be removed directly from the
+  palette without opening the edit dialog.
+
 ## [1.26.1] - 2026-12-15
 
 ### Added

@@ -482,6 +482,12 @@ private fun ExpandedPalette(
                     onOpenScaffoldEdit,
                     EditorTestTags.SCAFFOLD_EDIT
                 )
+                PaletteIcon(
+                    Icons.Outlined.Delete,
+                    R.string.scaffold_delete,
+                    editor::deleteSelectedScaffold,
+                    EditorTestTags.SCAFFOLD_DELETE_PALETTE
+                )
             }
             PaletteIcon(
                 Icons.Outlined.ContentCopy,
