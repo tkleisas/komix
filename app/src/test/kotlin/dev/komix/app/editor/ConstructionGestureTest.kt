@@ -67,6 +67,20 @@ class ConstructionGestureTest {
     }
 
     @Test
+    fun `rotating a scaffold updates its selection bounds`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.BodyProportions())
+        val guide = lastGuide(editor)
+        editor.selectScaffoldAtScene(guide.bounds.center)
+
+        editor.rotateSelectedConstruction(90f)
+
+        val rotated = requireNotNull(editor.selectedScaffoldItem()).bounds
+        assertEquals(guide.bounds.height, rotated.width, 0.5f)
+        assertEquals(guide.bounds.width, rotated.height, 0.5f)
+    }
+
+    @Test
     fun `move gesture applies each drag event as a delta`() {
         val editor = EditorStateHolder(SampleDocument.create())
         editor.panels.addGuide(ScaffoldSpec.LoomisHead())

@@ -35,6 +35,7 @@ import dev.komix.core.model.TextRun
 import dev.komix.core.model.ToneFill
 import dev.komix.core.model.ToneSpec
 import dev.komix.core.model.UpdatePanel
+import dev.komix.scaffold.ScaffoldEngine
 import kotlin.math.min
 
 /** Page-layout mutations: panels, cloning, construction guides, fills, and layers. */
@@ -134,21 +135,10 @@ class PanelCompositionController(
         val layer = requireNotNull(panel.scene.layerOfKind(LayerKind.GUIDES)) {
             "Panel ${panel.id} has no construction layer"
         }
-        val height = when (spec) {
-            is ScaffoldSpec.BodyProportions -> spec.headUnits * HEAD_UNIT_PT * GUIDE_SCALE
-            is ScaffoldSpec.Mannequin3D -> spec.heightHeadUnits * HEAD_UNIT_PT * GUIDE_SCALE
-            else -> CANONICAL_HEIGHT_PT * GUIDE_SCALE
-        }
-        val width = CANONICAL_WIDTH_PT * GUIDE_SCALE
-        val guide = ScaffoldBlock(
+        val provisional = ScaffoldBlock(
             id = nextUniqueId("guide", layer) { nextGuideId++ },
             z = (layer.items.maxOfOrNull { it.z } ?: -1) + 1,
-            bounds = RectPt(
-                x = panel.frame.width / 2f - width / 2f,
-                y = panel.frame.height / 2f - height / 2f,
-                width = width,
-                height = height
-            ),
+            bounds = RectPt(panel.frame.centerX, panel.frame.centerY, 1f, 1f),
             spec = spec,
             locked = false,
             transform = ScaffoldTransform(
@@ -158,6 +148,7 @@ class PanelCompositionController(
             ),
             style = ScaffoldStyle()
         )
+        val guide = provisional.copy(bounds = ScaffoldEngine.build(provisional).bounds)
         commit(AddSceneItem(page().id, panel.id, layer.id, guide))
         showGuides()
     }
@@ -463,9 +454,6 @@ class PanelCompositionController(
         const val PANEL_STAGGER_COUNT = 5
         const val PANEL_ID_START = 1000
         const val GUIDE_SCALE = 1.5f
-        const val HEAD_UNIT_PT = 20f
-        const val CANONICAL_WIDTH_PT = 100f
-        const val CANONICAL_HEIGHT_PT = 120f
         const val BUBBLE_WIDTH_FRACTION = 0.62f
         const val BUBBLE_HEIGHT_FRACTION = 0.28f
         const val BUBBLE_MAX_WIDTH_PT = 220f

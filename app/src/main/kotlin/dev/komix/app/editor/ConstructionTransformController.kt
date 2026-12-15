@@ -4,6 +4,7 @@ import dev.komix.core.model.RectPt
 import dev.komix.core.model.ReferenceImageBlock
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldTransform
+import dev.komix.scaffold.ScaffoldEngine
 
 /** Shared move, resize, and rotate mutations for references and scaffolds. */
 class ConstructionTransformController(
@@ -60,12 +61,7 @@ private fun RectPt.scaledAroundCenter(factor: Float): RectPt {
 }
 
 internal fun ScaffoldBlock.withTransform(newTransform: ScaffoldTransform): ScaffoldBlock {
-    val scaled = bounds.scaledAroundCenter(newTransform.scale / transform.scale)
-    val newBounds = RectPt(
-        x = newTransform.xPt - scaled.width / 2f,
-        y = newTransform.yPt - scaled.height / 2f,
-        width = scaled.width,
-        height = scaled.height
-    )
-    return copy(bounds = newBounds, transform = newTransform)
+    val updated = copy(transform = newTransform)
+    val display = ScaffoldEngine.build(updated)
+    return updated.copy(bounds = display.bounds)
 }

@@ -6,6 +6,16 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.25.1] - 2026-12-15
+
+### Fixed
+
+- Scaffold selection bounds now follow the transformed geometry after rotation,
+  so hit-testing, resize handles, and pan gestures stay aligned with the
+  visible construction guide.
+- Newly placed guides use their real rendered bounds instead of a fixed
+  canonical box.
+
 ## [1.25.0] - 2026-12-15
 
 ### Added

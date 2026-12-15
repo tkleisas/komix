@@ -429,7 +429,8 @@ green API 29/API 35 CI instrumentation matrix.
 Annotation-free tests exercise move, resize, and rotate for every scaffold kind:
 Loomis head, face grid, body proportions, hand, foot, mannequin, and planar head.
 Gesture tests verify that multi-event drags apply incremental deltas rather than
-compounding the cumulative pointer total. UI tests open the figure dialog,
+compounding the cumulative pointer total, and that rotated scaffold selection
+bounds swap to match the transformed geometry. UI tests open the figure dialog,
 confirm the preview stays visible while the settings scroll, and add a Loomis
 head with the selected view.
 

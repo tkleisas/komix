@@ -245,14 +245,14 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.25.0` release adds a fixed, always-visible live scaffold preview above
-the scrollable figure controls, Loomis-head creation, and unlocked sample
-Loomis guides so every scaffold can be panned, scaled, and rotated immediately.
-The full 85-test suite passes on the Lenovo tablet and the API 29 emulator,
-alongside the green API 29/API 35 CI matrix. No outstanding milestone backlog
-remains.
+The `v1.25.1` patch keeps scaffold selection bounds aligned with rotated
+geometry, fixing hit-testing and handle placement after rotation. The
+`v1.25.0` release added the fixed live scaffold preview, Loomis-head creation,
+and unlocked sample Loomis guides. The full 85-test suite passes on the Lenovo
+tablet and the API 29 emulator, alongside the green API 29/API 35 CI matrix.
+No outstanding milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.25.0>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.25.1>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`
