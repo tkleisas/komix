@@ -621,8 +621,8 @@ class EditorScreenTest {
             }
         }
         compose.onNodeWithTag(EditorTestTags.SCAFFOLD_EDIT).performScrollTo().performClick()
-        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_FLIP_X).performClick()
-        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_LOCK).performClick()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_FLIP_X).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_LOCK).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.SCAFFOLD_APPLY).performClick()
         compose.runOnIdle {
             val updated = requireNotNull(editor.selectedScaffoldItem())
