@@ -6,7 +6,6 @@ import androidx.compose.runtime.setValue
 import dev.komix.app.ink.InkAdapter
 import dev.komix.core.model.AddPageLayer
 import dev.komix.core.model.AddPageSceneItem
-import dev.komix.core.model.AddSceneItem
 import dev.komix.core.model.BookId
 import dev.komix.core.model.BrushSpec
 import dev.komix.core.model.BubbleBlock
@@ -19,7 +18,6 @@ import dev.komix.core.model.ComicPage
 import dev.komix.core.model.ComicProject
 import dev.komix.core.model.CompositeEdit
 import dev.komix.core.model.EditPage
-import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
 import dev.komix.core.model.LayerId
 import dev.komix.core.model.LayerKind
@@ -32,6 +30,7 @@ import dev.komix.core.model.Panel
 import dev.komix.core.model.PanelId
 import dev.komix.core.model.PaperTexture
 import dev.komix.core.model.Point
+import dev.komix.core.model.ProjectEdit
 import dev.komix.core.model.ProjectHistory
 import dev.komix.core.model.RectPt
 import dev.komix.core.model.ReferenceImageBlock
@@ -49,11 +48,9 @@ import dev.komix.core.model.UpdatePageBackground
 import dev.komix.core.model.UpdatePageSceneItem
 import dev.komix.core.model.UpdatePanel
 import dev.komix.core.model.UpdateProjectSettings
-import dev.komix.render.BucketMasker
 import dev.komix.scaffold.MannequinIK
 import dev.komix.scaffold.MannequinScaffold
 import dev.komix.scaffold.ScaffoldEngine
-import java.time.Instant
 import kotlin.math.min
 
 enum class EditorTool {
@@ -181,6 +178,10 @@ class EditorStateHolder(initialProject: ComicProject) {
     var inkColorArgb: Int by mutableStateOf(BrushSpec.DEFAULT_INK_COLOR)
         private set
 
+    val recentColors: List<Int> get() = recentColorsStore.colors
+
+    private val recentColorsStore = RecentColorStore()
+
     var inkSizePt: Float by mutableStateOf(BrushSpec.DEFAULT_PEN_SIZE_PT)
         private set
 
@@ -239,6 +240,18 @@ class EditorStateHolder(initialProject: ComicProject) {
         setActivePanel = { activePanelId = it },
         setMode = { mode = it },
         showGuides = { showGuides = true }
+    )
+
+    private val inkAuthoring = InkAuthoringController(
+        page = { page },
+        nextItemId = { nextInkItemId() },
+        commit = { edit -> commit(edit) }
+    )
+
+    val fillSelection = FillSelectionController(
+        page = { page },
+        commit = { edit -> commit(edit) },
+        onColorUsed = recentColorsStore::record
     )
 
     val bookManager = BookController(
@@ -412,18 +425,14 @@ class EditorStateHolder(initialProject: ComicProject) {
 
     fun setInkColor(colorArgb: Int) {
         inkColorArgb = colorArgb
+        recentColorsStore.record(colorArgb)
     }
 
     fun setFillColor(colorArgb: Int, expandPt: Float = 0f, featherPt: Float = 0f) {
         fillColorArgb = colorArgb
         fillExpandPt = expandPt
         fillFeatherPt = featherPt
-    }
-
-    fun fillBucket(scenePoint: Point) {
-        val panel = activePanel ?: return
-        val mask = BucketMasker.createMask(panel, scenePoint) ?: return
-        panels.fillShape(mask, fillColorArgb, fillExpandPt, fillFeatherPt)
+        recentColorsStore.record(colorArgb)
     }
 
     fun pickColor(scenePoint: Point): Int? {
@@ -437,7 +446,7 @@ class EditorStateHolder(initialProject: ComicProject) {
             is ToneFill -> item.tone.foregroundArgb
             else -> null
         }
-        if (argb != null) fillColorArgb = argb
+        if (argb != null) setFillColor(argb, fillExpandPt, fillFeatherPt)
         return argb
     }
 
@@ -463,30 +472,7 @@ class EditorStateHolder(initialProject: ComicProject) {
     }
 
     fun addInk(panelId: PanelId, strokes: List<NewInkStroke>) {
-        if (strokes.isEmpty()) return
-        val panel = requireNotNull(page.panel(panelId)) { "Unknown panel $panelId" }
-        val layer = requireNotNull(panel.scene.layerOfKind(LayerKind.INK)) {
-            "Panel $panelId has no ink layer"
-        }
-        val firstZ = (layer.items.maxOfOrNull { it.z } ?: -1) + 1
-        val edits = strokes.mapIndexed { index, newStroke ->
-            val ink = InkStroke(
-                id = nextInkItemId(),
-                z = firstZ + index,
-                bounds = InkAdapter.boundsOf(newStroke),
-                input = newStroke.input,
-                brush = newStroke.brush,
-                createdAt = Instant.now()
-            )
-            AddSceneItem(
-                pageId = page.id,
-                panelId = panelId,
-                layerId = layer.id,
-                item = ink
-            )
-        }
-        val edit: PageEdit = if (edits.size == 1) edits.single() else CompositeEdit(page.id, edits)
-        commit(edit)
+        inkAuthoring.add(panelId, strokes)
     }
 
     fun addPageBubble(kind: BubbleKind, text: String, runs: List<TextRun> = emptyList()) {
@@ -710,27 +696,35 @@ class EditorStateHolder(initialProject: ComicProject) {
     }
 
     fun undo() {
-        if (history.undo() != null) {
-            project = history.current
-            ensureActiveLocation()
-            clearSelection()
-            selectedBubble = null
-            selectedScaffold = null
-            selectedReference = null
-            saveState = SaveState.UNSAVED
-            syncHistoryState()
-        }
+        if (history.undo() == null) return
+        completeHistoryStep(history.lastUndoneEdit)
     }
 
     fun redo() {
-        if (history.redo() != null) {
-            project = history.current
-            ensureActiveLocation()
-            selectedBubble = null
-            selectedScaffold = null
-            selectedReference = null
-            saveState = SaveState.UNSAVED
-            syncHistoryState()
+        if (history.redo() == null) return
+        completeHistoryStep(history.lastRedoneEdit)
+    }
+
+    private fun completeHistoryStep(edit: ProjectEdit?) {
+        project = history.current
+        revealHistoryTarget(edit)
+        ensureActiveLocation()
+        clearSelection()
+        selectedBubble = null
+        selectedScaffold = null
+        selectedReference = null
+        saveState = SaveState.UNSAVED
+        syncHistoryState()
+    }
+
+    private fun revealHistoryTarget(edit: ProjectEdit?) {
+        val target = edit.historyTarget() ?: return
+        target.pageId?.let(project::page)?.let { targetPage ->
+            if (activePageId != targetPage.id) navigation.selectPage(project, targetPage.id)
+            target.panelId?.takeIf { targetPage.panel(it) != null && activePanelId != it }?.let { panelId ->
+                activePanelId = panelId
+                viewports.clearScene()
+            }
         }
     }
 

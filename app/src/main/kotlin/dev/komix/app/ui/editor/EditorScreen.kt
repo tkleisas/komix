@@ -66,7 +66,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import dev.komix.app.R
 import dev.komix.app.data.ReferenceImageImporter
 import dev.komix.app.editor.EditorStateHolder
-import dev.komix.app.editor.EditorTool
 import dev.komix.app.editor.SaveState
 import dev.komix.app.export.PageExporter
 import dev.komix.app.export.PdfExportOptions
@@ -426,6 +425,12 @@ fun EditorScreen(
                 .fillMaxSize()
         ) {
             PageEditor(editor = editor, modifier = Modifier.fillMaxSize())
+            DetailControls(
+                editor = editor,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(12.dp)
+            )
             if (!focusMode) {
                 FloatingToolPalette(
                     editor = editor,
@@ -487,25 +492,11 @@ fun EditorScreen(
         )
     }
 
-    if (showFill) {
-        FillDialog(
-            onFillColor = { color, expand, feather ->
-                editor.panels.fillPanel(color, expand, feather)
-            },
-            onApplyTone = { tone, expand, feather ->
-                editor.panels.tonePanel(tone, expand, feather)
-            },
-            onBucket = { color, expand, feather ->
-                editor.setFillColor(color, expand, feather)
-                editor.selectTool(EditorTool.BUCKET)
-            },
-            onLassoFill = { color, expand, feather ->
-                editor.setFillColor(color, expand, feather)
-                editor.selectTool(EditorTool.LASSO_FILL)
-            },
-            onDismiss = { showFill = false }
-        )
-    }
+    FillDialogHost(
+        editor = editor,
+        showFill = showFill,
+        onDismissFill = { showFill = false }
+    )
 
     if (showBubbleText) {
         val bubble = editor.selectedBubbleItem()

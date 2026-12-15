@@ -140,6 +140,7 @@ private fun InkControls(editor: EditorStateHolder) {
         selected = editor.inkColorArgb,
         descriptionRes = R.string.ink_swatch,
         tagPrefix = EditorTestTags.INK_SWATCH,
+        recentColors = editor.recentColors,
         onSelected = editor::setInkColor
     )
     Text(stringResource(R.string.ink_brush_size, editor.inkSizePt))

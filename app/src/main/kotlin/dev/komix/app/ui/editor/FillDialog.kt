@@ -40,19 +40,24 @@ private const val MAX_EDGE_PT = 24f
 
 @Composable
 fun FillDialog(
+    initialColor: Int,
+    initialExpandPt: Float,
+    initialFeatherPt: Float,
+    recentColors: List<Int>,
+    onColorSelected: (Int) -> Unit,
     onFillColor: (Int, Float, Float) -> Unit,
     onApplyTone: (ToneSpec, Float, Float) -> Unit,
     onBucket: (Int, Float, Float) -> Unit,
     onLassoFill: (Int, Float, Float) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var selectedColor by remember { mutableStateOf(EDITOR_COLOR_SWATCHES.first()) }
+    val selectedColor = initialColor
     var kind by remember { mutableStateOf(ToneKind.DOTS) }
     var coverage by remember { mutableFloatStateOf(DEFAULT_COVERAGE) }
     var frequency by remember { mutableFloatStateOf(DEFAULT_FREQUENCY_LPI) }
     var angle by remember { mutableFloatStateOf(DEFAULT_ANGLE_DEGREES) }
-    var expandPt by remember { mutableFloatStateOf(0f) }
-    var featherPt by remember { mutableFloatStateOf(0f) }
+    var expandPt by remember { mutableFloatStateOf(initialExpandPt) }
+    var featherPt by remember { mutableFloatStateOf(initialFeatherPt) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -69,7 +74,8 @@ fun FillDialog(
                     selected = selectedColor,
                     descriptionRes = R.string.fill_swatch,
                     tagPrefix = EditorTestTags.FILL_SWATCH,
-                    onSelected = { selectedColor = it }
+                    recentColors = recentColors,
+                    onSelected = onColorSelected
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(
@@ -138,6 +144,10 @@ fun FillDialog(
                     onValueChange = { angle = it },
                     valueRange = 0f..MAX_ANGLE_DEGREES,
                     modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    text = stringResource(R.string.fill_bucket_hint),
+                    style = MaterialTheme.typography.bodySmall
                 )
                 Text(
                     text = stringResource(R.string.fill_hint),

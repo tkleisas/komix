@@ -3,6 +3,31 @@ package dev.komix.core.model
 private const val MIN_POLYGON_POINTS = 3
 private const val MAX_EDGE_PT = 24f
 
+/** Tests whether a scene point lies inside [this] fill geometry. */
+fun FillShape.contains(point: Point, bounds: RectPt): Boolean = when (this) {
+    FillShape.Bounds -> bounds.contains(point)
+    is FillShape.Polygon -> polygonContains(point)
+    is FillShape.Mask -> bounds.contains(point)
+}
+
+@Suppress("NestedBlockDepth")
+private fun FillShape.Polygon.polygonContains(point: Point): Boolean {
+    var inside = false
+    var previous = points.lastIndex
+    for (index in points.indices) {
+        val currentPoint = points[index]
+        val previousPoint = points[previous]
+        val crosses = (currentPoint.y > point.y) != (previousPoint.y > point.y)
+        if (crosses) {
+            val xAtY = (previousPoint.x - currentPoint.x) *
+                (point.y - currentPoint.y) / (previousPoint.y - currentPoint.y) + currentPoint.x
+            if (point.x < xAtY) inside = !inside
+        }
+        previous = index
+    }
+    return inside
+}
+
 /** Where a fill paints inside its bounding rectangle. */
 sealed interface FillShape {
     /** The whole item bounds rectangle. */

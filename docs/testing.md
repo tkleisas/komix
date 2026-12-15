@@ -420,8 +420,20 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-90 connected tests on the Lenovo tablet, a local API 29 emulator pass, and a
+95 connected tests on the Lenovo tablet, a local API 29 emulator pass, and a
 green API 29/API 35 CI instrumentation matrix.
+
+## Undo, palette, fill recolour, and detail-control tests
+
+Core tests cover polygon/bounds hit testing and the 200-step project history
+with last-undone/last-redone edits. Editor tests verify that multiple finished
+strokes become separate undo steps, undo reveals the affected page and panel,
+tapping an existing fill captures its colour, recolouring is undoable, and
+recent colours track ink, fill, and picked colours. Connected UI tests add
+strokes and undo/redo one at a time from the toolbar, switch colour presets and
+apply a custom hex colour, recolour an existing fill from the tap dialog, open
+the fill dialog from the compact fill colour dot, and adjust brush size and
+zoom from the detail controls.
 
 
 ## Construction transform tests

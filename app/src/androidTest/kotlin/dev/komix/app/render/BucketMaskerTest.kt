@@ -2,6 +2,7 @@ package dev.komix.app.render
 
 import dev.komix.app.data.SampleDocument
 import dev.komix.app.editor.EditorStateHolder
+import dev.komix.app.editor.fillBucket
 import dev.komix.core.model.ColorFill
 import dev.komix.core.model.FillShape
 import dev.komix.core.model.LayerKind

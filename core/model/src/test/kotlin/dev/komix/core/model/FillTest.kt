@@ -15,6 +15,20 @@ class FillTest {
     }
 
     @Test
+    fun `fill shapes hit test points inside their geometry`() {
+        val bounds = RectPt(10f, 5f, 30f, 55f)
+        val polygon = FillShape.Polygon(
+            listOf(Point(10f, 20f), Point(40f, 5f), Point(25f, 60f))
+        )
+
+        assertEquals(true, FillShape.Bounds.contains(Point(20f, 20f), bounds))
+        assertEquals(false, FillShape.Bounds.contains(Point(5f, 20f), bounds))
+        assertEquals(true, polygon.contains(Point(24f, 24f), bounds))
+        assertEquals(false, polygon.contains(Point(12f, 55f), bounds))
+        assertEquals(true, FillShape.Mask("mask").contains(Point(20f, 20f), bounds))
+    }
+
+    @Test
     fun `polygon requires three points`() {
         assertFailsWith<IllegalArgumentException> {
             FillShape.Polygon(listOf(Point(1f, 1f), Point(2f, 2f)))

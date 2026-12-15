@@ -249,11 +249,31 @@ The resulting PDF page expands by both margin and bleed.
 
 ## Ink & layers dialog
 
-The palette **Ink & layers** action (and the colour dot in the collapsed
-palette) opens one dialog for ink and layer work. Ink colour swatches and a
-brush-size slider with a live thickness preview sit above contextual selected-ink
-actions (delete, transform, clear). Scene layers below support creation,
-visibility, locking, and reordering; boundary move controls are disabled.
+The palette **Ink & layers** action (and the ink colour dot in the collapsed
+palette) opens one dialog for ink and layer work. Colour selection uses wrapping
+swatch groups — Basics, Skin tones, Ink & greys, Vivid, Earth & muted, Pastels,
+and session Recent colours — plus a custom RGB/hex picker. A brush-size slider
+with a live thickness preview sits above contextual selected-ink actions
+(delete, transform, clear). Scene layers below support creation, visibility,
+locking, and reordering; boundary move controls are disabled.
+
+The collapsed palette also shows a fill colour dot. Tapping it opens the Fill
+dialog with the current fill colour remembered. The Bucket tool fills empty
+areas and, when tapped on an existing fill, opens a colour editor to recolour
+that fill; recolouring is undoable. Lasso fill creates polygon fills from the
+same palette.
+
+## Undo, redo, and detail controls
+
+Undo/redo keeps up to 200 actions. Each finished pen stroke is an individual
+history entry, as are erase/lasso gestures, fills, recolours, guide transforms,
+and layer edits. Undo and redo navigate to the page and panel that contains the
+changed item so the result is immediately visible.
+
+A compact detail bar at the bottom-right of the canvas provides brush-size
+`−`/`+` buttons and zoom out, reset (percentage), and zoom in buttons. Pinch
+zoom and pan remain available, and the bar stays accessible in focus mode for
+detailed line work.
 
 
 ## Editing and deleting a construction guide

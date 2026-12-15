@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.ink.authoring.compose.InProgressStrokes
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.editor.EditorTool
+import dev.komix.app.editor.fillBucket
 import dev.komix.app.ink.InkAdapter
 import dev.komix.core.model.BubbleResizeCorner
 import dev.komix.core.model.PageViewport

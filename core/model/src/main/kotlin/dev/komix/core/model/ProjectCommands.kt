@@ -114,6 +114,10 @@ class ProjectHistory(initialProject: ComicProject, private val maxDepth: Int = D
     val canRedo: Boolean get() = redoStack.isNotEmpty()
     val undoDepth: Int get() = undoStack.size
     val redoDepth: Int get() = redoStack.size
+    var lastUndoneEdit: ProjectEdit? = null
+        private set
+    var lastRedoneEdit: ProjectEdit? = null
+        private set
 
     fun execute(edit: ProjectEdit): ComicProject {
         val next = edit.apply(current)
@@ -122,6 +126,8 @@ class ProjectHistory(initialProject: ComicProject, private val maxDepth: Int = D
             undoStack.removeFirst()
         }
         redoStack.clear()
+        lastUndoneEdit = null
+        lastRedoneEdit = null
         current = next
         return next
     }
@@ -130,6 +136,8 @@ class ProjectHistory(initialProject: ComicProject, private val maxDepth: Int = D
         val edit = undoStack.removeLastOrNull() ?: return null
         val previous = edit.inverse().apply(current)
         redoStack.addLast(edit)
+        lastUndoneEdit = edit
+        lastRedoneEdit = null
         current = previous
         return previous
     }
@@ -138,11 +146,13 @@ class ProjectHistory(initialProject: ComicProject, private val maxDepth: Int = D
         val edit = redoStack.removeLastOrNull() ?: return null
         val next = edit.apply(current)
         undoStack.addLast(edit)
+        lastRedoneEdit = edit
+        lastUndoneEdit = null
         current = next
         return next
     }
 
     companion object {
-        const val DEFAULT_MAX_DEPTH: Int = 50
+        const val DEFAULT_MAX_DEPTH: Int = 200
     }
 }

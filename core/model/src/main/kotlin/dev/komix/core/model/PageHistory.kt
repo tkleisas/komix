@@ -48,6 +48,6 @@ class PageHistory(initialPage: ComicPage, private val maxDepth: Int = DEFAULT_MA
     }
 
     companion object {
-        const val DEFAULT_MAX_DEPTH: Int = 50
+        const val DEFAULT_MAX_DEPTH: Int = 200
     }
 }

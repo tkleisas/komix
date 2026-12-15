@@ -80,6 +80,21 @@ object EditorTestTags {
     const val FILL_APPLY = "fill-apply"
     const val TONE_APPLY = "tone-apply"
     const val FILL_SWATCH = "fill-swatch"
+    const val FILL_EDIT_SWATCH = "fill-edit-swatch"
+    const val FILL_EDIT_APPLY = "fill-edit-apply"
+    const val FILL_COLOR_MINI = "fill-color-mini"
+    const val COLOR_RED = "color-red"
+    const val COLOR_GREEN = "color-green"
+    const val COLOR_BLUE = "color-blue"
+    const val COLOR_HEX = "color-hex"
+    const val COLOR_APPLY = "color-apply"
+    const val BRUSH_SIZE_DECREASE = "brush-size-decrease"
+    const val BRUSH_SIZE_INCREASE = "brush-size-increase"
+    const val BRUSH_SIZE_VALUE = "brush-size-value"
+    const val ZOOM_OUT = "zoom-out"
+    const val ZOOM_IN = "zoom-in"
+    const val ZOOM_RESET = "zoom-reset"
+    const val ZOOM_VALUE = "zoom-value"
     const val BUBBLE_TOOL = "bubble-tool"
     const val BUBBLE_ADD = "bubble-add"
     const val BUBBLE_TEXT = "bubble-text"
@@ -193,4 +208,8 @@ object EditorTestTags {
     fun handView(name: String): String = "hand-view-$name"
 
     fun footView(name: String): String = "foot-view-$name"
+
+    fun paletteGroup(tagPrefix: String, name: String): String = "$tagPrefix-group-$name"
+
+    fun paletteCustom(tagPrefix: String): String = "$tagPrefix-custom"
 }

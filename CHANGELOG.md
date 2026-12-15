@@ -6,6 +6,27 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-15
+
+### Added
+
+- Expanded colour palettes with preset groups (**Basics**, **Skin tones**,
+  **Ink & greys**, **Vivid**, **Earth & muted**, **Pastels**, and session
+  **Recent** colours), wrapping swatch grids, and a custom RGB/hex colour picker.
+- Fill colour is remembered between dialogs, shown on a compact palette dot,
+  and can be changed later by tapping an existing fill with the bucket tool;
+  fill recolouring is undoable.
+- Quick detail controls for brush size (`−` / `+`) and zoom in/out/reset with a
+  percentage indicator, usable in normal and focus modes.
+
+### Fixed
+
+- Each finished pen stroke is now recorded as a separate undo step even when
+  multiple strokes arrive in one Ink callback.
+- Undo/redo now navigates to the page and panel affected by the edit, so edits
+  on another panel or page are visibly undone.
+- Raised undo history depth from 50 to 200 actions.
+
 ## [1.28.0] - 2026-12-15
 
 ### Added

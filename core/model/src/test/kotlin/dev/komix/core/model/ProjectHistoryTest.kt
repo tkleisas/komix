@@ -32,9 +32,12 @@ class ProjectHistoryTest {
         history.undo()
         assertTrue(inkItems(history.current.pages.single()).isEmpty())
         assertTrue(history.canRedo)
+        assertEquals(edit, history.lastUndoneEdit)
 
         history.redo()
         assertEquals(1, inkItems(history.current.pages.single()).size)
+        assertEquals(edit, history.lastRedoneEdit)
+        assertEquals(200, ProjectHistory.DEFAULT_MAX_DEPTH)
     }
 
     @Test

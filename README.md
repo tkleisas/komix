@@ -8,7 +8,7 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.28.0 is the current release. Every milestone in
+**Status:** 1.29.0 is the current release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
@@ -20,11 +20,14 @@ images can be imported onto non-exporting guide layers, dimmed for tracing, and
 moved, resized, or rotated with the same gestures used for Loomis heads and
 mannequins. The editor provides independent panel scenes,
 pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection with
-move, rotation, deletion, and cross-panel moves, project-level undo/redo, and a
-compact icon-only palette that wraps all tools without horizontal scrolling when
-screen space allows, a unified Ink & layers dialog for ink colour, brush size,
-selection actions, per-layer opacity, and layer management, and a full-screen
-focus mode.
+move, rotation, deletion, and cross-panel moves, and a 200-step project-level
+undo/redo timeline where each finished pen stroke is its own undo step and
+undo/redo navigates to the affected page and panel. The compact icon-only
+palette wraps all tools without horizontal scrolling when screen space allows,
+shows ink and fill colour dots, and opens a unified Ink & layers dialog for
+colour, brush size, selection actions, per-layer opacity, and layer management.
+A quick brush-size and zoom control bar keeps detailed work accessible, and a
+full-screen focus mode remains available.
 
 Composition and construction include panel creation, cloning, moving, resizing,
 2×2/3×2/splash layout presets, panel border styles, reading-order controls,
@@ -41,9 +44,12 @@ opacity, and quick palette dimming; scaffold locks and a bounded display-list
 cache are included.
 
 Colour and lettering include flat colour, bucket/lasso fills, procedural tone
-fills, editable panel/page bubbles with rich text runs and a bundled Comic Neue
-font, in-canvas bubble resizing, and tail editing. Camera-tour editing supports
-safe areas, 1080p/1440p, and 30/60 fps silent video export.
+fills, grouped colour palettes (basics, skin tones, ink/greys, vivid, earth,
+pastels, recent), a custom RGB/hex colour picker, and tap-to-recolour existing
+fills with the bucket tool. Editable panel/page bubbles use rich text runs and
+a bundled Comic Neue font, with in-canvas bubble resizing and tail editing.
+Camera-tour editing supports safe areas, 1080p/1440p, and 30/60 fps silent
+video export.
 
 Persistence and output use a SQLDelight document store as the working source of
 truth, with legacy JSON migration, a recoverable JSON mirror, atomic local
@@ -53,7 +59,7 @@ outlined text with configurable page margins, bleed, crop marks, and optional
 construction overlays; page-scene caching keeps editing responsive.
 
 The UI is localized in Greek with accessibility labels and large-font coverage.
-Quality gates include 90 connected tests on the Lenovo tablet, an API 29
+Quality gates include 95 connected tests on the Lenovo tablet, an API 29
 emulator pass, green API 29/API 35 CI instrumentation, a 40% Kover line-coverage
 floor, five Konsist architecture rules, Kotlin file-size budgets, Detekt class
 and method budgets, export-parity/PDF golden checks, a 1,000-stroke render

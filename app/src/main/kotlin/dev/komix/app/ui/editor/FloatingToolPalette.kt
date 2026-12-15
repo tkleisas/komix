@@ -143,6 +143,7 @@ fun FloatingToolPalette(
                     editor = editor,
                     onExpand = { onCollapsedChange(false) },
                     onOpenInkLayers = onOpenLayers,
+                    onOpenFill = onOpenFill,
                     dragModifier = Modifier.paletteDrag(
                         onDragEnd = {
                             val baseX = paletteX * availableX
@@ -227,10 +228,12 @@ private fun CompactPalette(
     editor: EditorStateHolder,
     onExpand: () -> Unit,
     onOpenInkLayers: () -> Unit,
+    onOpenFill: () -> Unit,
     dragModifier: Modifier
 ) {
     val expandDescription = stringResource(R.string.palette_expand)
     val inkLayersDescription = stringResource(R.string.ink_layers)
+    val fillColorDescription = stringResource(R.string.fill_colour_tool)
     Row(
         modifier = Modifier.heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -248,6 +251,14 @@ private fun CompactPalette(
                 .testTag(EditorTestTags.INK_LAYERS_MINI)
         ) {
             InkColorDot(editor.inkColorArgb)
+        }
+        IconButton(
+            onClick = onOpenFill,
+            modifier = Modifier
+                .semantics { contentDescription = fillColorDescription }
+                .testTag(EditorTestTags.FILL_COLOR_MINI)
+        ) {
+            InkColorDot(editor.fillColorArgb)
         }
         TextButton(
             onClick = onExpand,
