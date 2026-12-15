@@ -45,6 +45,8 @@ object EditorTestTags {
     const val LOOMIS_MODE = "loomis-mode"
     const val LOOMIS_ADD = "loomis-add"
     const val SCAFFOLD_PREVIEW = "scaffold-preview"
+    const val MODEL_ORBIT = "model-orbit"
+    const val MODEL_PITCH = "model-pitch"
     const val PLANAR_MODE = "planar-mode"
     const val PLANAR_ADD = "planar-add"
     const val BODY_MODE = "body-mode"
@@ -178,8 +180,6 @@ object EditorTestTags {
     fun panelOrderDown(panelId: String): String = "panel-order-down-$panelId"
 
     fun handView(name: String): String = "hand-view-$name"
-
-    fun loomisView(name: String): String = "loomis-view-$name"
 
     fun footView(name: String): String = "foot-view-$name"
 }

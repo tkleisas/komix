@@ -6,6 +6,9 @@ enum class ScaffoldKind {
     BODY_PROPORTIONS,
     HAND,
     FOOT,
+    LOOMIS_HEAD_3D,
+    HAND_3D,
+    FOOT_3D,
     MANNEQUIN_3D,
     PLANAR_HEAD
 }
@@ -106,6 +109,39 @@ sealed interface ScaffoldSpec {
 
     data class Foot(val view: FootView = FootView.FRONT, val showToes: Boolean = true) : ScaffoldSpec {
         override val kind: ScaffoldKind = ScaffoldKind.FOOT
+    }
+
+    data class LoomisHead3D(val yawDegrees: Float = 0f, val pitchDegrees: Float = 0f, val showFacets: Boolean = true) :
+        ScaffoldSpec {
+        init {
+            require(yawDegrees.isFinite() && pitchDegrees.isFinite()) {
+                "3D head angles must be finite"
+            }
+        }
+
+        override val kind: ScaffoldKind = ScaffoldKind.LOOMIS_HEAD_3D
+    }
+
+    data class Hand3D(val yawDegrees: Float = 0f, val pitchDegrees: Float = 0f, val showFacets: Boolean = true) :
+        ScaffoldSpec {
+        init {
+            require(yawDegrees.isFinite() && pitchDegrees.isFinite()) {
+                "3D hand angles must be finite"
+            }
+        }
+
+        override val kind: ScaffoldKind = ScaffoldKind.HAND_3D
+    }
+
+    data class Foot3D(val yawDegrees: Float = 0f, val pitchDegrees: Float = 0f, val showFacets: Boolean = true) :
+        ScaffoldSpec {
+        init {
+            require(yawDegrees.isFinite() && pitchDegrees.isFinite()) {
+                "3D foot angles must be finite"
+            }
+        }
+
+        override val kind: ScaffoldKind = ScaffoldKind.FOOT_3D
     }
 
     data class Mannequin3D(

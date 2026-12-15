@@ -562,7 +562,7 @@ class EditorScreenTest {
         compose.onNodeWithTag(EditorTestTags.HAND_MODE).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.HAND_ADD).performClick()
         compose.runOnIdle {
-            assertTrue(guideSpecs(editor).any { it is ScaffoldSpec.Hand })
+            assertTrue(guideSpecs(editor).any { it is ScaffoldSpec.Hand3D })
         }
     }
 
@@ -584,7 +584,7 @@ class EditorScreenTest {
         compose.onNodeWithTag(EditorTestTags.FOOT_MODE).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.FOOT_ADD).performClick()
         compose.runOnIdle {
-            assertTrue(guideSpecs(editor).any { it is ScaffoldSpec.Foot })
+            assertTrue(guideSpecs(editor).any { it is ScaffoldSpec.Foot3D })
         }
     }
 

@@ -2,6 +2,8 @@ package dev.komix.scaffold
 
 import dev.komix.core.model.Point
 
+private const val MIN_FACE_POINTS = 3
+
 enum class GuideRole {
     SILHOUETTE,
     CONSTRUCTION,
@@ -61,6 +63,15 @@ sealed interface GuidePrimitive {
         GuidePrimitive {
         init {
             require(size.isFinite() && size > 0f) { "Crosshair size must be positive" }
+        }
+    }
+
+    /** A shaded, projected polygon facet from a 3D construction model. */
+    data class Face(val points: List<Point>, val shade: Float, override val role: GuideRole = GuideRole.CONSTRUCTION) :
+        GuidePrimitive {
+        init {
+            require(points.size >= MIN_FACE_POINTS) { "Face requires at least three points" }
+            require(shade.isFinite() && shade in 0f..1f) { "Face shade must be between 0 and 1" }
         }
     }
 }

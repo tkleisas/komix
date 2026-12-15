@@ -434,6 +434,13 @@ bounds swap to match the transformed geometry. UI tests open the figure dialog,
 confirm the preview stays visible while the settings scroll, and add a Loomis
 head with the selected view.
 
+## 3D scaffold models
+
+Scaffold tests verify that head, hand, and foot meshes produce faceted geometry,
+respond to orbit changes, and round-trip through the project codec. Construction
+gesture tests include all 3D variants, and UI tests keep the preview visible
+while settings scroll.
+
 ## Scaffold render cache
 
 A render-module test asserts that unchanged scaffold geometry returns the same

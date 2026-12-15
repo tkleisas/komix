@@ -6,6 +6,23 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-15
+
+### Added
+
+- Blender-generated, faceted 3D construction models for Loomis heads, hands,
+  and feet, rendered as depth-sorted shaded facets.
+- Orbit/tilt controls for 3D head, hand, and foot models, with the live figure
+  preview updating immediately.
+- Reproducible Blender asset generator at
+  `scripts/blender/generate_scaffold_models.py`.
+- Sample Loomis guides now use the 3D head model.
+
+### Fixed
+
+- Scaffold selection bounds continue to follow transformed geometry for the new
+  3D models, keeping pan, resize, and rotate handles aligned.
+
 ## [1.25.1] - 2026-12-15
 
 ### Fixed

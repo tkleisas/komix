@@ -21,6 +21,9 @@ class ConstructionGestureTest {
             ScaffoldSpec.BodyProportions(),
             ScaffoldSpec.Hand(),
             ScaffoldSpec.Foot(),
+            ScaffoldSpec.LoomisHead3D(),
+            ScaffoldSpec.Hand3D(),
+            ScaffoldSpec.Foot3D(),
             ScaffoldSpec.Mannequin3D(),
             ScaffoldSpec.PlanarHead()
         )

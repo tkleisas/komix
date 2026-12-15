@@ -135,7 +135,13 @@ object SampleDocument {
                 width = headWidth,
                 height = headHeight
             ),
-            spec = ScaffoldSpec.LoomisHead(view = view),
+            spec = ScaffoldSpec.LoomisHead3D(
+                yawDegrees = when (view) {
+                    LoomisView.FRONT -> 0f
+                    LoomisView.THREE_QUARTER -> 35f
+                    LoomisView.PROFILE -> 90f
+                }
+            ),
             locked = false,
             transform = ScaffoldTransform(
                 xPt = frame.width / 2f,

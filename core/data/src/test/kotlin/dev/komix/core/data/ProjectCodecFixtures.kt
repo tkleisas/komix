@@ -60,7 +60,10 @@ internal fun sampleProject(
     fourthScaffold: ScaffoldSpec = ScaffoldSpec.BodyProportions(),
     fifthScaffold: ScaffoldSpec = ScaffoldSpec.PlanarHead(),
     sixthScaffold: ScaffoldSpec = ScaffoldSpec.Hand(),
-    seventhScaffold: ScaffoldSpec = ScaffoldSpec.Foot()
+    seventhScaffold: ScaffoldSpec = ScaffoldSpec.Foot(),
+    eighthScaffold: ScaffoldSpec = ScaffoldSpec.LoomisHead3D(),
+    ninthScaffold: ScaffoldSpec = ScaffoldSpec.Hand3D(),
+    tenthScaffold: ScaffoldSpec = ScaffoldSpec.Foot3D()
 ): ComicProject {
     val projectId = ProjectId("project")
     val pageId = PageId("page")
@@ -85,7 +88,10 @@ internal fun sampleProject(
                     fourthScaffold,
                     fifthScaffold,
                     sixthScaffold,
-                    seventhScaffold
+                    seventhScaffold,
+                    eighthScaffold,
+                    ninthScaffold,
+                    tenthScaffold
                 ).mapIndexed { index, scaffold ->
                     panel(
                         id = PanelId("panel-${index + 1}"),

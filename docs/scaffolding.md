@@ -754,3 +754,25 @@ Performance budgets on the Lenovo Tab Plus:
 - **Staging presets** include leaning, kick, and falling in addition to the
   earlier standing, walk, run, sit, crouch, reach, punch, kneeling, and lying
   presets.
+
+
+## Blender-generated 3D models
+
+Loomis heads, hands, and feet use low-poly meshes generated from Blender and
+embedded as Kotlin vertex/face data. The scaffold renderer projects each face
+with the shared orbit camera, culls back faces, shades by a fixed light
+direction, and emits depth-sorted faceted polygons. Head, hand, and foot modes
+expose orbit and tilt sliders; the live preview above the scrollable settings
+updates with every change.
+
+Regenerate the models with:
+
+```bash
+blender -b --python scripts/blender/generate_scaffold_models.py -- \
+  scaffold/src/main/kotlin/dev/komix/scaffold/GeneratedScaffoldModels.kt
+```
+
+Tested with Blender 5.2 LTS.
+
+Generated data is excluded from coverage and source-size budgets; the generator
+and mesh data are committed so builds do not require Blender.

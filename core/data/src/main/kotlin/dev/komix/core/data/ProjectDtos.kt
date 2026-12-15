@@ -283,6 +283,7 @@ internal data class ScaffoldDto(
     val showPerspectiveGrid: Boolean? = null,
     val planarView: String? = null,
     val showPlanes: Boolean? = null,
+    val showFacets: Boolean? = null,
     val transform: ScaffoldTransformDto,
     val style: ScaffoldStyleDto
 )

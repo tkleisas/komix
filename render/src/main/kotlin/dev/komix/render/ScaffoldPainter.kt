@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // One small draw helper per guide primitive.
+
 package dev.komix.render
 
 import android.graphics.Canvas
@@ -24,6 +26,9 @@ object ScaffoldPainter {
     private const val DASH_LONG_PT = 4f
     private const val DASH_SHORT_PT = 3f
     private const val DASH_DOT_PT = 2f
+    private const val FACE_ALPHA = 0.22f
+    private const val FACE_MIN_BRIGHTNESS = 0.45f
+    private const val FACE_STROKE_FACTOR = 0.55f
 
     fun draw(canvas: Canvas, displayList: ScaffoldDisplayList, style: ScaffoldStyle) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -57,6 +62,8 @@ object ScaffoldPainter {
             }
 
             is GuidePrimitive.Crosshair -> drawCrosshair(canvas, primitive, paint)
+
+            is GuidePrimitive.Face -> drawFace(canvas, primitive, paint, style)
         }
     }
 
@@ -69,6 +76,31 @@ object ScaffoldPainter {
         canvas.rotate(ellipse.rotationDegrees, ellipse.center.x, ellipse.center.y)
         canvas.drawOval(ovalOf(ellipse.center, ellipse.radiusX, ellipse.radiusY), paint)
         canvas.restore()
+    }
+
+    private fun drawFace(canvas: Canvas, face: GuidePrimitive.Face, paint: Paint, style: ScaffoldStyle) {
+        paint.style = Paint.Style.FILL_AND_STROKE
+        paint.strokeWidth = style.lineWidthPt * FACE_STROKE_FACTOR
+        paint.pathEffect = null
+        val brightness = FACE_MIN_BRIGHTNESS + (1f - FACE_MIN_BRIGHTNESS) * face.shade
+        paint.color = shade(style.colorArgb, brightness)
+        paint.alpha = (style.opacity * FACE_ALPHA * ALPHA_MAX).roundToInt()
+        canvas.drawPath(facePath(face), paint)
+    }
+
+    @Suppress("MagicNumber") // ARGB channel extraction.
+    private fun shade(colorArgb: Int, factor: Float): Int {
+        val red = (((colorArgb shr 16) and 0xFF) * factor).roundToInt().coerceIn(0, 0xFF)
+        val green = (((colorArgb shr 8) and 0xFF) * factor).roundToInt().coerceIn(0, 0xFF)
+        val blue = ((colorArgb and 0xFF) * factor).roundToInt().coerceIn(0, 0xFF)
+        return (0xFF shl 24) or (red shl 16) or (green shl 8) or blue
+    }
+
+    private fun facePath(face: GuidePrimitive.Face): Path = Path().apply {
+        val first = face.points.first()
+        moveTo(first.x, first.y)
+        face.points.drop(1).forEach { point -> lineTo(point.x, point.y) }
+        close()
     }
 
     private fun drawCrosshair(canvas: Canvas, crosshair: GuidePrimitive.Crosshair, paint: Paint) {

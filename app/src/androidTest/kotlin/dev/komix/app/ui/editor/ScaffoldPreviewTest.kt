@@ -10,7 +10,6 @@ import dev.komix.app.editor.EditorStateHolder
 import dev.komix.app.settings.AppSettings
 import dev.komix.app.ui.theme.KomixTheme
 import dev.komix.core.model.LayerKind
-import dev.komix.core.model.LoomisView
 import dev.komix.core.model.ScaffoldBlock
 import dev.komix.core.model.ScaffoldSpec
 import org.junit.Assert.assertEquals
@@ -57,9 +56,6 @@ class ScaffoldPreviewTest {
         }
         compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.LOOMIS_MODE).performScrollTo().performClick()
-        compose.onNodeWithTag(EditorTestTags.loomisView(LoomisView.PROFILE.name))
-            .performScrollTo()
-            .performClick()
         compose.onNodeWithTag(EditorTestTags.SCAFFOLD_PREVIEW).assertIsDisplayed()
         compose.onNodeWithTag(EditorTestTags.LOOMIS_ADD).performClick()
         compose.runOnIdle {
@@ -71,8 +67,7 @@ class ScaffoldPreviewTest {
                     ?.filterIsInstance<ScaffoldBlock>()
                     ?.last()
             )
-            val spec = guide.spec as? ScaffoldSpec.LoomisHead
-            assertEquals(LoomisView.PROFILE, spec?.view)
+            assertTrue(guide.spec is ScaffoldSpec.LoomisHead3D)
             assertTrue(!guide.locked)
         }
     }

@@ -30,9 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.core.model.CustomPose
-import dev.komix.core.model.FootView
-import dev.komix.core.model.HandView
-import dev.komix.core.model.LoomisView
 import dev.komix.core.model.MannequinBodyType
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
@@ -78,16 +75,11 @@ data class MannequinDialogActions(
 @Composable
 fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActions, onDismiss: () -> Unit) {
     var mode by remember { mutableStateOf(FigureMode.MANNEQUIN) }
-    var loomisView by remember { mutableStateOf(LoomisView.FRONT) }
     var planarView by remember { mutableStateOf(PlanarHeadView.FRONT) }
     var showPlanes by remember { mutableStateOf(true) }
     var bodyHeadUnits by remember {
         mutableStateOf(ScaffoldSpec.BodyProportions.DEFAULT_HEAD_UNITS)
     }
-    var handView by remember { mutableStateOf(HandView.PALM) }
-    var showFingers by remember { mutableStateOf(true) }
-    var footView by remember { mutableStateOf(FootView.FRONT) }
-    var showToes by remember { mutableStateOf(true) }
     val bodyUnitMin = ScaffoldSpec.BodyProportions.MIN_HEAD_UNITS.toFloat()
     val bodyUnitMax = ScaffoldSpec.BodyProportions.MAX_HEAD_UNITS.toFloat()
     val bodyUnitSteps = bodyUnitMax.toInt() - bodyUnitMin.toInt() - 1
@@ -129,11 +121,11 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
 
     fun previewSpec(): ScaffoldSpec = when (mode) {
         FigureMode.MANNEQUIN -> currentSpec()
-        FigureMode.LOOMIS -> ScaffoldSpec.LoomisHead(loomisView)
+        FigureMode.LOOMIS -> ScaffoldSpec.LoomisHead3D(yaw, pitch)
         FigureMode.PLANAR -> ScaffoldSpec.PlanarHead(planarView, showPlanes)
         FigureMode.BODY -> ScaffoldSpec.BodyProportions(bodyHeadUnits)
-        FigureMode.HAND -> ScaffoldSpec.Hand(handView, showFingers)
-        FigureMode.FOOT -> ScaffoldSpec.Foot(footView, showToes)
+        FigureMode.HAND -> ScaffoldSpec.Hand3D(yaw, pitch)
+        FigureMode.FOOT -> ScaffoldSpec.Foot3D(yaw, pitch)
     }
 
     fun applyCustom(custom: CustomPose) {
@@ -212,22 +204,7 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                     }
                     when (mode) {
                         FigureMode.LOOMIS -> {
-                            Text(stringResource(R.string.planar_view))
-                            Row(
-                                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                LoomisView.entries.forEach { view ->
-                                    FilterChip(
-                                        selected = loomisView == view,
-                                        onClick = { loomisView = view },
-                                        label = { Text(stringResource(view.labelRes())) },
-                                        modifier = Modifier.testTag(
-                                            EditorTestTags.loomisView(view.name)
-                                        )
-                                    )
-                                }
-                            }
+                            OrbitControls(yaw, pitch, onYaw = { yaw = it }, onPitch = { pitch = it })
                         }
 
                         FigureMode.PLANAR -> {
@@ -266,41 +243,11 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                         }
 
                         FigureMode.HAND -> {
-                            Text(stringResource(R.string.hand_view))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                HandView.entries.forEach { view ->
-                                    FilterChip(
-                                        selected = handView == view,
-                                        onClick = { handView = view },
-                                        label = { Text(stringResource(view.labelRes())) },
-                                        modifier = Modifier.testTag(EditorTestTags.handView(view.name))
-                                    )
-                                }
-                            }
-                            FilterChip(
-                                selected = showFingers,
-                                onClick = { showFingers = !showFingers },
-                                label = { Text(stringResource(R.string.show_fingers)) }
-                            )
+                            OrbitControls(yaw, pitch, onYaw = { yaw = it }, onPitch = { pitch = it })
                         }
 
                         FigureMode.FOOT -> {
-                            Text(stringResource(R.string.foot_view))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                FootView.entries.forEach { view ->
-                                    FilterChip(
-                                        selected = footView == view,
-                                        onClick = { footView = view },
-                                        label = { Text(stringResource(view.labelRes())) },
-                                        modifier = Modifier.testTag(EditorTestTags.footView(view.name))
-                                    )
-                                }
-                            }
-                            FilterChip(
-                                selected = showToes,
-                                onClick = { showToes = !showToes },
-                                label = { Text(stringResource(R.string.show_toes)) }
-                            )
+                            OrbitControls(yaw, pitch, onYaw = { yaw = it }, onPitch = { pitch = it })
                         }
 
                         FigureMode.MANNEQUIN -> {
@@ -459,11 +406,11 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                 onClick = {
                     val spec = when (mode) {
                         FigureMode.MANNEQUIN -> currentSpec()
-                        FigureMode.LOOMIS -> ScaffoldSpec.LoomisHead(loomisView)
+                        FigureMode.LOOMIS -> ScaffoldSpec.LoomisHead3D(yaw, pitch)
                         FigureMode.PLANAR -> ScaffoldSpec.PlanarHead(planarView, showPlanes)
                         FigureMode.BODY -> ScaffoldSpec.BodyProportions(bodyHeadUnits)
-                        FigureMode.HAND -> ScaffoldSpec.Hand(handView, showFingers)
-                        FigureMode.FOOT -> ScaffoldSpec.Foot(footView, showToes)
+                        FigureMode.HAND -> ScaffoldSpec.Hand3D(yaw, pitch)
+                        FigureMode.FOOT -> ScaffoldSpec.Foot3D(yaw, pitch)
                     }
                     actions.onAdd(spec)
                     onDismiss()
@@ -478,6 +425,28 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                 Text(stringResource(R.string.cancel))
             }
         }
+    )
+}
+
+@Composable
+private fun OrbitControls(yaw: Float, pitch: Float, onYaw: (Float) -> Unit, onPitch: (Float) -> Unit) {
+    Text(stringResource(R.string.mannequin_orbit, yaw.toInt()))
+    Slider(
+        value = yaw,
+        onValueChange = onYaw,
+        valueRange = -YAW_RANGE_DEGREES..YAW_RANGE_DEGREES,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(EditorTestTags.MODEL_ORBIT)
+    )
+    Text(stringResource(R.string.mannequin_pitch, pitch.toInt()))
+    Slider(
+        value = pitch,
+        onValueChange = onPitch,
+        valueRange = -PITCH_RANGE_DEGREES..PITCH_RANGE_DEGREES,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(EditorTestTags.MODEL_PITCH)
     )
 }
 
@@ -499,24 +468,6 @@ private fun FigureMode.addTag(): String = when (this) {
     FigureMode.BODY -> EditorTestTags.BODY_ADD
     FigureMode.HAND -> EditorTestTags.HAND_ADD
     FigureMode.FOOT -> EditorTestTags.FOOT_ADD
-}
-
-private fun HandView.labelRes(): Int = when (this) {
-    HandView.PALM -> R.string.hand_palm
-    HandView.BACK -> R.string.hand_back
-    HandView.SIDE -> R.string.hand_side
-}
-
-private fun FootView.labelRes(): Int = when (this) {
-    FootView.FRONT -> R.string.foot_front
-    FootView.SIDE -> R.string.foot_side
-    FootView.THREE_QUARTER -> R.string.foot_three_quarter
-}
-
-private fun LoomisView.labelRes(): Int = when (this) {
-    LoomisView.FRONT -> R.string.planar_front
-    LoomisView.THREE_QUARTER -> R.string.planar_three_quarter
-    LoomisView.PROFILE -> R.string.planar_profile
 }
 
 private fun PlanarHeadView.labelRes(): Int = when (this) {

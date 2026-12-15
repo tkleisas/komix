@@ -154,6 +154,7 @@ object FootScaffold {
         is GuidePrimitive.Ellipse -> copy(center = transform(center))
         is GuidePrimitive.Arc -> copy(center = transform(center))
         is GuidePrimitive.Crosshair -> copy(center = transform(center))
+        is GuidePrimitive.Face -> copy(points = points.map(transform))
     }
 
     private fun outline(points: List<Point>) = GuidePrimitive.Polyline(

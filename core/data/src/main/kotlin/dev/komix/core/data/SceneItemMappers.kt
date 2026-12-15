@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions", "CyclomaticComplexMethod")
+
 package dev.komix.core.data
 
 import dev.komix.core.model.BrushSpec
@@ -176,6 +178,33 @@ private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec)
         style = style.toDto()
     )
 
+    is ScaffoldSpec.LoomisHead3D -> ScaffoldDto(
+        kind = current.kind.name,
+        yawDegrees = current.yawDegrees,
+        pitchDegrees = current.pitchDegrees,
+        showFacets = current.showFacets,
+        transform = transform.toDto(),
+        style = style.toDto()
+    )
+
+    is ScaffoldSpec.Hand3D -> ScaffoldDto(
+        kind = current.kind.name,
+        yawDegrees = current.yawDegrees,
+        pitchDegrees = current.pitchDegrees,
+        showFacets = current.showFacets,
+        transform = transform.toDto(),
+        style = style.toDto()
+    )
+
+    is ScaffoldSpec.Foot3D -> ScaffoldDto(
+        kind = current.kind.name,
+        yawDegrees = current.yawDegrees,
+        pitchDegrees = current.pitchDegrees,
+        showFacets = current.showFacets,
+        transform = transform.toDto(),
+        style = style.toDto()
+    )
+
     is ScaffoldSpec.Mannequin3D -> ScaffoldDto(
         kind = current.kind.name,
         mannequinPose = current.pose.name,
@@ -210,6 +239,9 @@ private fun ScaffoldDto.toSpec(): ScaffoldSpec = when (enumValue<ScaffoldKind>(k
     ScaffoldKind.BODY_PROPORTIONS -> bodyProportionsSpec()
     ScaffoldKind.HAND -> handSpec()
     ScaffoldKind.FOOT -> footSpec()
+    ScaffoldKind.LOOMIS_HEAD_3D -> loomis3DSpec()
+    ScaffoldKind.HAND_3D -> hand3DSpec()
+    ScaffoldKind.FOOT_3D -> foot3DSpec()
     ScaffoldKind.MANNEQUIN_3D -> mannequinSpec()
     ScaffoldKind.PLANAR_HEAD -> planarHeadSpec()
 }
@@ -236,6 +268,24 @@ private fun ScaffoldDto.handSpec(): ScaffoldSpec.Hand = ScaffoldSpec.Hand(
 private fun ScaffoldDto.footSpec(): ScaffoldSpec.Foot = ScaffoldSpec.Foot(
     view = enumValue(footView ?: FootView.FRONT.name, "foot view"),
     showToes = showToes ?: true
+)
+
+private fun ScaffoldDto.loomis3DSpec(): ScaffoldSpec.LoomisHead3D = ScaffoldSpec.LoomisHead3D(
+    yawDegrees = yawDegrees ?: 0f,
+    pitchDegrees = pitchDegrees ?: 0f,
+    showFacets = showFacets ?: true
+)
+
+private fun ScaffoldDto.hand3DSpec(): ScaffoldSpec.Hand3D = ScaffoldSpec.Hand3D(
+    yawDegrees = yawDegrees ?: 0f,
+    pitchDegrees = pitchDegrees ?: 0f,
+    showFacets = showFacets ?: true
+)
+
+private fun ScaffoldDto.foot3DSpec(): ScaffoldSpec.Foot3D = ScaffoldSpec.Foot3D(
+    yawDegrees = yawDegrees ?: 0f,
+    pitchDegrees = pitchDegrees ?: 0f,
+    showFacets = showFacets ?: true
 )
 
 private fun ScaffoldDto.planarHeadSpec(): ScaffoldSpec.PlanarHead = ScaffoldSpec.PlanarHead(

@@ -62,6 +62,10 @@ data class ScaffoldDisplayList(val primitives: List<GuidePrimitive>) {
             center = mapper.map(primitive.center),
             size = primitive.size * transform.scale
         )
+
+        is GuidePrimitive.Face -> primitive.copy(
+            points = primitive.points.map(mapper::map)
+        )
     }
 
     private fun transformedEllipseRotation(rotationDegrees: Float, transform: ScaffoldTransform): Float {
@@ -126,6 +130,7 @@ data class ScaffoldDisplayList(val primitives: List<GuidePrimitive>) {
         const val MIN_EXTENT = 0.001f
         const val HALF_TURN_DEGREES = 180f
 
+        @Suppress("CyclomaticComplexMethod") // One branch per primitive kind.
         fun calculateBounds(primitives: List<GuidePrimitive>): RectPt {
             var minX = Float.POSITIVE_INFINITY
             var minY = Float.POSITIVE_INFINITY
@@ -174,6 +179,8 @@ data class ScaffoldDisplayList(val primitives: List<GuidePrimitive>) {
                             )
                         )
                     }
+
+                    is GuidePrimitive.Face -> primitive.points.forEach(::include)
                 }
             }
 

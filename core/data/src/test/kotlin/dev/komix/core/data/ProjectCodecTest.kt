@@ -48,7 +48,10 @@ class ProjectCodecTest {
             fourthScaffold = ScaffoldSpec.BodyProportions(headUnits = 6),
             fifthScaffold = ScaffoldSpec.PlanarHead(PlanarHeadView.THREE_QUARTER, showPlanes = false),
             sixthScaffold = ScaffoldSpec.Hand(HandView.SIDE, showFingers = false),
-            seventhScaffold = ScaffoldSpec.Foot(FootView.THREE_QUARTER, showToes = false)
+            seventhScaffold = ScaffoldSpec.Foot(FootView.THREE_QUARTER, showToes = false),
+            eighthScaffold = ScaffoldSpec.LoomisHead3D(yawDegrees = 25f, pitchDegrees = -8f),
+            ninthScaffold = ScaffoldSpec.Hand3D(yawDegrees = 40f),
+            tenthScaffold = ScaffoldSpec.Foot3D(pitchDegrees = 15f, showFacets = false)
         )
 
         assertEquals(project, ProjectCodec.decode(ProjectCodec.encode(project)))

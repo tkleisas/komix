@@ -8,7 +8,7 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.25.1 is the current release. Every milestone in
+**Status:** 1.26.0 is the current release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
@@ -29,8 +29,10 @@ Composition and construction include panel creation, cloning, moving, resizing,
 2×2/3×2/splash layout presets, panel border styles, reading-order controls,
 layer creation/reorder/visibility/lock, paper grain/fibre/canvas textures, and
 Loomis, face-grid, planar-head, body-proportion, hand, foot, and poseable 3D
-mannequin scaffolds. The figure dialog keeps a live preview fixed above
-scrollable controls, so pose and camera changes are visible immediately. Custom
+mannequin scaffolds. Loomis heads, hands, and feet use Blender-generated
+faceted 3D construction meshes with orbit controls; the figure dialog keeps a
+live preview fixed above scrollable controls, so pose and camera changes are
+visible immediately. Custom
 poses, numeric IK joint dragging, anatomy and perspective aids, scaffold
 locking, and a bounded scaffold display-list cache are included.
 

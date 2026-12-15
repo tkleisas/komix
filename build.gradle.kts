@@ -20,6 +20,11 @@ dependencies {
 
 kover {
     reports {
+        filters {
+            excludes {
+                classes("dev.komix.scaffold.GeneratedScaffoldModels*")
+            }
+        }
         verify {
             rule {
                 minBound(40)

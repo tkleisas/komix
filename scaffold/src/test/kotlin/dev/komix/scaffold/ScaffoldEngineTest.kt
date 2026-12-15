@@ -125,6 +125,25 @@ class ScaffoldEngineTest {
     }
 
     @Test
+    fun `3d models emit faceted geometry and respond to orbit`() {
+        val head = ScaffoldEngine.build(block(ScaffoldSpec.LoomisHead3D()))
+        val headSide = ScaffoldEngine.build(
+            block(ScaffoldSpec.LoomisHead3D(yawDegrees = 70f, pitchDegrees = 12f))
+        )
+        val hand = ScaffoldEngine.build(block(ScaffoldSpec.Hand3D()))
+        val foot = ScaffoldEngine.build(block(ScaffoldSpec.Foot3D()))
+
+        listOf(head, hand, foot).forEach { model ->
+            assertTrue(model.primitives.any { it is GuidePrimitive.Face })
+            assertTrue(model.bounds.width > 20f)
+            assertTrue(model.bounds.height > 20f)
+        }
+        assertTrue(head != headSide)
+        assertTrue(hand.primitives.size > 20)
+        assertTrue(foot.primitives.size > 10)
+    }
+
+    @Test
     fun `transform uses the canonical centre as the scene pivot`() {
         val display = ScaffoldEngine.build(
             block(
