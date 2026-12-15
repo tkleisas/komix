@@ -6,6 +6,15 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.26.1] - 2026-12-15
+
+### Added
+
+- 3D Loomis head now renders eye outlines and irises, nose bridge and tip
+  contours, outer and inner ear outlines, and Loomis construction guidelines
+  (center line, brow, eye, nose, mouth, chin, and jaw lines) that rotate with
+  the model.
+
 ## [1.26.0] - 2026-12-15
 
 ### Added

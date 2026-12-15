@@ -139,6 +139,10 @@ class ScaffoldEngineTest {
             assertTrue(model.bounds.height > 20f)
         }
         assertTrue(head != headSide)
+        val headOutlines = head.primitives.filterIsInstance<GuidePrimitive.Polyline>()
+        assertTrue(headOutlines.count { it.closed } >= 8)
+        assertTrue(headOutlines.any { it.role == GuideRole.LANDMARK })
+        assertTrue(headOutlines.any { it.role == GuideRole.SILHOUETTE })
         assertTrue(hand.primitives.size > 20)
         assertTrue(foot.primitives.size > 10)
     }

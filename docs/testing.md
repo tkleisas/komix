@@ -437,7 +437,8 @@ head with the selected view.
 ## 3D scaffold models
 
 Scaffold tests verify that head, hand, and foot meshes produce faceted geometry,
-respond to orbit changes, and round-trip through the project codec. Construction
+respond to orbit changes, include closed facial/ear outlines and Loomis
+guideline polylines, and round-trip through the project codec. Construction
 gesture tests include all 3D variants, and UI tests keep the preview visible
 while settings scroll.
 

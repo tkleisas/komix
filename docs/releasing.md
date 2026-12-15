@@ -245,13 +245,14 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.26.0` release replaces the flat Loomis-head, hand, and foot templates
-with Blender-generated faceted 3D construction models, adds orbit/tilt controls,
-and keeps the live preview fixed above the figure settings. The full 85-test
-suite passes on the Lenovo tablet and the API 29 emulator, alongside the green
-API 29/API 35 CI matrix. No outstanding milestone backlog remains.
+The `v1.26.1` patch adds eye, iris, nose, ear, and Loomis guideline overlays to
+the 3D head so it reads as construction geometry instead of a solid. The
+`v1.26.0` release introduced the Blender-generated 3D models, orbit controls,
+and fixed live preview. The full 85-test suite passes on the Lenovo tablet and
+the API 29 emulator, alongside the green API 29/API 35 CI matrix. No outstanding
+milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.26.0>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.26.1>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`
