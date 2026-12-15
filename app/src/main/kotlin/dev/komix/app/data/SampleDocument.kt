@@ -136,6 +136,7 @@ object SampleDocument {
                 height = headHeight
             ),
             spec = ScaffoldSpec.LoomisHead(view = view),
+            locked = false,
             transform = ScaffoldTransform(
                 xPt = frame.width / 2f,
                 yPt = frame.height / 2f,

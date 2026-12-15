@@ -42,6 +42,9 @@ object EditorTestTags {
     const val TRACE_TOOL = "trace-tool"
     const val MANNEQUIN_ADD = "mannequin-add"
     const val MANNEQUIN_MODE = "mannequin-mode"
+    const val LOOMIS_MODE = "loomis-mode"
+    const val LOOMIS_ADD = "loomis-add"
+    const val SCAFFOLD_PREVIEW = "scaffold-preview"
     const val PLANAR_MODE = "planar-mode"
     const val PLANAR_ADD = "planar-add"
     const val BODY_MODE = "body-mode"
@@ -175,6 +178,8 @@ object EditorTestTags {
     fun panelOrderDown(panelId: String): String = "panel-order-down-$panelId"
 
     fun handView(name: String): String = "hand-view-$name"
+
+    fun loomisView(name: String): String = "loomis-view-$name"
 
     fun footView(name: String): String = "foot-view-$name"
 }

@@ -208,8 +208,10 @@ reflects the new order.
 
 ## Construction template picker
 
-The figure dialog now offers mannequin, planar head, body proportions, hand,
-and foot modes. Hand guides select palm, back, or side views with optional
+The figure dialog keeps a fixed live scaffold preview at the top and scrolls the
+controls beneath it, so the effect of a pose, camera, or proportion change is
+always visible. It offers mannequin, Loomis head, planar head, body proportions,
+hand, and foot modes. Hand guides select palm, back, or side views with optional
 finger detail; foot guides select front, side, or three-quarter views with
 optional toes; the body chart selects four to ten head units.
 

@@ -196,6 +196,8 @@
     <string name="scaffold_flip_y">Κατακόρυφη αναστροφή</string>
     <string name="scaffold_delete">Διαγραφή οδηγού</string>
     <string name="mannequin_mode">Ανδρείκελο</string>
+    <string name="loomis_head">Κεφάλι Loomis</string>
+    <string name="scaffold_preview">Προεπισκόπηση σκαλωσιάς</string>
     <string name="planar_head">Επίπεδο κεφάλι</string>
     <string name="body_proportions">Αναλογίες σώματος</string>
     <string name="body_head_units">%1$d μονάδες κεφαλής</string>

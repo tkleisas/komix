@@ -6,6 +6,24 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-15
+
+### Added
+
+- Fixed, always-visible scaffold preview at the top of the figure dialog, with
+  scrollable controls beneath it.
+- Live preview updates for mannequin pose, body type, height, joint, camera,
+  planar, Loomis, hand, foot, and body-proportion controls.
+- Loomis head mode in the figure picker with front, three-quarter, and profile
+  views.
+
+### Fixed
+
+- Sample Loomis construction guides now start unlocked, so pan, resize, and
+  rotate gestures work immediately.
+- Added regression coverage for transforming every scaffold kind and keeping
+  the preview visible while settings scroll.
+
 ## [1.24.0] - 2026-12-15
 
 ### Added

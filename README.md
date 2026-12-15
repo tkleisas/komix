@@ -8,7 +8,7 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.24.0 is the current release. Every milestone in
+**Status:** 1.25.0 is the current release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
@@ -29,9 +29,10 @@ Composition and construction include panel creation, cloning, moving, resizing,
 2×2/3×2/splash layout presets, panel border styles, reading-order controls,
 layer creation/reorder/visibility/lock, paper grain/fibre/canvas textures, and
 Loomis, face-grid, planar-head, body-proportion, hand, foot, and poseable 3D
-mannequin scaffolds. Custom poses, numeric IK joint dragging, anatomy and
-perspective aids, scaffold locking, and a bounded scaffold display-list cache
-are included.
+mannequin scaffolds. The figure dialog keeps a live preview fixed above
+scrollable controls, so pose and camera changes are visible immediately. Custom
+poses, numeric IK joint dragging, anatomy and perspective aids, scaffold
+locking, and a bounded scaffold display-list cache are included.
 
 Colour and lettering include flat colour, bucket/lasso fills, procedural tone
 fills, editable panel/page bubbles with rich text runs and a bundled Comic Neue
@@ -46,7 +47,7 @@ outlined text with configurable page margins, bleed, crop marks, and optional
 construction overlays; page-scene caching keeps editing responsive.
 
 The UI is localized in Greek with accessibility labels and large-font coverage.
-Quality gates include 83 connected tests on the Lenovo tablet, an API 29
+Quality gates include 85 connected tests on the Lenovo tablet, an API 29
 emulator pass, green API 29/API 35 CI instrumentation, a 40% Kover line-coverage
 floor, five Konsist architecture rules, Kotlin file-size budgets, Detekt class
 and method budgets, export-parity/PDF golden checks, a 1,000-stroke render

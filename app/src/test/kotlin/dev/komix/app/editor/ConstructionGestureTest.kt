@@ -48,6 +48,25 @@ class ConstructionGestureTest {
     }
 
     @Test
+    fun `sample Loomis guides start unlocked and transform`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val guide = lastGuide(editor)
+        assertTrue(!guide.locked)
+        editor.selectScaffoldAtScene(guide.bounds.center)
+        assertNotNull(editor.selectedScaffold)
+
+        editor.moveSelectedConstruction(12f, 8f)
+        editor.resizeSelectedConstruction(1.25f)
+        editor.rotateSelectedConstruction(15f)
+
+        val transformed = requireNotNull(editor.selectedScaffoldItem())
+        assertEquals(guide.transform.xPt + 12f, transformed.transform.xPt, 0.001f)
+        assertEquals(guide.transform.yPt + 8f, transformed.transform.yPt, 0.001f)
+        assertEquals(guide.transform.scale * 1.25f, transformed.transform.scale, 0.001f)
+        assertEquals(15f, transformed.transform.rotationDegrees, 0.001f)
+    }
+
+    @Test
     fun `move gesture applies each drag event as a delta`() {
         val editor = EditorStateHolder(SampleDocument.create())
         editor.panels.addGuide(ScaffoldSpec.LoomisHead())

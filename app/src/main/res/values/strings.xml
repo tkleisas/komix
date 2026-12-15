@@ -196,6 +196,8 @@
     <string name="scaffold_flip_y">Flip vertical</string>
     <string name="scaffold_delete">Delete guide</string>
     <string name="mannequin_mode">Mannequin</string>
+    <string name="loomis_head">Loomis head</string>
+    <string name="scaffold_preview">Scaffold preview</string>
     <string name="planar_head">Planar head</string>
     <string name="body_proportions">Body proportions</string>
     <string name="body_head_units">%1$d head units</string>

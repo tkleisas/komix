@@ -245,13 +245,14 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.24.0` release makes the tool palette adaptive so wide tablets show all
-icons without horizontal scrolling, and fixes construction gestures so every
-scaffold kind pans, scales, and rotates accurately. The full 83-test suite
-passes on the Lenovo tablet and the API 29 emulator, alongside the green API
-29/API 35 CI matrix. No outstanding milestone backlog remains.
+The `v1.25.0` release adds a fixed, always-visible live scaffold preview above
+the scrollable figure controls, Loomis-head creation, and unlocked sample
+Loomis guides so every scaffold can be panned, scaled, and rotated immediately.
+The full 85-test suite passes on the Lenovo tablet and the API 29 emulator,
+alongside the green API 29/API 35 CI matrix. No outstanding milestone backlog
+remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.24.0>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.25.0>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

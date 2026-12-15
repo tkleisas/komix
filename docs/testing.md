@@ -420,7 +420,7 @@ On-device tests rotate selected ink and move it into another panel, asserting
 that the rotated bounds swap axes and that the moved stroke keeps its page
 centre. The move test also verifies the target panel becomes active and that
 undo restores the source panel. Together with the existing editor suite this is
-83 connected tests on the Lenovo tablet, a local API 29 emulator pass, and a
+85 connected tests on the Lenovo tablet, a local API 29 emulator pass, and a
 green API 29/API 35 CI instrumentation matrix.
 
 
@@ -429,7 +429,9 @@ green API 29/API 35 CI instrumentation matrix.
 Annotation-free tests exercise move, resize, and rotate for every scaffold kind:
 Loomis head, face grid, body proportions, hand, foot, mannequin, and planar head.
 Gesture tests verify that multi-event drags apply incremental deltas rather than
-compounding the cumulative pointer total.
+compounding the cumulative pointer total. UI tests open the figure dialog,
+confirm the preview stays visible while the settings scroll, and add a Loomis
+head with the selected view.
 
 ## Scaffold render cache
 
