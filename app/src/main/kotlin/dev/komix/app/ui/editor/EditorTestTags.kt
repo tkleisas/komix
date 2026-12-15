@@ -9,6 +9,7 @@ object EditorTestTags {
     const val PALETTE_DRAG = "palette-drag"
     const val PALETTE_EXPAND = "palette-expand"
     const val PALETTE_COLLAPSE = "palette-collapse"
+    const val PALETTE_ORIENTATION = "palette-orientation"
     const val INK_SURFACE = "ink-surface"
     const val ERASER_SURFACE = "eraser-surface"
     const val LASSO_SURFACE = "lasso-surface"

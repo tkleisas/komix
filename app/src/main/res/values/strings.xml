@@ -102,6 +102,7 @@
     <string name="clear_selection">Clear selection</string>
     <string name="tour_preview_description">Camera tour preview</string>
     <string name="palette_collapse">Collapse tools</string>
+    <string name="palette_orientation">Switch palette orientation</string>
     <string name="fill_swatch">Colour %1$d</string>
     <string name="layer_visible_for">%1$s visible</string>
     <string name="layer_locked_for">%1$s locked</string>

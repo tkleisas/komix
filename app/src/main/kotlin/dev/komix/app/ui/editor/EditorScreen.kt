@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,12 +16,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CenterFocusStrong
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.IosShare
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.Redo
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Undo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -70,7 +84,8 @@ fun EditorScreen(
     settings: AppSettings,
     onPalettePlacement: (Float, Float) -> Unit,
     onPaletteCollapsed: (Boolean) -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onPaletteVerticalChange: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -244,79 +259,154 @@ fun EditorScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             if (!focusMode) {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(
-                                text = locationLabel(editor),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = stringResource(editor.saveState.labelRes()),
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.testTag(EditorTestTags.SAVE_STATE)
-                            )
-                        }
-                    },
-                    actions = {
-                        TextButton(
-                            onClick = { showPageNavigator = true },
-                            modifier = Modifier.testTag(EditorTestTags.PAGE_NAVIGATOR)
-                        ) {
-                            Text(stringResource(R.string.pages))
-                        }
-                        TextButton(
-                            onClick = { showBookLibrary = true },
-                            modifier = Modifier.testTag(EditorTestTags.BOOK_LIBRARY)
-                        ) {
-                            Text(stringResource(R.string.books))
-                        }
-                        TextButton(
-                            onClick = editor::undo,
-                            enabled = editor.canUndo,
-                            modifier = Modifier.testTag(EditorTestTags.UNDO)
-                        ) {
-                            Text(stringResource(R.string.undo))
-                        }
-                        TextButton(
-                            onClick = editor::redo,
-                            enabled = editor.canRedo,
-                            modifier = Modifier.testTag(EditorTestTags.REDO)
-                        ) {
-                            Text(stringResource(R.string.redo))
-                        }
-                        TextButton(
-                            onClick = { focusMode = true },
-                            modifier = Modifier.testTag(EditorTestTags.FOCUS_TOGGLE)
-                        ) {
-                            Text(stringResource(R.string.focus_mode))
-                        }
-                        TextButton(
-                            onClick = { showTour = true },
-                            modifier = Modifier.testTag(EditorTestTags.TOUR_TOOL)
-                        ) {
-                            Text(stringResource(R.string.tour_tool))
-                        }
-                        ExportMenu(
-                            onExportPng = { dpi ->
-                                pendingPngDpi = dpi
-                                pngLauncher.launch("komix-page-$dpi-dpi.png")
+                BoxWithConstraints {
+                    val compact = maxWidth < 1000.dp
+                    if (!compact) {
+                        TopAppBar(
+                            title = {
+                                Column {
+                                    Text(
+                                        text = locationLabel(editor),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = stringResource(editor.saveState.labelRes()),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.testTag(EditorTestTags.SAVE_STATE)
+                                    )
+                                }
                             },
-                            onOpenPdfSettings = { showPdfDialog = true },
-                            onExportVideo = { videoLauncher.launch("komix-tour.mp4") },
-                            onSharePng = sharePngAction,
-                            onSharePdf = sharePdfAction,
-                            onShareVideo = shareVideoAction
+                            actions = {
+                                TopTextAction(EditorTestTags.PAGE_NAVIGATOR, stringResource(R.string.pages)) {
+                                    showPageNavigator = true
+                                }
+                                TopTextAction(EditorTestTags.BOOK_LIBRARY, stringResource(R.string.books)) {
+                                    showBookLibrary = true
+                                }
+                                TopTextAction(
+                                    EditorTestTags.UNDO,
+                                    stringResource(R.string.undo),
+                                    editor.canUndo,
+                                    editor::undo
+                                )
+                                TopTextAction(
+                                    EditorTestTags.REDO,
+                                    stringResource(R.string.redo),
+                                    editor.canRedo,
+                                    editor::redo
+                                )
+                                TopTextAction(EditorTestTags.FOCUS_TOGGLE, stringResource(R.string.focus_mode)) {
+                                    focusMode = true
+                                }
+                                TopTextAction(EditorTestTags.TOUR_TOOL, stringResource(R.string.tour_tool)) {
+                                    showTour = true
+                                }
+                                ExportMenu(
+                                    onExportPng = { dpi ->
+                                        pendingPngDpi = dpi
+                                        pngLauncher.launch("komix-page-$dpi-dpi.png")
+                                    },
+                                    onOpenPdfSettings = { showPdfDialog = true },
+                                    onExportVideo = { videoLauncher.launch("komix-tour.mp4") },
+                                    onSharePng = sharePngAction,
+                                    onSharePdf = sharePdfAction,
+                                    onShareVideo = shareVideoAction
+                                )
+                                TopTextAction(
+                                    EditorTestTags.SETTINGS,
+                                    stringResource(R.string.settings),
+                                    onClick = onOpenSettings
+                                )
+                            }
                         )
-                        TextButton(
-                            onClick = onOpenSettings,
-                            modifier = Modifier.testTag(EditorTestTags.SETTINGS)
+                    } else {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 3.dp
                         ) {
-                            Text(stringResource(R.string.settings))
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .statusBarsPadding()
+                            ) {
+                                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                                    Text(
+                                        text = locationLabel(editor),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = stringResource(editor.saveState.labelRes()),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.testTag(EditorTestTags.SAVE_STATE)
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 4.dp),
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    TopIconAction(
+                                        Icons.Outlined.Description,
+                                        R.string.pages,
+                                        EditorTestTags.PAGE_NAVIGATOR
+                                    ) {
+                                        showPageNavigator = true
+                                    }
+                                    TopIconAction(
+                                        Icons.Outlined.MenuBook,
+                                        R.string.books,
+                                        EditorTestTags.BOOK_LIBRARY
+                                    ) {
+                                        showBookLibrary = true
+                                    }
+                                    TopIconAction(
+                                        Icons.Outlined.Undo,
+                                        R.string.undo,
+                                        EditorTestTags.UNDO,
+                                        editor.canUndo,
+                                        editor::undo
+                                    )
+                                    TopIconAction(
+                                        Icons.Outlined.Redo,
+                                        R.string.redo,
+                                        EditorTestTags.REDO,
+                                        editor.canRedo,
+                                        editor::redo
+                                    )
+                                    TopIconAction(
+                                        Icons.Outlined.CenterFocusStrong,
+                                        R.string.focus_mode,
+                                        EditorTestTags.FOCUS_TOGGLE
+                                    ) {
+                                        focusMode = true
+                                    }
+                                    TopIconAction(Icons.Outlined.Movie, R.string.tour_tool, EditorTestTags.TOUR_TOOL) {
+                                        showTour = true
+                                    }
+                                    ExportMenu(
+                                        compact = true,
+                                        onExportPng = { dpi ->
+                                            pendingPngDpi = dpi
+                                            pngLauncher.launch("komix-page-$dpi-dpi.png")
+                                        },
+                                        onOpenPdfSettings = { showPdfDialog = true },
+                                        onExportVideo = { videoLauncher.launch("komix-tour.mp4") },
+                                        onSharePng = sharePngAction,
+                                        onSharePdf = sharePdfAction,
+                                        onShareVideo = shareVideoAction
+                                    )
+                                    TopIconAction(Icons.Outlined.Settings, R.string.settings, EditorTestTags.SETTINGS) {
+                                        onOpenSettings()
+                                    }
+                                }
+                            }
                         }
                     }
-                )
+                }
             }
         },
         bottomBar = {
@@ -342,8 +432,10 @@ fun EditorScreen(
                     paletteX = settings.paletteX,
                     paletteY = settings.paletteY,
                     collapsed = settings.paletteCollapsed,
+                    vertical = settings.paletteVertical,
                     onPlacement = onPalettePlacement,
                     onCollapsedChange = onPaletteCollapsed,
+                    onVerticalChange = onPaletteVerticalChange,
                     onOpenMannequin = { showMannequin = true },
                     onOpenReferenceImage = { referenceImageLauncher.launch(arrayOf("image/*")) },
                     onOpenReferenceEdit = { showReferenceEdit = true },
@@ -553,7 +645,28 @@ private const val SIX_HUNDRED_DPI = 600
 private const val PRINT_BLEED_PT = 9f
 
 @Composable
+private fun TopTextAction(tag: String, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag)) {
+        Text(label, maxLines = 1)
+    }
+}
+
+@Composable
+private fun TopIconAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    labelRes: Int,
+    tag: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag)) {
+        Icon(icon, contentDescription = stringResource(labelRes))
+    }
+}
+
+@Composable
 private fun ExportMenu(
+    compact: Boolean = false,
     onExportPng: (Int) -> Unit,
     onOpenPdfSettings: () -> Unit,
     onExportVideo: () -> Unit,
@@ -563,11 +676,24 @@ private fun ExportMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        TextButton(
-            onClick = { expanded = true },
-            modifier = Modifier.testTag(EditorTestTags.EXPORT_MENU)
-        ) {
-            Text(stringResource(R.string.export))
+        if (compact) {
+            IconButton(
+                onClick = { expanded = true },
+                modifier = Modifier.testTag(EditorTestTags.EXPORT_MENU)
+            ) {
+                Icon(
+                    Icons.Outlined.IosShare,
+                    contentDescription = stringResource(R.string.export),
+                    tint = LocalContentColor.current
+                )
+            }
+        } else {
+            TextButton(
+                onClick = { expanded = true },
+                modifier = Modifier.testTag(EditorTestTags.EXPORT_MENU)
+            ) {
+                Text(stringResource(R.string.export), maxLines = 1)
+            }
         }
         DropdownMenu(
             expanded = expanded,

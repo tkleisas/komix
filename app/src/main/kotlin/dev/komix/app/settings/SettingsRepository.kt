@@ -20,6 +20,7 @@ class SettingsRepository(private val context: Context) {
             paletteX = preferences[PALETTE_X_KEY] ?: 0.72f,
             paletteY = preferences[PALETTE_Y_KEY] ?: 0.02f,
             paletteCollapsed = preferences[PALETTE_COLLAPSED_KEY] ?: true,
+            paletteVertical = preferences[PALETTE_VERTICAL_KEY] ?: false,
             backupTreeUri = preferences[BACKUP_TREE_URI_KEY]
         )
     }
@@ -34,6 +35,12 @@ class SettingsRepository(private val context: Context) {
         context.settingsDataStore.edit { preferences ->
             preferences[PALETTE_X_KEY] = x.coerceIn(0f, 1f)
             preferences[PALETTE_Y_KEY] = y.coerceIn(0f, 1f)
+        }
+    }
+
+    suspend fun setPaletteVertical(vertical: Boolean) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[PALETTE_VERTICAL_KEY] = vertical
         }
     }
 
@@ -58,6 +65,7 @@ class SettingsRepository(private val context: Context) {
         val PALETTE_X_KEY = floatPreferencesKey("palette_x")
         val PALETTE_Y_KEY = floatPreferencesKey("palette_y")
         val PALETTE_COLLAPSED_KEY = booleanPreferencesKey("palette_collapsed")
+        val PALETTE_VERTICAL_KEY = booleanPreferencesKey("palette_vertical")
         val BACKUP_TREE_URI_KEY = stringPreferencesKey("backup_tree_uri")
     }
 }

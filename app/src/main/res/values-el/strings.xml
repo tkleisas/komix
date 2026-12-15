@@ -102,6 +102,7 @@
     <string name="clear_selection">Καθαρισμός επιλογής</string>
     <string name="tour_preview_description">Προεπισκόπηση περιήγησης κάμερας</string>
     <string name="palette_collapse">Σύμπτυξη εργαλείων</string>
+    <string name="palette_orientation">Αλλαγή διάταξης παλέτας</string>
     <string name="fill_swatch">Χρώμα %1$d</string>
     <string name="layer_visible_for">%1$s ορατό</string>
     <string name="layer_locked_for">%1$s κλειδωμένο</string>

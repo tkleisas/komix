@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Visibility
@@ -84,6 +85,7 @@ import kotlin.math.roundToInt
 private const val DRAG_HANDLE_LINES = 3
 private val PALETTE_SCREEN_MARGIN = 16.dp
 private val MIN_EXPANDED_WIDTH = 240.dp
+private val VERTICAL_PALETTE_WIDTH = 168.dp
 private val MAX_EXPANDED_WIDTH = 720.dp
 
 @Composable
@@ -92,8 +94,10 @@ fun FloatingToolPalette(
     paletteX: Float,
     paletteY: Float,
     collapsed: Boolean,
+    vertical: Boolean = false,
     onPlacement: (Float, Float) -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
+    onVerticalChange: (Boolean) -> Unit = {},
     onOpenMannequin: () -> Unit,
     onOpenReferenceImage: () -> Unit,
     onOpenReferenceEdit: () -> Unit,
@@ -110,8 +114,12 @@ fun FloatingToolPalette(
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val maxHeightDp = with(LocalDensity.current) { constraints.maxHeight.toDp() }
         val maxWidthDp = with(LocalDensity.current) { constraints.maxWidth.toDp() }
-        val expandedWidth = (maxWidthDp - PALETTE_SCREEN_MARGIN)
-            .coerceIn(MIN_EXPANDED_WIDTH, MAX_EXPANDED_WIDTH)
+        val expandedWidth = if (vertical) {
+            VERTICAL_PALETTE_WIDTH
+        } else {
+            (maxWidthDp - PALETTE_SCREEN_MARGIN)
+                .coerceIn(MIN_EXPANDED_WIDTH, MAX_EXPANDED_WIDTH)
+        }
         var size by remember { mutableStateOf(IntSize.Zero) }
         var dragOffset by remember { mutableStateOf(Offset.Zero) }
         val availableX = (constraints.maxWidth - size.width).coerceAtLeast(0)
@@ -164,6 +172,8 @@ fun FloatingToolPalette(
                     onOpenPanelSettings = onOpenPanelSettings,
                     onOpenSelectionTransform = onOpenSelectionTransform,
                     onOpenScaffoldEdit = onOpenScaffoldEdit,
+                    vertical = vertical,
+                    onVerticalChange = onVerticalChange,
                     width = expandedWidth,
                     maxHeight = maxHeightDp,
                     dragModifier = Modifier.paletteDrag(
@@ -265,6 +275,8 @@ private fun ExpandedPalette(
     onOpenSelectionTransform: () -> Unit,
     onOpenScaffoldEdit: () -> Unit,
     width: androidx.compose.ui.unit.Dp,
+    vertical: Boolean,
+    onVerticalChange: (Boolean) -> Unit,
     maxHeight: androidx.compose.ui.unit.Dp,
     dragModifier: Modifier
 ) {
@@ -278,19 +290,33 @@ private fun ExpandedPalette(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             DragHandle(dragModifier)
-            Text(
-                text = stringResource(R.string.palette_title),
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(editor.selectedTool.labelRes()),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1
-            )
+            if (!vertical) {
+                Text(
+                    text = stringResource(R.string.palette_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(editor.selectedTool.labelRes()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
+                )
+            }
             Spacer(Modifier.weight(1f))
+            val orientationDescription = stringResource(R.string.palette_orientation)
+            IconButton(
+                onClick = { onVerticalChange(!vertical) },
+                modifier = Modifier
+                    .semantics { contentDescription = orientationDescription }
+                    .testTag(EditorTestTags.PALETTE_ORIENTATION)
+            ) {
+                Icon(
+                    Icons.Outlined.SwapHoriz,
+                    contentDescription = orientationDescription
+                )
+            }
             val collapseDescription = stringResource(R.string.palette_collapse)
             IconButton(
                 onClick = onCollapse,
@@ -304,7 +330,8 @@ private fun ExpandedPalette(
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            maxItemsInEachRow = if (vertical) 1 else Int.MAX_VALUE,
+            horizontalArrangement = if (vertical) Arrangement.Center else Arrangement.spacedBy(2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             PaletteIcon(
@@ -401,7 +428,8 @@ private fun ExpandedPalette(
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            maxItemsInEachRow = if (vertical) 1 else Int.MAX_VALUE,
+            horizontalArrangement = if (vertical) Arrangement.Center else Arrangement.spacedBy(2.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             PaletteIcon(

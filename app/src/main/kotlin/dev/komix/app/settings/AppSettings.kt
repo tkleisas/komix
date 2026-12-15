@@ -20,5 +20,6 @@ data class AppSettings(
     val paletteX: Float = 0.72f,
     val paletteY: Float = 0.02f,
     val paletteCollapsed: Boolean = true,
+    val paletteVertical: Boolean = false,
     val backupTreeUri: String? = null
 )

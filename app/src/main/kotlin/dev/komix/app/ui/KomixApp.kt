@@ -187,6 +187,9 @@ fun KomixApp(settingsRepository: SettingsRepository) {
         onPaletteCollapsed = { collapsed ->
             scope.launch { settingsRepository.setPaletteCollapsed(collapsed) }
         },
+        onPaletteVerticalChange = { vertical ->
+            scope.launch { settingsRepository.setPaletteVertical(vertical) }
+        },
         onOpenSettings = { showSettings = true }
     )
 

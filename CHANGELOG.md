@@ -6,6 +6,20 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.27.1] - 2026-12-15
+
+### Added
+
+- Tool palette orientation toggle switches the expanded palette between a wide
+  wrapping horizontal layout and a narrow vertical layout; the preference is
+  persisted.
+
+### Fixed
+
+- Portrait/narrow layouts use a compact top toolbar with a single-line title,
+  save state, and evenly spaced icon actions, eliminating the large gap caused
+  by wrapping export/menu labels.
+
 ## [1.27.0] - 2026-12-15
 
 ### Added

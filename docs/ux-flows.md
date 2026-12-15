@@ -274,3 +274,11 @@ feedback.
 Each scene layer in **Ink & layers** has an opacity slider from 0–100%, so the
 construction guide layer can be dimmed for tracing or a traced layer can be
 strengthened. Changes are undoable.
+
+
+## Palette orientation and compact toolbar
+
+The expanded palette header has an orientation toggle: horizontal wraps icons
+across the available width, while vertical stacks icons in a narrow column.
+On narrow/portrait screens the top toolbar uses a title row plus a single row of
+icon actions so labels never wrap and create a large gap.
