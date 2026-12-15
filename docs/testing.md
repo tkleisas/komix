@@ -431,8 +431,9 @@ Loomis head, face grid, body proportions, hand, foot, mannequin, and planar head
 Gesture tests verify that multi-event drags apply incremental deltas rather than
 compounding the cumulative pointer total, and that rotated scaffold selection
 bounds swap to match the transformed geometry. UI tests open the figure dialog,
-confirm the preview stays visible while the settings scroll, and add a Loomis
-head with the selected view.
+confirm the preview stays visible while the settings scroll, add a Loomis head,
+and confirm the Edit construction preview remains fixed while scrolling and
+orbiting an existing 3D head.
 
 ## 3D scaffold models
 

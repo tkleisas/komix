@@ -259,3 +259,11 @@ construction** action opens scale, rotation, flip, lock, 3D orbit/tilt (for 3D
 head/hand/foot models), and delete controls. A contextual **Delete guide** icon
 next to Edit construction removes the selected guide immediately; deletion is
 undoable.
+
+
+## Construction edit preview
+
+Edit construction keeps a live transformed scaffold preview fixed at the top of
+the dialog. All controls scroll beneath it; scale, rotation, flips, and 3D
+orbit/tilt update the preview immediately, so the dialog never hides the visual
+feedback.

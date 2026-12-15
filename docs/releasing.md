@@ -245,13 +245,12 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.26.2` patch lets existing 3D guides be re-orbited and re-tilted from
-Edit construction and adds a direct Delete guide action to the contextual
-palette so a selected Loomis head can be removed immediately. The full 87-test
-suite passes and the API 29/API 35 CI matrix remains green. No outstanding
-milestone backlog remains.
+The `v1.26.3` patch keeps a live transformed scaffold preview fixed at the top
+of Edit construction so scale, rotation, flip, and 3D orbit/tilt changes are
+visible while editing. The full 87-test suite passes and the API 29/API 35 CI
+matrix remains green. No outstanding milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.26.2>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.26.3>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

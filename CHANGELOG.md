@@ -6,6 +6,15 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.26.3] - 2026-12-15
+
+### Added
+
+- **Edit construction** now shows a fixed live preview at the top of the
+  dialog, with all transform, orbit, lock, and delete controls in a scrollable
+  area beneath it. Scale, rotation, flips, and 3D orbit/tilt update the preview
+  as sliders move.
+
 ## [1.26.2] - 2026-12-15
 
 ### Added

@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -37,6 +41,7 @@ private const val MAX_SCAFFOLD_SCALE = 4f
 private const val SCAFFOLD_ROTATION_LIMIT = 180f
 private const val MODEL_ORBIT_LIMIT = 180f
 private const val MODEL_PITCH_LIMIT = 60f
+private const val MIN_PREVIEW_RELATIVE_SCALE = 0.05f
 
 @Composable
 fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
@@ -64,84 +69,119 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
         block.spec is ScaffoldSpec.Hand3D ||
         block.spec is ScaffoldSpec.Foot3D
     val lockDescription = stringResource(R.string.scaffold_lock)
+    val previewSpec = when (val spec = block.spec) {
+        is ScaffoldSpec.LoomisHead3D -> spec.copy(
+            yawDegrees = modelOrbit,
+            pitchDegrees = modelPitch
+        )
+
+        is ScaffoldSpec.Hand3D -> spec.copy(
+            yawDegrees = modelOrbit,
+            pitchDegrees = modelPitch
+        )
+
+        is ScaffoldSpec.Foot3D -> spec.copy(
+            yawDegrees = modelOrbit,
+            pitchDegrees = modelPitch
+        )
+
+        else -> spec
+    }
+    val previewScale = (scale / block.transform.scale).coerceAtLeast(MIN_PREVIEW_RELATIVE_SCALE)
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.scaffold_title)) },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(stringResource(R.string.scaffold_scale, scale))
-                Slider(
-                    value = scale,
-                    onValueChange = { scale = it },
-                    valueRange = MIN_SCAFFOLD_SCALE..MAX_SCAFFOLD_SCALE,
+            Column(modifier = Modifier.fillMaxWidth()) {
+                ScaffoldPreview(
+                    spec = previewSpec,
+                    scale = previewScale,
+                    rotationDegrees = rotation,
+                    flipX = flipX,
+                    flipY = flipY,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag(EditorTestTags.SCAFFOLD_SCALE)
+                        .height(180.dp)
                 )
-                if (is3DModel) {
-                    Text(stringResource(R.string.mannequin_orbit, modelOrbit.roundToInt()))
-                    Slider(
-                        value = modelOrbit,
-                        onValueChange = { modelOrbit = it },
-                        valueRange = -MODEL_ORBIT_LIMIT..MODEL_ORBIT_LIMIT,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(EditorTestTags.SCAFFOLD_ORBIT)
-                    )
-                    Text(stringResource(R.string.mannequin_pitch, modelPitch.roundToInt()))
-                    Slider(
-                        value = modelPitch,
-                        onValueChange = { modelPitch = it },
-                        valueRange = -MODEL_PITCH_LIMIT..MODEL_PITCH_LIMIT,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(EditorTestTags.SCAFFOLD_PITCH)
-                    )
-                }
-                Text(stringResource(R.string.scaffold_rotation, rotation.roundToInt()))
-                Slider(
-                    value = rotation,
-                    onValueChange = { rotation = it },
-                    valueRange = -SCAFFOLD_ROTATION_LIMIT..SCAFFOLD_ROTATION_LIMIT,
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag(EditorTestTags.SCAFFOLD_ROTATION)
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = flipX,
-                        onClick = { flipX = !flipX },
-                        label = { Text(stringResource(R.string.scaffold_flip_x)) },
-                        modifier = Modifier.testTag(EditorTestTags.SCAFFOLD_FLIP_X)
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(stringResource(R.string.scaffold_scale, scale))
+                    Slider(
+                        value = scale,
+                        onValueChange = { scale = it },
+                        valueRange = MIN_SCAFFOLD_SCALE..MAX_SCAFFOLD_SCALE,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(EditorTestTags.SCAFFOLD_SCALE)
                     )
-                    FilterChip(
-                        selected = flipY,
-                        onClick = { flipY = !flipY },
-                        label = { Text(stringResource(R.string.scaffold_flip_y)) },
-                        modifier = Modifier.testTag(EditorTestTags.SCAFFOLD_FLIP_Y)
+                    if (is3DModel) {
+                        Text(stringResource(R.string.mannequin_orbit, modelOrbit.roundToInt()))
+                        Slider(
+                            value = modelOrbit,
+                            onValueChange = { modelOrbit = it },
+                            valueRange = -MODEL_ORBIT_LIMIT..MODEL_ORBIT_LIMIT,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(EditorTestTags.SCAFFOLD_ORBIT)
+                        )
+                        Text(stringResource(R.string.mannequin_pitch, modelPitch.roundToInt()))
+                        Slider(
+                            value = modelPitch,
+                            onValueChange = { modelPitch = it },
+                            valueRange = -MODEL_PITCH_LIMIT..MODEL_PITCH_LIMIT,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(EditorTestTags.SCAFFOLD_PITCH)
+                        )
+                    }
+                    Text(stringResource(R.string.scaffold_rotation, rotation.roundToInt()))
+                    Slider(
+                        value = rotation,
+                        onValueChange = { rotation = it },
+                        valueRange = -SCAFFOLD_ROTATION_LIMIT..SCAFFOLD_ROTATION_LIMIT,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(EditorTestTags.SCAFFOLD_ROTATION)
                     )
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FilterChip(
+                            selected = flipX,
+                            onClick = { flipX = !flipX },
+                            label = { Text(stringResource(R.string.scaffold_flip_x)) },
+                            modifier = Modifier.testTag(EditorTestTags.SCAFFOLD_FLIP_X)
+                        )
+                        FilterChip(
+                            selected = flipY,
+                            onClick = { flipY = !flipY },
+                            label = { Text(stringResource(R.string.scaffold_flip_y)) },
+                            modifier = Modifier.testTag(EditorTestTags.SCAFFOLD_FLIP_Y)
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.scaffold_lock),
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = locked,
+                            onCheckedChange = { locked = it },
+                            modifier = Modifier
+                                .semantics { contentDescription = lockDescription }
+                                .testTag(EditorTestTags.SCAFFOLD_LOCK)
+                        )
+                    }
                     Text(
-                        text = stringResource(R.string.scaffold_lock),
-                        modifier = Modifier.weight(1f)
-                    )
-                    Switch(
-                        checked = locked,
-                        onCheckedChange = { locked = it },
-                        modifier = Modifier
-                            .semantics { contentDescription = lockDescription }
-                            .testTag(EditorTestTags.SCAFFOLD_LOCK)
+                        text = stringResource(R.string.mannequin_hint),
+                        style = MaterialTheme.typography.bodySmall
                     )
                 }
-                Text(
-                    text = stringResource(R.string.mannequin_hint),
-                    style = MaterialTheme.typography.bodySmall
-                )
             }
         },
         confirmButton = {

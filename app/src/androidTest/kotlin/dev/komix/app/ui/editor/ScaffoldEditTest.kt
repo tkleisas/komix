@@ -3,6 +3,7 @@ package dev.komix.app.ui.editor
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -90,10 +91,13 @@ class ScaffoldEditTest {
         }
 
         compose.onNodeWithTag(EditorTestTags.SCAFFOLD_EDIT).performScrollTo().performClick()
-        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_ORBIT).performSemanticsAction(
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_PREVIEW).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_LOCK).performScrollTo()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_PREVIEW).assertIsDisplayed()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_ORBIT).performScrollTo().performSemanticsAction(
             SemanticsActions.SetProgress
         ) { it(60f) }
-        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_PITCH).performSemanticsAction(
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_PITCH).performScrollTo().performSemanticsAction(
             SemanticsActions.SetProgress
         ) { it(20f) }
         compose.onNodeWithTag(EditorTestTags.SCAFFOLD_APPLY).performClick()
