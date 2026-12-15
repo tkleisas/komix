@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,10 +45,12 @@ import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
 import dev.komix.core.model.LayerKind
+import kotlin.math.roundToInt
 
 private const val MIN_INK_SIZE_PT = 0.5f
 private const val MAX_INK_SIZE_PT = 24f
 private const val MAX_INK_PREVIEW_DP = 24f
+private const val PERCENT_SCALE = 100
 
 @Composable
 fun InkLayersDialog(editor: EditorStateHolder, onTransformSelection: () -> Unit, onDismiss: () -> Unit) {
@@ -201,58 +204,74 @@ private fun LayerRow(
     canMoveUp: Boolean,
     canMoveDown: Boolean
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 4.dp)
-        ) {
-            Text(text = layer.name)
-            Text(
-                text = stringResource(layer.kind.labelRes()),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+    var opacity by remember(layer.id, layer.opacity) { mutableFloatStateOf(layer.opacity) }
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 4.dp)
+            ) {
+                Text(text = layer.name)
+                Text(
+                    text = stringResource(layer.kind.labelRes()),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            IconButton(
+                onClick = { editor.panels.moveLayer(layer.id, 1) },
+                enabled = canMoveUp,
+                modifier = Modifier
+                    .size(34.dp)
+                    .testTag(EditorTestTags.layerUp(layer.id.value))
+            ) {
+                Icon(
+                    Icons.Outlined.KeyboardArrowUp,
+                    contentDescription = stringResource(R.string.layer_move_up)
+                )
+            }
+            IconButton(
+                onClick = { editor.panels.moveLayer(layer.id, -1) },
+                enabled = canMoveDown,
+                modifier = Modifier
+                    .size(34.dp)
+                    .testTag(EditorTestTags.layerDown(layer.id.value))
+            ) {
+                Icon(
+                    Icons.Outlined.KeyboardArrowDown,
+                    contentDescription = stringResource(R.string.layer_move_down)
+                )
+            }
+            val visibleDescription = stringResource(R.string.layer_visible_for, layer.name)
+            val lockedDescription = stringResource(R.string.layer_locked_for, layer.name)
+            Switch(
+                checked = layer.visible,
+                onCheckedChange = { editor.panels.setLayerVisible(layer.id, it) },
+                modifier = Modifier
+                    .semantics { contentDescription = visibleDescription }
+                    .testTag(EditorTestTags.layerVisible(layer.id.value))
+            )
+            Switch(
+                checked = layer.locked,
+                onCheckedChange = { editor.panels.setLayerLocked(layer.id, it) },
+                modifier = Modifier
+                    .semantics { contentDescription = lockedDescription }
+                    .testTag(EditorTestTags.layerLocked(layer.id.value))
             )
         }
-        IconButton(
-            onClick = { editor.panels.moveLayer(layer.id, 1) },
-            enabled = canMoveUp,
-            modifier = Modifier
-                .size(34.dp)
-                .testTag(EditorTestTags.layerUp(layer.id.value))
-        ) {
-            Icon(
-                Icons.Outlined.KeyboardArrowUp,
-                contentDescription = stringResource(R.string.layer_move_up)
-            )
-        }
-        IconButton(
-            onClick = { editor.panels.moveLayer(layer.id, -1) },
-            enabled = canMoveDown,
-            modifier = Modifier
-                .size(34.dp)
-                .testTag(EditorTestTags.layerDown(layer.id.value))
-        ) {
-            Icon(
-                Icons.Outlined.KeyboardArrowDown,
-                contentDescription = stringResource(R.string.layer_move_down)
-            )
-        }
-        val visibleDescription = stringResource(R.string.layer_visible_for, layer.name)
-        val lockedDescription = stringResource(R.string.layer_locked_for, layer.name)
-        Switch(
-            checked = layer.visible,
-            onCheckedChange = { editor.panels.setLayerVisible(layer.id, it) },
-            modifier = Modifier
-                .semantics { contentDescription = visibleDescription }
-                .testTag(EditorTestTags.layerVisible(layer.id.value))
+        Text(
+            text = stringResource(R.string.layer_opacity, (opacity * PERCENT_SCALE).roundToInt()),
+            style = MaterialTheme.typography.labelSmall
         )
-        Switch(
-            checked = layer.locked,
-            onCheckedChange = { editor.panels.setLayerLocked(layer.id, it) },
+        Slider(
+            value = opacity,
+            onValueChange = { opacity = it },
+            onValueChangeFinished = { editor.panels.setLayerOpacity(layer.id, opacity) },
+            valueRange = 0f..1f,
             modifier = Modifier
-                .semantics { contentDescription = lockedDescription }
-                .testTag(EditorTestTags.layerLocked(layer.id.value))
+                .fillMaxWidth()
+                .testTag(EditorTestTags.layerOpacity(layer.id.value))
         )
     }
 }

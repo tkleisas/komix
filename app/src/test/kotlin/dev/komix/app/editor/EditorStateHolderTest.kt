@@ -767,6 +767,19 @@ class EditorStateHolderTest {
     }
 
     @Test
+    fun `layer opacity changes and undoes`() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        val layer = requireNotNull(editor.activePanel?.scene?.layerOfKind(LayerKind.GUIDES))
+        assertEquals(1f, layer.opacity)
+
+        editor.panels.setLayerOpacity(layer.id, 0.25f)
+
+        assertEquals(0.25f, requireNotNull(editor.activePanel).scene.layer(layer.id)!!.opacity)
+        editor.undo()
+        assertEquals(1f, requireNotNull(editor.activePanel).scene.layer(layer.id)!!.opacity)
+    }
+
+    @Test
     fun `adding a scene layer appends it and undoes`() {
         val editor = EditorStateHolder(SampleDocument.create())
         val before = requireNotNull(editor.activePanel).scene.layers.size

@@ -33,7 +33,6 @@ import dev.komix.core.model.CustomPose
 import dev.komix.core.model.MannequinBodyType
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
-import dev.komix.core.model.PlanarHeadView
 import dev.komix.core.model.ScaffoldSpec
 import kotlin.math.abs
 
@@ -75,8 +74,6 @@ data class MannequinDialogActions(
 @Composable
 fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActions, onDismiss: () -> Unit) {
     var mode by remember { mutableStateOf(FigureMode.MANNEQUIN) }
-    var planarView by remember { mutableStateOf(PlanarHeadView.FRONT) }
-    var showPlanes by remember { mutableStateOf(true) }
     var bodyHeadUnits by remember {
         mutableStateOf(ScaffoldSpec.BodyProportions.DEFAULT_HEAD_UNITS)
     }
@@ -122,7 +119,7 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
     fun previewSpec(): ScaffoldSpec = when (mode) {
         FigureMode.MANNEQUIN -> currentSpec()
         FigureMode.LOOMIS -> ScaffoldSpec.LoomisHead3D(yaw, pitch)
-        FigureMode.PLANAR -> ScaffoldSpec.PlanarHead(planarView, showPlanes)
+        FigureMode.PLANAR -> ScaffoldSpec.PlanarHead3D(yaw, pitch)
         FigureMode.BODY -> ScaffoldSpec.BodyProportions(bodyHeadUnits)
         FigureMode.HAND -> ScaffoldSpec.Hand3D(yaw, pitch)
         FigureMode.FOOT -> ScaffoldSpec.Foot3D(yaw, pitch)
@@ -208,25 +205,7 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                         }
 
                         FigureMode.PLANAR -> {
-                            Text(stringResource(R.string.planar_view))
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                PlanarHeadView.entries.forEach { view ->
-                                    FilterChip(
-                                        selected = planarView == view,
-                                        onClick = { planarView = view },
-                                        label = { Text(stringResource(view.labelRes())) }
-                                    )
-                                }
-                            }
-                            FilterChip(
-                                selected = showPlanes,
-                                onClick = { showPlanes = !showPlanes },
-                                label = { Text(stringResource(R.string.planar_show_planes)) }
-                            )
-                            Text(
-                                text = stringResource(R.string.planar_hint),
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                            OrbitControls(yaw, pitch, onYaw = { yaw = it }, onPitch = { pitch = it })
                         }
 
                         FigureMode.BODY -> {
@@ -407,7 +386,7 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                     val spec = when (mode) {
                         FigureMode.MANNEQUIN -> currentSpec()
                         FigureMode.LOOMIS -> ScaffoldSpec.LoomisHead3D(yaw, pitch)
-                        FigureMode.PLANAR -> ScaffoldSpec.PlanarHead(planarView, showPlanes)
+                        FigureMode.PLANAR -> ScaffoldSpec.PlanarHead3D(yaw, pitch)
                         FigureMode.BODY -> ScaffoldSpec.BodyProportions(bodyHeadUnits)
                         FigureMode.HAND -> ScaffoldSpec.Hand3D(yaw, pitch)
                         FigureMode.FOOT -> ScaffoldSpec.Foot3D(yaw, pitch)
@@ -468,12 +447,6 @@ private fun FigureMode.addTag(): String = when (this) {
     FigureMode.BODY -> EditorTestTags.BODY_ADD
     FigureMode.HAND -> EditorTestTags.HAND_ADD
     FigureMode.FOOT -> EditorTestTags.FOOT_ADD
-}
-
-private fun PlanarHeadView.labelRes(): Int = when (this) {
-    PlanarHeadView.FRONT -> R.string.planar_front
-    PlanarHeadView.THREE_QUARTER -> R.string.planar_three_quarter
-    PlanarHeadView.PROFILE -> R.string.planar_profile
 }
 
 private fun MannequinBodyType.labelRes(): Int = when (this) {

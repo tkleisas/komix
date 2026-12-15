@@ -15,6 +15,7 @@ object ScaffoldEngine {
         is ScaffoldSpec.LoomisHead3D -> Mesh3DScaffold.build(spec)
         is ScaffoldSpec.Hand3D -> Mesh3DScaffold.build(spec)
         is ScaffoldSpec.Foot3D -> Mesh3DScaffold.build(spec)
+        is ScaffoldSpec.PlanarHead3D -> Mesh3DScaffold.build(spec)
         is ScaffoldSpec.Mannequin3D -> MannequinScaffold.build(spec)
         is ScaffoldSpec.PlanarHead -> PlanarHeadScaffold.build(spec)
     }.transformed(block.transform)

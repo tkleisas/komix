@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-15
+
+### Added
+
+- Rebuilt the Blender hand and foot as organic connected meshes with smoother
+  silhouettes, better finger/thumb structure, and a lofted foot with toes.
+- Added a faceted 3D planar head model with orbit/tilt controls, replacing the
+  flat planar-head template in the figure picker.
+- Per-layer opacity sliders in **Ink & layers** so scaffolding, reference/trace
+  layers, colour, tone, ink, and lettering layers can be dimmed or strengthened.
+
+### Changed
+
+- Blender generator now emits separate mesh factory functions to keep generated
+  class initialization within JVM method-size limits.
+
 ## [1.26.3] - 2026-12-15
 
 ### Added

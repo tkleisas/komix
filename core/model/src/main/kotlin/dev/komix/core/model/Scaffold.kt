@@ -9,6 +9,7 @@ enum class ScaffoldKind {
     LOOMIS_HEAD_3D,
     HAND_3D,
     FOOT_3D,
+    PLANAR_HEAD_3D,
     MANNEQUIN_3D,
     PLANAR_HEAD
 }
@@ -188,6 +189,17 @@ sealed interface ScaffoldSpec {
     data class PlanarHead(val view: PlanarHeadView = PlanarHeadView.FRONT, val showPlanes: Boolean = true) :
         ScaffoldSpec {
         override val kind: ScaffoldKind = ScaffoldKind.PLANAR_HEAD
+    }
+
+    data class PlanarHead3D(val yawDegrees: Float = 0f, val pitchDegrees: Float = 0f, val showFacets: Boolean = true) :
+        ScaffoldSpec {
+        init {
+            require(yawDegrees.isFinite() && pitchDegrees.isFinite()) {
+                "3D planar head angles must be finite"
+            }
+        }
+
+        override val kind: ScaffoldKind = ScaffoldKind.PLANAR_HEAD_3D
     }
 }
 

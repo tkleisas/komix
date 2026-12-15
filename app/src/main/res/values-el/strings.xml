@@ -147,6 +147,7 @@
     <string name="layer_title">Επίπεδα σκηνής</string>
     <string name="layer_visible">Ορατό</string>
     <string name="layer_locked">Κλειδωμένο</string>
+    <string name="layer_opacity">Αδιαφάνεια %1$d%%</string>
     <string name="layer_move_up">Μετακίνηση επιπέδου πάνω</string>
     <string name="layer_move_down">Μετακίνηση επιπέδου κάτω</string>
     <string name="layer_add">Προσθήκη επιπέδου</string>

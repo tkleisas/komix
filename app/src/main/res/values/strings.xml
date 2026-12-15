@@ -147,6 +147,7 @@
     <string name="layer_title">Scene layers</string>
     <string name="layer_visible">Visible</string>
     <string name="layer_locked">Locked</string>
+    <string name="layer_opacity">Opacity %1$d%%</string>
     <string name="layer_move_up">Move layer up</string>
     <string name="layer_move_down">Move layer down</string>
     <string name="layer_add">Add layer</string>

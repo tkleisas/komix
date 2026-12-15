@@ -758,8 +758,8 @@ Performance budgets on the Lenovo Tab Plus:
 
 ## Blender-generated 3D models
 
-Loomis heads, hands, and feet use low-poly meshes generated from Blender and
-embedded as Kotlin vertex/face data. The scaffold renderer projects each face
+Loomis heads, planar heads, hands, and feet use low-poly meshes generated from
+Blender and embedded as Kotlin vertex/face data. The scaffold renderer projects each face
 with the shared orbit camera, culls back faces, shades by a fixed light
 direction, and emits depth-sorted faceted polygons. The Loomis head overlays
 3D eye and iris outlines, nose contours, outer/inner ear outlines, and Loomis

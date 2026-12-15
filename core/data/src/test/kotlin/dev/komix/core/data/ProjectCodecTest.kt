@@ -51,7 +51,8 @@ class ProjectCodecTest {
             seventhScaffold = ScaffoldSpec.Foot(FootView.THREE_QUARTER, showToes = false),
             eighthScaffold = ScaffoldSpec.LoomisHead3D(yawDegrees = 25f, pitchDegrees = -8f),
             ninthScaffold = ScaffoldSpec.Hand3D(yawDegrees = 40f),
-            tenthScaffold = ScaffoldSpec.Foot3D(pitchDegrees = 15f, showFacets = false)
+            tenthScaffold = ScaffoldSpec.Foot3D(pitchDegrees = 15f, showFacets = false),
+            eleventhScaffold = ScaffoldSpec.PlanarHead3D(yawDegrees = 30f)
         )
 
         assertEquals(project, ProjectCodec.decode(ProjectCodec.encode(project)))

@@ -170,6 +170,8 @@ object EditorTestTags {
 
     fun layerDown(layerId: String): String = "layer-down-$layerId"
 
+    fun layerOpacity(layerId: String): String = "layer-opacity-$layerId"
+
     fun layoutPreset(name: String): String = "layout-preset-$name"
 
     fun selectionMoveTo(panelId: String): String = "selection-move-$panelId"

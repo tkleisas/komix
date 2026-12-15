@@ -132,8 +132,9 @@ class ScaffoldEngineTest {
         )
         val hand = ScaffoldEngine.build(block(ScaffoldSpec.Hand3D()))
         val foot = ScaffoldEngine.build(block(ScaffoldSpec.Foot3D()))
+        val planar = ScaffoldEngine.build(block(ScaffoldSpec.PlanarHead3D()))
 
-        listOf(head, hand, foot).forEach { model ->
+        listOf(head, hand, foot, planar).forEach { model ->
             assertTrue(model.primitives.any { it is GuidePrimitive.Face })
             assertTrue(model.bounds.width > 20f)
             assertTrue(model.bounds.height > 20f)

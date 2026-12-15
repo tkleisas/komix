@@ -8,7 +8,7 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.26.3 is the current release. Every milestone in
+**Status:** 1.27.0 is the current release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
@@ -23,14 +23,15 @@ pressure ink with wet/dry handoff, whole-stroke erasing, lasso selection with
 move, rotation, deletion, and cross-panel moves, project-level undo/redo, and a
 compact icon-only palette that wraps all tools without horizontal scrolling when
 screen space allows, a unified Ink & layers dialog for ink colour, brush size,
-selection actions, and layer management, and a full-screen focus mode.
+selection actions, per-layer opacity, and layer management, and a full-screen
+focus mode.
 
 Composition and construction include panel creation, cloning, moving, resizing,
 2×2/3×2/splash layout presets, panel border styles, reading-order controls,
 layer creation/reorder/visibility/lock, paper grain/fibre/canvas textures, and
 Loomis, face-grid, planar-head, body-proportion, hand, foot, and poseable 3D
-mannequin scaffolds. Loomis heads, hands, and feet use Blender-generated
-faceted 3D construction meshes with orbit controls; the figure dialog keeps a
+mannequin scaffolds. Loomis heads, planar heads, hands, and feet use
+Blender-generated faceted 3D construction meshes with orbit controls; the figure dialog keeps a
 live preview fixed above scrollable controls, so pose and camera changes are
 visible immediately. Custom
 poses, numeric IK joint dragging, anatomy and perspective aids, scaffold

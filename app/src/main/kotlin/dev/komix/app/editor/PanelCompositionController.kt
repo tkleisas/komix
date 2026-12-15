@@ -274,6 +274,13 @@ class PanelCompositionController(
         if (layer.locked != locked) updateLayer(layerId) { it.copy(locked = locked) }
     }
 
+    fun setLayerOpacity(layerId: LayerId, opacity: Float) {
+        require(opacity.isFinite()) { "Layer opacity must be finite" }
+        val layer = activePanel()?.scene?.layer(layerId) ?: return
+        val clamped = opacity.coerceIn(0f, 1f)
+        if (layer.opacity != clamped) updateLayer(layerId) { it.copy(opacity = clamped) }
+    }
+
     private fun updateLayer(layerId: LayerId, transform: (SceneLayer) -> SceneLayer) {
         val panel = activePanel() ?: return
         commit(UpdatePanel(page().id, panel, panel.withLayer(layerId, transform)))

@@ -205,6 +205,15 @@ private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec)
         style = style.toDto()
     )
 
+    is ScaffoldSpec.PlanarHead3D -> ScaffoldDto(
+        kind = current.kind.name,
+        yawDegrees = current.yawDegrees,
+        pitchDegrees = current.pitchDegrees,
+        showFacets = current.showFacets,
+        transform = transform.toDto(),
+        style = style.toDto()
+    )
+
     is ScaffoldSpec.Mannequin3D -> ScaffoldDto(
         kind = current.kind.name,
         mannequinPose = current.pose.name,
@@ -242,6 +251,7 @@ private fun ScaffoldDto.toSpec(): ScaffoldSpec = when (enumValue<ScaffoldKind>(k
     ScaffoldKind.LOOMIS_HEAD_3D -> loomis3DSpec()
     ScaffoldKind.HAND_3D -> hand3DSpec()
     ScaffoldKind.FOOT_3D -> foot3DSpec()
+    ScaffoldKind.PLANAR_HEAD_3D -> planarHead3DSpec()
     ScaffoldKind.MANNEQUIN_3D -> mannequinSpec()
     ScaffoldKind.PLANAR_HEAD -> planarHeadSpec()
 }
@@ -283,6 +293,12 @@ private fun ScaffoldDto.hand3DSpec(): ScaffoldSpec.Hand3D = ScaffoldSpec.Hand3D(
 )
 
 private fun ScaffoldDto.foot3DSpec(): ScaffoldSpec.Foot3D = ScaffoldSpec.Foot3D(
+    yawDegrees = yawDegrees ?: 0f,
+    pitchDegrees = pitchDegrees ?: 0f,
+    showFacets = showFacets ?: true
+)
+
+private fun ScaffoldDto.planarHead3DSpec(): ScaffoldSpec.PlanarHead3D = ScaffoldSpec.PlanarHead3D(
     yawDegrees = yawDegrees ?: 0f,
     pitchDegrees = pitchDegrees ?: 0f,
     showFacets = showFacets ?: true

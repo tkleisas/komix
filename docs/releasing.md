@@ -245,12 +245,13 @@ Recommended repository settings:
 
 ## Current status
 
-The `v1.26.3` patch keeps a live transformed scaffold preview fixed at the top
-of Edit construction so scale, rotation, flip, and 3D orbit/tilt changes are
-visible while editing. The full 87-test suite passes and the API 29/API 35 CI
-matrix remains green. No outstanding milestone backlog remains.
+The `v1.27.0` release rebuilds the Blender hand, foot, and planar-head models
+as improved faceted 3D meshes, adds planar-head orbit controls, and adds
+per-layer opacity sliders for dimming scaffolding or tracing layers. The full
+87-test suite passes and the API 29/API 35 CI matrix remains green. No
+outstanding milestone backlog remains.
 
-Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.26.3>
+Latest release: <https://github.com/tkleisas/komix/releases/tag/v1.27.0>
 
 The signed test key is stored outside the repository; its passwords live only in
 GitHub Actions secrets and the local `~/.config/komix/release-signing.properties`

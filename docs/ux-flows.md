@@ -267,3 +267,10 @@ Edit construction keeps a live transformed scaffold preview fixed at the top of
 the dialog. All controls scroll beneath it; scale, rotation, flips, and 3D
 orbit/tilt update the preview immediately, so the dialog never hides the visual
 feedback.
+
+
+## Layer opacity
+
+Each scene layer in **Ink & layers** has an opacity slider from 0–100%, so the
+construction guide layer can be dimmed for tracing or a traced layer can be
+strengthened. Changes are undoable.

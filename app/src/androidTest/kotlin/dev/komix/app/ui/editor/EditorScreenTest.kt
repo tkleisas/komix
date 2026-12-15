@@ -516,7 +516,7 @@ class EditorScreenTest {
             assertTrue(
                 guides.any {
                     it is dev.komix.core.model.ScaffoldBlock &&
-                        it.spec is dev.komix.core.model.ScaffoldSpec.PlanarHead
+                        it.spec is dev.komix.core.model.ScaffoldSpec.PlanarHead3D
                 }
             )
         }

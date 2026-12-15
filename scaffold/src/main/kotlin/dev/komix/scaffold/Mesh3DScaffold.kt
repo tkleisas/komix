@@ -13,13 +13,14 @@ internal object Mesh3DScaffold {
     private const val HEAD_DISTANCE = 6.5f
     private const val HAND_DISTANCE = 7.5f
     private const val FOOT_DISTANCE = 7.0f
+    private const val PLANAR_HEAD_DISTANCE = 6.5f
     private const val RING_SEGMENTS = 14
     private const val FACE_MIN_SHADE = 0.35f
     private const val FEATURE_DEPTH_BIAS = 0.12f
     private val LIGHT = Vec3(-0.4f, 0.8f, -0.5f).normalized()
 
     fun build(spec: ScaffoldSpec.LoomisHead3D): ScaffoldDisplayList = build(
-        GeneratedScaffoldModels.HEAD,
+        GeneratedScaffoldModels.head(),
         spec.yawDegrees,
         spec.pitchDegrees,
         HEAD_DISTANCE,
@@ -27,10 +28,13 @@ internal object Mesh3DScaffold {
     )
 
     fun build(spec: ScaffoldSpec.Hand3D): ScaffoldDisplayList =
-        build(GeneratedScaffoldModels.HAND, spec.yawDegrees, spec.pitchDegrees, HAND_DISTANCE)
+        build(GeneratedScaffoldModels.hand(), spec.yawDegrees, spec.pitchDegrees, HAND_DISTANCE)
 
     fun build(spec: ScaffoldSpec.Foot3D): ScaffoldDisplayList =
-        build(GeneratedScaffoldModels.FOOT, spec.yawDegrees, spec.pitchDegrees, FOOT_DISTANCE)
+        build(GeneratedScaffoldModels.foot(), spec.yawDegrees, spec.pitchDegrees, FOOT_DISTANCE)
+
+    fun build(spec: ScaffoldSpec.PlanarHead3D): ScaffoldDisplayList =
+        build(GeneratedScaffoldModels.planarHead(), spec.yawDegrees, spec.pitchDegrees, PLANAR_HEAD_DISTANCE)
 
     private fun build(
         mesh: Mesh3DData,

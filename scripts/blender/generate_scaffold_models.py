@@ -9,6 +9,7 @@ The generated meshes are wireframe/shaded construction guides, not production ar
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -112,69 +113,147 @@ def make_head() -> bpy.types.Object:
     return join([skull, neck], "Head3D")
 
 
+def apply_modifiers(obj: bpy.types.Object) -> None:
+    bpy.context.view_layer.objects.active = obj
+    for modifier in list(obj.modifiers):
+        bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+
+def make_planar_head() -> bpy.types.Object:
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1.0, location=(0, 0, 4.15))
+    skull = bpy.context.object
+    skull.name = "planar_skull"
+    skull.scale = (0.78, 0.82, 0.95)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    for vertex in skull.data.vertices:
+        z = vertex.co.z
+        if z < 0.0:
+            factor = max(0.52, 1.0 + z * 0.42)
+            vertex.co.x *= factor
+            vertex.co.y *= factor
+        if vertex.co.y < 0:
+            vertex.co.y *= 0.9
+    neck = cylinder("planar_neck", (0, 0, 3.25), (0, 0, 3.75), 0.34)
+    joined = join([skull, neck], "PlanarHead3D")
+    decimate = joined.modifiers.new("decimate", "DECIMATE")
+    decimate.ratio = 0.42
+    apply_modifiers(joined)
+    return joined
+
+
 def make_hand() -> bpy.types.Object:
-    palm = cube("palm", (0, 0, 4.0), (0.95, 0.35, 1.0), 0.12)
-    parts = [palm]
-    finger_specs = [
-        (-0.52, 0.0, 4.0, 4.78, 0.13),
-        (-0.17, 0.0, 4.05, 5.05, 0.135),
-        (0.18, 0.0, 4.05, 5.0, 0.13),
-        (0.50, 0.0, 3.95, 4.75, 0.12),
+    verts = [
+        (0.0, 0.0, 3.55),
+        (0.0, 0.0, 3.85),
+        (0.0, 0.0, 4.15),
+        (0.0, 0.0, 4.38),
+        (-0.40, -0.02, 4.36),
+        (-0.13, -0.02, 4.38),
+        (0.14, -0.02, 4.38),
+        (0.40, -0.02, 4.36),
+        (-0.41, -0.03, 4.64),
+        (-0.135, -0.03, 4.72),
+        (0.145, -0.03, 4.68),
+        (0.41, -0.03, 4.54),
+        (-0.42, -0.08, 4.88),
+        (-0.14, -0.08, 5.04),
+        (0.15, -0.08, 4.94),
+        (0.42, -0.08, 4.72),
+        (-0.48, 0.0, 3.94),
+        (-0.80, -0.10, 4.02),
+        (-1.04, -0.22, 4.30),
     ]
-    for index, (x, y, start_z, end_z, radius) in enumerate(finger_specs):
-        base = (x, y, start_z)
-        mid = (x * 1.02, y, (start_z + end_z) / 2.0)
-        tip = (x * 1.04, y - 0.06, end_z)
-        parts.append(cylinder(f"finger_{index}_a", base, mid, radius))
-        parts.append(cylinder(f"finger_{index}_b", mid, tip, radius * 0.82))
-        parts.append(sphere(f"finger_{index}_tip", tip, (radius * 0.82, radius * 0.82, radius * 0.82), 8, 6))
-    thumb_base = (-0.88, -0.12, 3.9)
-    thumb_mid = (-1.28, -0.22, 4.22)
-    thumb_tip = (-1.42, -0.30, 4.62)
-    parts.append(cylinder("thumb_a", thumb_base, thumb_mid, 0.15))
-    parts.append(cylinder("thumb_b", thumb_mid, thumb_tip, 0.12))
-    parts.append(sphere("thumb_tip", thumb_tip, (0.12, 0.12, 0.12), 8, 6))
-    return join(parts, "Hand3D")
+    edges = [
+        (0, 1), (1, 2), (2, 3),
+        (3, 4), (3, 5), (3, 6), (3, 7),
+        (4, 8), (8, 12),
+        (5, 9), (9, 13),
+        (6, 10), (10, 14),
+        (7, 11), (11, 15),
+        (1, 16), (16, 17), (17, 18),
+    ]
+    radii = [
+        (0.24, 0.20), (0.44, 0.18), (0.55, 0.17), (0.48, 0.16),
+        (0.13, 0.13), (0.14, 0.14), (0.135, 0.135), (0.12, 0.12),
+        (0.12, 0.12), (0.125, 0.125), (0.12, 0.12), (0.11, 0.11),
+        (0.095, 0.095), (0.10, 0.10), (0.095, 0.095), (0.085, 0.085),
+        (0.17, 0.16), (0.15, 0.14), (0.11, 0.10),
+    ]
+    mesh = bpy.data.meshes.new("hand_mesh")
+    mesh.from_pydata(verts, edges, [])
+    mesh.update()
+    hand = bpy.data.objects.new("Hand3D", mesh)
+    bpy.context.collection.objects.link(hand)
+    bpy.context.view_layer.objects.active = hand
+    hand.select_set(True)
+    hand.modifiers.new("skin", "SKIN")
+    skin_data = hand.data.skin_vertices[0].data
+    for index, radius in enumerate(radii):
+        skin_data[index].radius = radius
+    subsurf = hand.modifiers.new("subsurf", "SUBSURF")
+    subsurf.levels = 1
+    subsurf.render_levels = 1
+    decimate = hand.modifiers.new("decimate", "DECIMATE")
+    decimate.ratio = 0.46
+    apply_modifiers(hand)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bm = bmesh.new()
+    bm.from_mesh(hand.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(hand.data)
+    bm.free()
+    return hand
 
 
 def make_foot() -> bpy.types.Object:
-    # A low-poly wedge, authored Z-up with the sole near z=3.15.
-    verts = [
-        (-0.48, 0.55, 3.15),
-        (0.48, 0.55, 3.15),
-        (0.38, -0.95, 3.15),
-        (-0.38, -0.95, 3.15),
-        (-0.40, 0.50, 4.05),
-        (0.40, 0.50, 4.05),
-        (0.30, -0.72, 3.72),
-        (-0.30, -0.72, 3.72),
+    segments = 8
+    rings = [
+        (0.64, 3.50, 0.28, 0.36),
+        (0.42, 3.55, 0.42, 0.48),
+        (0.05, 3.58, 0.47, 0.50),
+        (-0.35, 3.48, 0.54, 0.42),
+        (-0.75, 3.38, 0.62, 0.32),
+        (-1.02, 3.29, 0.58, 0.22),
     ]
-    faces = [
-        (0, 1, 2, 3),
-        (4, 7, 6, 5),
-        (0, 4, 5, 1),
-        (1, 5, 6, 2),
-        (2, 6, 7, 3),
-        (3, 7, 4, 0),
-    ]
+    verts = []
+    for y, center_z, width, height in rings:
+        for index in range(segments):
+            angle = index * 2.0 * 3.141592653589793 / segments
+            verts.append((width * math.cos(angle), y, center_z + height * math.sin(angle)))
+    faces = []
+    for ring in range(len(rings) - 1):
+        base = ring * segments
+        next_base = (ring + 1) * segments
+        for index in range(segments):
+            nxt = (index + 1) % segments
+            faces.append((base + index, base + nxt, next_base + nxt, next_base + index))
+    faces.append(tuple(reversed(range(segments))))
+    last = (len(rings) - 1) * segments
+    faces.append(tuple(last + index for index in range(segments)))
     mesh = bpy.data.meshes.new("foot_mesh")
     mesh.from_pydata(verts, [], faces)
     mesh.update()
     foot = bpy.data.objects.new("Foot3D", mesh)
     bpy.context.collection.objects.link(foot)
     parts = [foot]
-    for index, x in enumerate((-0.30, -0.15, 0.0, 0.15, 0.30)):
+    for index, x in enumerate((-0.32, -0.16, 0.0, 0.16, 0.32)):
         parts.append(
             sphere(
                 f"toe_{index}",
-                (x, -1.03, 3.24 + 0.02 * (2 - abs(index - 2))),
-                (0.11, 0.18, 0.10),
+                (x, -1.06, 3.24 + 0.02 * (2 - abs(index - 2))),
+                (0.115, 0.19, 0.105),
                 8,
                 6,
             )
         )
-    return join(parts, "Foot3D")
-
+    joined = join(parts, "Foot3D")
+    subsurf = joined.modifiers.new("subsurf", "SUBSURF")
+    subsurf.levels = 1
+    subsurf.render_levels = 1
+    decimate = joined.modifiers.new("decimate", "DECIMATE")
+    decimate.ratio = 0.5
+    apply_modifiers(joined)
+    return joined
 
 def export_model(obj: bpy.types.Object) -> dict:
     mesh = obj.data
@@ -192,7 +271,7 @@ def emit_kotlin(models: dict[str, dict], path: Path) -> None:
     lines = [
         "// Generated by scripts/blender/generate_scaffold_models.py. Do not edit by hand.",
         "",
-        "@file:Suppress(\"MagicNumber\", \"LargeClass\")",
+        "@file:Suppress(\"MagicNumber\", \"LargeClass\", \"LongMethod\")",
         "",
         "package dev.komix.scaffold",
         "",
@@ -200,8 +279,15 @@ def emit_kotlin(models: dict[str, dict], path: Path) -> None:
         "",
         "internal object GeneratedScaffoldModels {",
     ]
+    function_names = {
+        "HEAD": "head",
+        "HAND": "hand",
+        "FOOT": "foot",
+        "PLANAR_HEAD": "planarHead",
+    }
     for name, model in models.items():
-        lines.append(f"    val {name}: Mesh3DData = Mesh3DData(")
+        function = function_names[name]
+        lines.append(f"    fun {function}(): Mesh3DData = Mesh3DData(")
         lines.append("        vertices = listOf(")
         for x, y, z in model["vertices"]:
             lines.append(
@@ -226,6 +312,7 @@ def main() -> int:
         "HEAD": export_model(make_head()),
         "HAND": export_model(make_hand()),
         "FOOT": export_model(make_foot()),
+        "PLANAR_HEAD": export_model(make_planar_head()),
     }
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not args:
