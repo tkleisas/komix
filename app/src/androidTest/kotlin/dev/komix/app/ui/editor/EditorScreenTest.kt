@@ -319,7 +319,7 @@ class EditorScreenTest {
             }
         }
         compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performScrollTo().performClick()
-        compose.onNodeWithTag(EditorTestTags.FILL_BUCKET).performClick()
+        compose.onNodeWithTag(EditorTestTags.FILL_BUCKET).performScrollTo().performClick()
         compose.runOnIdle { assertEquals(EditorTool.BUCKET, editor.selectedTool) }
         compose.onNodeWithTag(EditorTestTags.PALETTE_COLLAPSE).performClick()
         compose.waitForIdle()
@@ -362,7 +362,7 @@ class EditorScreenTest {
             }
         }
         compose.onNodeWithTag(EditorTestTags.FILL_TOOL).performScrollTo().performClick()
-        compose.onNodeWithTag(EditorTestTags.FILL_LASSO).performClick()
+        compose.onNodeWithTag(EditorTestTags.FILL_LASSO).performScrollTo().performClick()
         compose.onNodeWithTag(EditorTestTags.PALETTE_COLLAPSE).performClick()
         compose.waitForIdle()
         val viewport = requireNotNull(editor.viewports.sceneViewport)

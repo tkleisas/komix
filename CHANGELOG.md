@@ -6,6 +6,13 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.29.2] - 2026-12-15
+
+### Fixed
+
+- Scrolled the fill dialog to the Bucket and Lasso Fill buttons in UI tests so
+  the taller preset palette remains reachable on small emulator screens.
+
 ## [1.29.1] - 2026-12-15
 
 ### Fixed
