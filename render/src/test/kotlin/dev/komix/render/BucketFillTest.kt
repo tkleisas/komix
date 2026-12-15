@@ -49,6 +49,21 @@ class BucketFillTest {
     }
 
     @Test
+    fun `expanded fill reaches the ink boundary without crossing it`() {
+        val width = 10
+        val height = 5
+        val boundary = BooleanArray(width * height)
+        for (y in 0 until height) boundary[y * width + 6] = true
+        val blocked = BucketFill.dilate(boundary, width, height, radius = 2)
+        val filled = BucketFill.fill(blocked, width, height, startX = 0, startY = 2)
+        val reached = BucketFill.dilate(filled, width, height, radius = 3)
+
+        assertTrue(reached[2 * width + 6])
+        assertFalse(reached[2 * width + 7])
+        assertTrue(reached[2 * width + 5])
+    }
+
+    @Test
     fun `dilation expands a single boundary pixel`() {
         val dilated = BucketFill.dilate(
             booleanArrayOf(false, false, false, false, true, false, false, false, false),

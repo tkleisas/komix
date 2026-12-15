@@ -21,6 +21,7 @@ object BucketMasker {
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val BLACK = 0xFF000000.toInt()
     private const val GAP_RADIUS_PX = 2
+    private const val FILL_REACH_RADIUS_PX = GAP_RADIUS_PX + 1
     private const val PNG_QUALITY = 100
 
     @Suppress("ReturnCount")
@@ -39,7 +40,10 @@ object BucketMasker {
         val blocked = BucketFill.dilate(boundary, width, height, GAP_RADIUS_PX)
         val filled = BucketFill.fill(blocked, width, height, startX, startY)
         if (!filled[startY * width + startX]) return null
-        return FillShape.Mask(encodeMask(filled, width, height))
+        // Expand back by the gap radius plus one pixel so the painted mask reaches
+        // the actual ink boundary instead of stopping short of the line.
+        val reached = BucketFill.dilate(filled, width, height, FILL_REACH_RADIUS_PX)
+        return FillShape.Mask(encodeMask(reached, width, height))
     }
 
     private fun renderBoundary(

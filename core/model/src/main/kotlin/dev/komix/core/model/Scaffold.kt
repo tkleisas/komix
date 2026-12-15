@@ -63,6 +63,11 @@ enum class PlanarHeadView {
     PROFILE
 }
 
+enum class LimbSide {
+    LEFT,
+    RIGHT
+}
+
 enum class HandView {
     PALM,
     BACK,
@@ -123,8 +128,12 @@ sealed interface ScaffoldSpec {
         override val kind: ScaffoldKind = ScaffoldKind.LOOMIS_HEAD_3D
     }
 
-    data class Hand3D(val yawDegrees: Float = 0f, val pitchDegrees: Float = 0f, val showFacets: Boolean = true) :
-        ScaffoldSpec {
+    data class Hand3D(
+        val yawDegrees: Float = 0f,
+        val pitchDegrees: Float = 0f,
+        val showFacets: Boolean = true,
+        val side: LimbSide = LimbSide.RIGHT
+    ) : ScaffoldSpec {
         init {
             require(yawDegrees.isFinite() && pitchDegrees.isFinite()) {
                 "3D hand angles must be finite"
@@ -134,8 +143,12 @@ sealed interface ScaffoldSpec {
         override val kind: ScaffoldKind = ScaffoldKind.HAND_3D
     }
 
-    data class Foot3D(val yawDegrees: Float = 0f, val pitchDegrees: Float = 0f, val showFacets: Boolean = true) :
-        ScaffoldSpec {
+    data class Foot3D(
+        val yawDegrees: Float = 0f,
+        val pitchDegrees: Float = 0f,
+        val showFacets: Boolean = true,
+        val side: LimbSide = LimbSide.LEFT
+    ) : ScaffoldSpec {
         init {
             require(yawDegrees.isFinite() && pitchDegrees.isFinite()) {
                 "3D foot angles must be finite"

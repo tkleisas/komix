@@ -8,7 +8,7 @@ geometric scaffolding, turn scenes into page panels, colour them with flat tones
 and halftones, letter them with bubbles and captions, and export the page as an
 image, a print-oriented PDF, or a camera-driven video.
 
-**Status:** 1.29.4 is the current release. Every milestone in
+**Status:** 1.30.0 is the current release. Every milestone in
 [PLAN.md](PLAN.md) is implemented; there is no outstanding milestone backlog.
 
 Projects are organized as **Book/issue → Story → Page → Panel → Scene**, with an
@@ -35,18 +35,19 @@ layer creation/reorder/visibility/lock, paper grain/fibre/canvas textures, and
 Loomis, face-grid, planar-head, body-proportion, hand, foot, and poseable 3D
 mannequin scaffolds. Loomis heads, planar heads, hands, and feet use detailed
 MakeHuman-derived anatomical construction meshes generated offline with MPFB2
-in Blender; the procedural mannequin rig remains poseable with preset poses,
-joint sliders, and numeric IK. The figure dialog keeps a live preview fixed
-above wrapping mode chips, view presets (front, 3/4, profile), and scrollable
+in Blender; hands and feet support explicit left and right anatomical versions,
+and the procedural mannequin rig remains poseable with preset poses, joint
+sliders, and numeric IK. The figure dialog keeps a live preview fixed above
+wrapping mode chips, view presets (front, 3/4, profile), and scrollable
 controls, so pose and camera changes are visible immediately. Edit
-construction adds live scale/rotation/flip, orbit/tilt for 3D guides, guide
-opacity, and quick palette dimming; scaffold locks and a bounded display-list
-cache are included.
+construction adds left/right limb switching, live scale/rotation/flip,
+orbit/tilt for 3D guides, guide opacity, and quick palette dimming; scaffold
+locks and a bounded display-list cache are included.
 
 Colour and lettering include flat colour, bucket/lasso fills, procedural tone
-fills, grouped colour palettes (basics, skin tones, ink/greys, vivid, earth,
-pastels, recent), a custom RGB/hex colour picker, and tap-to-recolour existing
-fills with the bucket tool. Editable panel/page bubbles use rich text runs and
+fills, gap-closing flood masks that reach the ink line, grouped colour palettes
+(basics, skin tones, ink/greys, vivid, earth, pastels, recent), a custom
+RGB/hex colour picker, and tap-to-recolour existing fills with the bucket tool. Editable panel/page bubbles use rich text runs and
 a bundled Comic Neue font, with in-canvas bubble resizing and tail editing.
 Camera-tour editing supports safe areas, 1080p/1440p, and 30/60 fps silent
 video export.
@@ -59,7 +60,7 @@ outlined text with configurable page margins, bleed, crop marks, and optional
 construction overlays; page-scene caching keeps editing responsive.
 
 The UI is localized in Greek with accessibility labels and large-font coverage.
-Quality gates include 97 connected tests on the Lenovo tablet, an API 29
+Quality gates include 99 connected tests on the Lenovo tablet, an API 29
 emulator pass, green API 29/API 35 CI instrumentation, a 40% Kover line-coverage
 floor, five Konsist architecture rules, Kotlin file-size budgets, Detekt class
 and method budgets, export-parity/PDF golden checks, a 1,000-stroke render

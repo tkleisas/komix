@@ -2,6 +2,7 @@
 
 package dev.komix.scaffold
 
+import dev.komix.core.model.LimbSide
 import dev.komix.core.model.ScaffoldSpec
 import kotlin.math.max
 
@@ -14,6 +15,8 @@ internal object Mesh3DScaffold {
     private const val FACE_MIN_SHADE = 0.35f
     private const val FEATURE_DEPTH_BIAS = 0.12f
     private val LIGHT = Vec3(-0.4f, 0.8f, -0.5f).normalized()
+    private val leftHand by lazy { GeneratedScaffoldModels.hand().mirroredX() }
+    private val rightFoot by lazy { GeneratedScaffoldModels.foot().mirroredX() }
 
     fun build(spec: ScaffoldSpec.LoomisHead3D): ScaffoldDisplayList = build(
         GeneratedScaffoldModels.head(),
@@ -23,11 +26,15 @@ internal object Mesh3DScaffold {
         features = GeneratedScaffoldModels.headFeatures()
     )
 
-    fun build(spec: ScaffoldSpec.Hand3D): ScaffoldDisplayList =
-        build(GeneratedScaffoldModels.hand(), spec.yawDegrees, spec.pitchDegrees, HAND_DISTANCE)
+    fun build(spec: ScaffoldSpec.Hand3D): ScaffoldDisplayList {
+        val mesh = if (spec.side == LimbSide.LEFT) leftHand else GeneratedScaffoldModels.hand()
+        return build(mesh, spec.yawDegrees, spec.pitchDegrees, HAND_DISTANCE)
+    }
 
-    fun build(spec: ScaffoldSpec.Foot3D): ScaffoldDisplayList =
-        build(GeneratedScaffoldModels.foot(), spec.yawDegrees, spec.pitchDegrees, FOOT_DISTANCE)
+    fun build(spec: ScaffoldSpec.Foot3D): ScaffoldDisplayList {
+        val mesh = if (spec.side == LimbSide.RIGHT) rightFoot else GeneratedScaffoldModels.foot()
+        return build(mesh, spec.yawDegrees, spec.pitchDegrees, FOOT_DISTANCE)
+    }
 
     fun build(spec: ScaffoldSpec.PlanarHead3D): ScaffoldDisplayList =
         build(GeneratedScaffoldModels.planarHead(), spec.yawDegrees, spec.pitchDegrees, PLANAR_HEAD_DISTANCE)
@@ -77,6 +84,11 @@ internal object Mesh3DScaffold {
             entries.sortedByDescending { it.depth }.map { it.primitive }
         )
     }
+
+    private fun Mesh3DData.mirroredX(): Mesh3DData = Mesh3DData(
+        vertices = vertices.map { Vec3(-it.x, it.y, it.z) },
+        faces = faces.map { face -> face.reversed() }
+    )
 
     private data class Entry(val primitive: GuidePrimitive, val depth: Float)
 }

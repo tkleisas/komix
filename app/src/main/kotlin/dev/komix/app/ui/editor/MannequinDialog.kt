@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.core.model.CustomPose
+import dev.komix.core.model.LimbSide
 import dev.komix.core.model.MannequinBodyType
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
@@ -83,6 +84,8 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
     var bodyType by remember { mutableStateOf(MannequinBodyType.NEUTRAL) }
     var yaw by remember { mutableFloatStateOf(DEFAULT_YAW_DEGREES) }
     var pitch by remember { mutableFloatStateOf(DEFAULT_PITCH_DEGREES) }
+    var handSide by remember { mutableStateOf(LimbSide.RIGHT) }
+    var footSide by remember { mutableStateOf(LimbSide.LEFT) }
     var height by remember { mutableFloatStateOf(DEFAULT_HEIGHT_HEAD_UNITS) }
     var torsoLean by remember { mutableFloatStateOf(0f) }
     var armSwingLeft by remember { mutableFloatStateOf(0f) }
@@ -120,8 +123,8 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
         FigureMode.LOOMIS -> ScaffoldSpec.LoomisHead3D(yaw, pitch)
         FigureMode.PLANAR -> ScaffoldSpec.PlanarHead3D(yaw, pitch)
         FigureMode.BODY -> ScaffoldSpec.BodyProportions(bodyHeadUnits)
-        FigureMode.HAND -> ScaffoldSpec.Hand3D(yaw, pitch)
-        FigureMode.FOOT -> ScaffoldSpec.Foot3D(yaw, pitch)
+        FigureMode.HAND -> ScaffoldSpec.Hand3D(yaw, pitch, side = handSide)
+        FigureMode.FOOT -> ScaffoldSpec.Foot3D(yaw, pitch, side = footSide)
     }
 
     fun applyCustom(custom: CustomPose) {
@@ -221,10 +224,20 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                         }
 
                         FigureMode.HAND -> {
+                            LimbSideChips(
+                                side = handSide,
+                                onSideChange = { handSide = it },
+                                tagPrefix = "hand"
+                            )
                             OrbitControls(yaw, pitch, onYaw = { yaw = it }, onPitch = { pitch = it })
                         }
 
                         FigureMode.FOOT -> {
+                            LimbSideChips(
+                                side = footSide,
+                                onSideChange = { footSide = it },
+                                tagPrefix = "foot"
+                            )
                             OrbitControls(yaw, pitch, onYaw = { yaw = it }, onPitch = { pitch = it })
                         }
 
@@ -379,8 +392,8 @@ fun MannequinDialog(customPoses: List<CustomPose>, actions: MannequinDialogActio
                         FigureMode.LOOMIS -> ScaffoldSpec.LoomisHead3D(yaw, pitch)
                         FigureMode.PLANAR -> ScaffoldSpec.PlanarHead3D(yaw, pitch)
                         FigureMode.BODY -> ScaffoldSpec.BodyProportions(bodyHeadUnits)
-                        FigureMode.HAND -> ScaffoldSpec.Hand3D(yaw, pitch)
-                        FigureMode.FOOT -> ScaffoldSpec.Foot3D(yaw, pitch)
+                        FigureMode.HAND -> ScaffoldSpec.Hand3D(yaw, pitch, side = handSide)
+                        FigureMode.FOOT -> ScaffoldSpec.Foot3D(yaw, pitch, side = footSide)
                     }
                     actions.onAdd(spec)
                     onDismiss()

@@ -9,6 +9,7 @@ import dev.komix.core.model.FootView
 import dev.komix.core.model.HandView
 import dev.komix.core.model.InkStroke
 import dev.komix.core.model.ItemId
+import dev.komix.core.model.LimbSide
 import dev.komix.core.model.LoomisView
 import dev.komix.core.model.MannequinBodyType
 import dev.komix.core.model.MannequinJoint
@@ -192,6 +193,7 @@ private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec)
         yawDegrees = current.yawDegrees,
         pitchDegrees = current.pitchDegrees,
         showFacets = current.showFacets,
+        side = current.side.name,
         transform = transform.toDto(),
         style = style.toDto()
     )
@@ -201,6 +203,7 @@ private fun ScaffoldBlock.scaffoldDto(): ScaffoldDto = when (val current = spec)
         yawDegrees = current.yawDegrees,
         pitchDegrees = current.pitchDegrees,
         showFacets = current.showFacets,
+        side = current.side.name,
         transform = transform.toDto(),
         style = style.toDto()
     )
@@ -289,13 +292,15 @@ private fun ScaffoldDto.loomis3DSpec(): ScaffoldSpec.LoomisHead3D = ScaffoldSpec
 private fun ScaffoldDto.hand3DSpec(): ScaffoldSpec.Hand3D = ScaffoldSpec.Hand3D(
     yawDegrees = yawDegrees ?: 0f,
     pitchDegrees = pitchDegrees ?: 0f,
-    showFacets = showFacets ?: true
+    showFacets = showFacets ?: true,
+    side = enumValue(side ?: LimbSide.RIGHT.name, "limb side")
 )
 
 private fun ScaffoldDto.foot3DSpec(): ScaffoldSpec.Foot3D = ScaffoldSpec.Foot3D(
     yawDegrees = yawDegrees ?: 0f,
     pitchDegrees = pitchDegrees ?: 0f,
-    showFacets = showFacets ?: true
+    showFacets = showFacets ?: true,
+    side = enumValue(side ?: LimbSide.LEFT.name, "limb side")
 )
 
 private fun ScaffoldDto.planarHead3DSpec(): ScaffoldSpec.PlanarHead3D = ScaffoldSpec.PlanarHead3D(

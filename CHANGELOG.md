@@ -6,6 +6,19 @@ semantic versioning.
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-15
+
+### Added
+
+- Left and right anatomical versions for 3D hand and foot guides. The figure
+  picker offers side chips, and **Edit construction** can switch an existing
+  hand or foot between left and right later. The side persists in project data.
+
+### Fixed
+
+- Bucket flood fills now expand back to the ink boundary after gap-closing, so
+  colour reaches the line instead of stopping several pixels short.
+
 ## [1.29.4] - 2026-12-15
 
 ### Fixed

@@ -213,17 +213,19 @@ controls beneath it, so the effect of a pose, camera, or proportion change is
 always visible. It offers mannequin, Loomis head, planar head, body proportions,
 hand, and foot modes as wrapping chips instead of a clipped horizontal row.
 3D modes include one-tap **Front**, **3/4**, and **Profile** view presets beside
-orbit and tilt sliders. Hand guides select palm, back, or side views with
-optional finger detail; foot guides select front, side, or three-quarter views
-with optional toes; the body chart selects four to ten head units.
+orbit and tilt sliders. Hand and foot guides offer **Left** and **Right** side
+chips for mirrored anatomical models. Hand guides also select palm, back, or
+side views with optional finger detail; foot guides select front, side, or
+three-quarter views with optional toes; the body chart selects four to ten head
+units.
 
 Selecting any construction guide exposes move, corner-resize, and rotation
 handles, plus **Edit construction**, **Dim guide**, and **Delete guide** in the
 palette. Edit construction offers scale, rotation, flips, lock, 3D view presets,
-orbit/tilt, guide opacity, deletion, and a live transformed preview. Move,
-resize, and rotate work for Loomis heads, face grids, body proportions, hands,
-feet, mannequins, and planar heads. Locked guides hide transform handles and
-ignore pose drags until unlocked.
+orbit/tilt, guide opacity, left/right side switching for hand and foot guides,
+deletion, and a live transformed preview. Move, resize, and rotate work for
+Loomis heads, face grids, body proportions, hands, feet, mannequins, and planar
+heads. Locked guides hide transform handles and ignore pose drags until unlocked.
 
 
 ## Backup folder and save state
@@ -280,8 +282,8 @@ detailed line work.
 
 With the Select tool, tap a guide to select it. The exposed **Edit
 construction** action opens scale, rotation, flip, lock, guide opacity, 3D view
-presets/orbit/tilt (for Loomis, planar, hand, foot, and mannequin guides), and
-delete controls. A contextual **Dim guide** icon toggles between normal and
+presets/orbit/tilt (for Loomis, planar, hand, foot, and mannequin guides),
+left/right side switching for hand and foot guides, and delete controls. A contextual **Dim guide** icon toggles between normal and
 subtle opacity for the selected guide, and **Delete guide** removes it
 immediately; both are undoable.
 

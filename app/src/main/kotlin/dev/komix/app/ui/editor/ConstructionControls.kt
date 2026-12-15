@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
+import dev.komix.core.model.LimbSide
 import kotlin.math.abs
 
 internal const val ORBIT_YAW_LIMIT = 180f
@@ -73,6 +74,31 @@ private fun ViewPresetChip(labelRes: Int, selected: Boolean, tag: String, onClic
         label = { Text(stringResource(labelRes)) },
         modifier = Modifier.testTag(tag)
     )
+}
+
+@Composable
+internal fun LimbSideChips(side: LimbSide, onSideChange: (LimbSide) -> Unit, tagPrefix: String) {
+    Text(
+        text = stringResource(R.string.limb_side),
+        style = MaterialTheme.typography.labelLarge
+    )
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(0.dp)
+    ) {
+        FilterChip(
+            selected = side == LimbSide.LEFT,
+            onClick = { onSideChange(LimbSide.LEFT) },
+            label = { Text(stringResource(R.string.side_left)) },
+            modifier = Modifier.testTag(EditorTestTags.limbSide(tagPrefix, LimbSide.LEFT.name))
+        )
+        FilterChip(
+            selected = side == LimbSide.RIGHT,
+            onClick = { onSideChange(LimbSide.RIGHT) },
+            label = { Text(stringResource(R.string.side_right)) },
+            modifier = Modifier.testTag(EditorTestTags.limbSide(tagPrefix, LimbSide.RIGHT.name))
+        )
+    }
 }
 
 @Composable

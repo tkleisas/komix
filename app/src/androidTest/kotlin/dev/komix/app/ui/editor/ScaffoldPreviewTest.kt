@@ -76,6 +76,55 @@ class ScaffoldPreviewTest {
     }
 
     @Test
+    fun handAndFootModesExposeLeftAndRightSides() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.HAND_MODE).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.limbSide("hand", "LEFT"))
+            .performScrollTo()
+            .performClick()
+        compose.onNodeWithTag(EditorTestTags.HAND_ADD).performClick()
+        compose.runOnIdle {
+            val hand = requireNotNull(
+                editor.activePanel?.scene
+                    ?.layerOfKind(LayerKind.GUIDES)
+                    ?.items
+                    ?.filterIsInstance<ScaffoldBlock>()
+                    ?.last()
+            ).spec as? ScaffoldSpec.Hand3D
+            assertEquals("LEFT", hand?.side?.name)
+        }
+
+        compose.onNodeWithTag(EditorTestTags.MANNEQUIN_TOOL).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.FOOT_MODE).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.limbSide("foot", "RIGHT"))
+            .performScrollTo()
+            .performClick()
+        compose.onNodeWithTag(EditorTestTags.FOOT_ADD).performClick()
+        compose.runOnIdle {
+            val foot = requireNotNull(
+                editor.activePanel?.scene
+                    ?.layerOfKind(LayerKind.GUIDES)
+                    ?.items
+                    ?.filterIsInstance<ScaffoldBlock>()
+                    ?.last()
+            ).spec as? ScaffoldSpec.Foot3D
+            assertEquals("RIGHT", foot?.side?.name)
+        }
+    }
+
+    @Test
     fun loomisModeAddsTheSelectedHeadView() {
         val editor = EditorStateHolder(SampleDocument.create())
         compose.setContent {

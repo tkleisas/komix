@@ -212,4 +212,6 @@ object EditorTestTags {
     fun paletteGroup(tagPrefix: String, name: String): String = "$tagPrefix-group-$name"
 
     fun paletteCustom(tagPrefix: String): String = "$tagPrefix-custom"
+
+    fun limbSide(tagPrefix: String, side: String): String = "$tagPrefix-side-$side"
 }

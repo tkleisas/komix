@@ -145,6 +145,36 @@ class ScaffoldEditTest {
     }
 
     @Test
+    fun editDialogSwitchesLimbSide() {
+        val editor = EditorStateHolder(SampleDocument.create())
+        editor.panels.addGuide(ScaffoldSpec.Foot3D(side = dev.komix.core.model.LimbSide.LEFT))
+        val foot = lastScaffold(editor)
+        editor.selectScaffoldAtScene(foot.bounds.center)
+        compose.setContent {
+            KomixTheme {
+                EditorScreen(
+                    editor = editor,
+                    settings = AppSettings(paletteCollapsed = false),
+                    onPalettePlacement = { _, _ -> },
+                    onPaletteCollapsed = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_EDIT).performScrollTo().performClick()
+        compose.onNodeWithTag(EditorTestTags.limbSide("scaffold", "RIGHT"))
+            .performScrollTo()
+            .performClick()
+        compose.onNodeWithTag(EditorTestTags.SCAFFOLD_APPLY).performClick()
+
+        compose.runOnIdle {
+            val updated = requireNotNull(editor.selectedScaffoldItem()).spec as? ScaffoldSpec.Foot3D
+            assertEquals("RIGHT", updated?.side?.name)
+        }
+    }
+
+    @Test
     fun paletteQuickDimTogglesSelectedGuideOpacity() {
         val editor = EditorStateHolder(SampleDocument.create())
         editor.panels.addGuide(ScaffoldSpec.Hand3D())

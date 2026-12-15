@@ -268,6 +268,7 @@ internal data class ScaffoldDto(
     val headUnits: Int? = null,
     val handView: String? = null,
     val footView: String? = null,
+    val side: String? = null,
     val showFingers: Boolean? = null,
     val showToes: Boolean? = null,
     val mannequinPose: String? = null,

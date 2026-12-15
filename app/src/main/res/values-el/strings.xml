@@ -256,6 +256,9 @@
     <string name="mannequin_pitch">Κλίση %1$d°</string>
     <string name="mannequin_height">Ύψος %1$.1f κεφάλια</string>
     <string name="mannequin_hint">Σύρετε τον οδηγό για μετακίνηση· οι λαβές γωνίας αλλάζουν κλίμακα και περιστροφή. Οι έτοιμες όψεις δίνουν γρήγορα μπροστά, 3/4 ή προφίλ.</string>
+    <string name="limb_side">Πλευρά</string>
+    <string name="side_left">Αριστερό</string>
+    <string name="side_right">Δεξί</string>
     <string name="view_presets">Όψη</string>
     <string name="view_front">Μπροστά</string>
     <string name="view_three_quarter">3/4</string>

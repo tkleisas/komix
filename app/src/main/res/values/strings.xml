@@ -256,6 +256,9 @@
     <string name="mannequin_pitch">Pitch %1$d°</string>
     <string name="mannequin_height">Height %1$.1f heads</string>
     <string name="mannequin_hint">Drag the guide to move it; corner handles scale and rotate. View presets quickly set front, 3/4, or profile.</string>
+    <string name="limb_side">Side</string>
+    <string name="side_left">Left</string>
+    <string name="side_right">Right</string>
     <string name="view_presets">View</string>
     <string name="view_front">Front</string>
     <string name="view_three_quarter">3/4</string>

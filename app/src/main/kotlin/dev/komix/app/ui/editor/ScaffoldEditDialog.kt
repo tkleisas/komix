@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.komix.app.R
 import dev.komix.app.editor.EditorStateHolder
+import dev.komix.core.model.LimbSide
 import dev.komix.core.model.ScaffoldSpec
 import dev.komix.core.model.ScaffoldTransform
 import kotlin.math.roundToInt
@@ -57,9 +58,11 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
     val initialPitch = block.spec.orbit().second
     var modelOrbit by remember(block.id) { mutableFloatStateOf(initialOrbit) }
     var modelPitch by remember(block.id) { mutableFloatStateOf(initialPitch) }
+    val initialLimbSide = block.spec.limbSide()
+    var limbSide by remember(block.id) { mutableStateOf(initialLimbSide ?: LimbSide.RIGHT) }
     val is3DModel = block.spec.supportsOrbit()
     val lockDescription = stringResource(R.string.scaffold_lock)
-    val previewSpec = block.spec.withOrbit(modelOrbit, modelPitch)
+    val previewSpec = block.spec.withOrbit(modelOrbit, modelPitch).withSide(limbSide)
     val previewScale = (scale / block.transform.scale).coerceAtLeast(MIN_PREVIEW_RELATIVE_SCALE)
 
     AlertDialog(
@@ -95,6 +98,13 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                             .fillMaxWidth()
                             .testTag(EditorTestTags.SCAFFOLD_SCALE)
                     )
+                    if (initialLimbSide != null) {
+                        LimbSideChips(
+                            side = limbSide,
+                            onSideChange = { limbSide = it },
+                            tagPrefix = "scaffold"
+                        )
+                    }
                     if (is3DModel) {
                         ViewPresetChips(
                             yaw = modelOrbit,
@@ -191,7 +201,7 @@ fun ScaffoldEditDialog(editor: EditorStateHolder, onDismiss: () -> Unit) {
                             flipY = flipY
                         ),
                         locked = locked,
-                        spec = block.spec.withOrbit(modelOrbit, modelPitch),
+                        spec = block.spec.withOrbit(modelOrbit, modelPitch).withSide(limbSide),
                         style = block.style.copy(opacity = opacity)
                     )
                     onDismiss()
@@ -245,5 +255,17 @@ private fun ScaffoldSpec.withOrbit(yaw: Float, pitch: Float): ScaffoldSpec = whe
     is ScaffoldSpec.Foot3D -> copy(yawDegrees = yaw, pitchDegrees = pitch)
     is ScaffoldSpec.PlanarHead3D -> copy(yawDegrees = yaw, pitchDegrees = pitch)
     is ScaffoldSpec.Mannequin3D -> copy(yawDegrees = yaw, pitchDegrees = pitch)
+    else -> this
+}
+
+private fun ScaffoldSpec.limbSide(): LimbSide? = when (this) {
+    is ScaffoldSpec.Hand3D -> side
+    is ScaffoldSpec.Foot3D -> side
+    else -> null
+}
+
+private fun ScaffoldSpec.withSide(side: LimbSide): ScaffoldSpec = when (this) {
+    is ScaffoldSpec.Hand3D -> copy(side = side)
+    is ScaffoldSpec.Foot3D -> copy(side = side)
     else -> this
 }

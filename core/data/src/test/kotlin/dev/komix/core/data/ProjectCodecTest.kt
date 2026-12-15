@@ -2,6 +2,7 @@ package dev.komix.core.data
 
 import dev.komix.core.model.FootView
 import dev.komix.core.model.HandView
+import dev.komix.core.model.LimbSide
 import dev.komix.core.model.LoomisView
 import dev.komix.core.model.MannequinJoint
 import dev.komix.core.model.MannequinPose
@@ -50,8 +51,12 @@ class ProjectCodecTest {
             sixthScaffold = ScaffoldSpec.Hand(HandView.SIDE, showFingers = false),
             seventhScaffold = ScaffoldSpec.Foot(FootView.THREE_QUARTER, showToes = false),
             eighthScaffold = ScaffoldSpec.LoomisHead3D(yawDegrees = 25f, pitchDegrees = -8f),
-            ninthScaffold = ScaffoldSpec.Hand3D(yawDegrees = 40f),
-            tenthScaffold = ScaffoldSpec.Foot3D(pitchDegrees = 15f, showFacets = false),
+            ninthScaffold = ScaffoldSpec.Hand3D(yawDegrees = 40f, side = LimbSide.LEFT),
+            tenthScaffold = ScaffoldSpec.Foot3D(
+                pitchDegrees = 15f,
+                showFacets = false,
+                side = LimbSide.RIGHT
+            ),
             eleventhScaffold = ScaffoldSpec.PlanarHead3D(yawDegrees = 30f)
         )
 

@@ -149,6 +149,21 @@ class ScaffoldEngineTest {
     }
 
     @Test
+    fun `hand and foot left and right sides mirror the model`() {
+        val rightHand = ScaffoldEngine.build(block(ScaffoldSpec.Hand3D(side = dev.komix.core.model.LimbSide.RIGHT)))
+        val leftHand = ScaffoldEngine.build(block(ScaffoldSpec.Hand3D(side = dev.komix.core.model.LimbSide.LEFT)))
+        val leftFoot = ScaffoldEngine.build(block(ScaffoldSpec.Foot3D(side = dev.komix.core.model.LimbSide.LEFT)))
+        val rightFoot = ScaffoldEngine.build(block(ScaffoldSpec.Foot3D(side = dev.komix.core.model.LimbSide.RIGHT)))
+
+        assertTrue(rightHand != leftHand)
+        assertTrue(leftFoot != rightFoot)
+        assertEquals(rightHand.bounds.width, leftHand.bounds.width, 0.5f)
+        assertEquals(rightHand.bounds.height, leftHand.bounds.height, 0.5f)
+        assertEquals(leftFoot.bounds.width, rightFoot.bounds.width, 0.5f)
+        assertEquals(leftFoot.bounds.height, rightFoot.bounds.height, 0.5f)
+    }
+
+    @Test
     fun `makehuman derived meshes carry anatomical detail and surface guidelines`() {
         val head = GeneratedScaffoldModels.head()
         val hand = GeneratedScaffoldModels.hand()
